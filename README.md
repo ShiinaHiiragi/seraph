@@ -191,7 +191,7 @@
 
 ## Log
 
-- 12/16/2026  ver 1.6.4: Fix popups of Crepe page
+- 12/16/2026  ver 1.6.4: Fix font size of Crepe page
 - 12/15/2026  ver 1.6.3: Change styles of Crepe page
 - 12/14/2026  ver 1.6.2: Change styles of code blocks
 - 12/01/2026  ver 1.6.1: Fix CORS and CSRF defense
