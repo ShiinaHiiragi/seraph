@@ -88,6 +88,9 @@ const editorTheme = EditorView.theme({
   },
   ".cm-selectionBackground": {
     backgroundColor: "var(--joy-palette-neutral-softActiveBg) !important"
+  },
+  ".cm-selectionBackground:not(:last-child)": {
+    boxShadow: "0 1px 0 var(--joy-palette-neutral-softActiveBg)"
   }
 });
 
@@ -258,7 +261,6 @@ const Code = () => {
           <Typography level="body-xs" sx={{ fontVariantNumeric: "tabular-nums" }}>
             行 {cursor.line}，列 {cursor.column}
           </Typography>
-          <Typography level="body-xs">UTF-8</Typography>
         </Stack>
       </Box>
     </RouteField>
