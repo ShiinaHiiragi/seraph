@@ -11,6 +11,15 @@ body {
   background: var(--joy-palette-neutral-softActiveBg);
 }
 
+.cm-editor .cm-content .cm-selectionMatch {
+  background-color: rgba(var(--joy-palette-success-mainChannel) / 0.12);
+}
+
+.cm-editor.cm-focused .cm-content .cm-matchingBracket {
+  background-color: #bad0f847;
+  outline: 1px solid #739be066;
+}
+
 /* cyrillic-ext */
 @font-face {
   font-family: 'Inter';

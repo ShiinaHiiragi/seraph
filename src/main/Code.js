@@ -107,13 +107,6 @@ const editorTheme = EditorView.theme({
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
     backgroundColor: "var(--joy-palette-primary-softHoverBg)"
   },
-  ".cm-selectionMatch": {
-    backgroundColor: "var(--joy-palette-warning-softBg)"
-  },
-  "&.cm-focused .cm-matchingBracket": {
-    backgroundColor: "var(--joy-palette-primary-softBg)",
-    outline: "1px solid var(--joy-palette-primary-outlinedBorder)"
-  },
   ".cm-tooltip": {
     backgroundColor: "var(--joy-palette-background-popup)",
     color: "var(--joy-palette-text-primary)",
