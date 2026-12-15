@@ -68,10 +68,11 @@ const editorTheme = EditorView.theme({
     lineHeight: "var(--joy-lineHeight-code)"
   },
   ".cm-content": {
+    marginLeft: "16px",
     padding: "16px 24px 16px 0",
     caretColor: "var(--joy-palette-text-primary)"
   },
-  ".cm-line": { padding: "0 16px" },
+  ".cm-line": { padding: "0 16px 0 0" },
   ".cm-gutters": {
     backgroundColor: "var(--joy-palette-background-body)",
     paddingLeft: "24px",

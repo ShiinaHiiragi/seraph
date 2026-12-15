@@ -127,6 +127,12 @@
     .milkdown-code-block-placeholder {
       font-size: inherit;
     }
+    .cm-content {
+      margin-left: 6px;
+    }
+    .cm-line {
+      padding-left: 0;
+    }
     .cm-line, .cm-gutters {
       font-family: var(--crepe-font-code);
     }
