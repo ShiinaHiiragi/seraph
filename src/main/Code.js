@@ -74,7 +74,7 @@ const editorTheme = EditorView.theme({
   },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller, .cm-tooltip.cm-tooltip-autocomplete > ul": {
-    fontFamily: "var(--editor-font-family), 'Noto Sans Mono', 'Consolas', 'DejaVu Sans Mono', 'Menlo', var(--joy-fontFamily-body, monospace)"
+    fontFamily: "var(--editor-font-family), var(--joy-fontFamily-code)"
   },
   ".cm-scroller": {
     overflow: "auto",

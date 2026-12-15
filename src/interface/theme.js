@@ -61,7 +61,7 @@ const GlobalTheme = (language) => extendTheme({
   fontFamily: {
     display: localeCombinator(language),
     body: localeCombinator(language),
-    code: "'Noto Sans Mono', 'Noto Sans Mono CJK SC', 'Consolas', 'DejaVu Sans Mono', 'Menlo', monospace"
+    code: "'Noto Sans Mono', 'Consolas', 'DejaVu Sans Mono', 'Menlo', var(--joy-fontFamily-body, monospace)"
   },
   components: {
     JoyInput: {
