@@ -191,9 +191,8 @@
 
 ## Log
 
-- 12/16/2026  ver 1.7.2: Change styles of the Crepe page
-- 12/15/2026  ver 1.7.1: Change styles of code blocks
-- 12/14/2026  ver 1.7.0: Remove -E flag for sudo in server cmdline
+- 12/15/2026  ver 1.6.3: Change styles of the Crepe page
+- 12/14/2026  ver 1.6.2: Change styles of code blocks
 - 12/01/2026  ver 1.6.1: Fix CORS and CSRF defense
 - 11/30/2026  ver 1.6.0: Add pass code for temporary access
 - 11/29/2026  ver 1.5.8: Add configs for grading
