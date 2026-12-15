@@ -121,6 +121,12 @@
       padding: 0;
       line-height: 1.5;
     }
+    &:has(> .ordered, > .bullet) {
+      height: calc(1.5em + 4px);
+      & + .children > .content-dom > p {
+        padding-block: 2px;
+      }
+    }
   }
 
   .milkdown-code-block {
