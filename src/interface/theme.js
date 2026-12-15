@@ -29,6 +29,8 @@ const localeCombinator = (language, code = false) => {
   ].join(", ");
 };
 
+const codeFontScale = 0.94;
+
 const GlobalTheme = (language) => extendTheme({
   colorSchemes: {
     light: {
@@ -63,11 +65,11 @@ const GlobalTheme = (language) => extendTheme({
     code: localeCombinator(language, true)
   },
   fontSize: {
-    editor: "var(--joy-fontSize-code)",
-    code: "clamp(13px, 10.5px + 0.4375vw, 14px)"
+    editor: "clamp(14px, 11.5px + 0.4375vw, 15px)",
+    code: `calc(var(--joy-fontSize-editor) * ${codeFontScale})`
   },
   lineHeight: {
-    code: "1.6"
+    code: `clamp(1.4em, (8.6px + 1.925vw) * ${codeFontScale}, 1.6em)`
   },
   components: {
     JoyInput: {

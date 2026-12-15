@@ -319,7 +319,7 @@ const CodeEditor = ({ context }) => {
         <Box sx={{ flex: 1, minHeight: 0, position: "relative" }}>
           <Box
             ref={containerRef}
-            sx={{ position: "absolute", inset: 0, fontSize: "var(--joy-fontSize-editor)" }}
+            sx={{ position: "absolute", inset: 0 }}
           />
         </Box>
         {feature.stat && (
