@@ -70,7 +70,7 @@ const editorTheme = EditorView.theme({
     height: "100%",
     color: "var(--joy-palette-text-primary)",
     backgroundColor: "transparent",
-    fontSize: "14px"
+    fontSize: "var(--joy-fontSize-code)"
   },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller, .cm-tooltip.cm-tooltip-autocomplete > ul": {
@@ -78,7 +78,7 @@ const editorTheme = EditorView.theme({
   },
   ".cm-scroller": {
     overflow: "auto",
-    lineHeight: "1.8"
+    lineHeight: "var(--joy-lineHeight-code)"
   },
   ".cm-content": {
     padding: "16px 24px 16px 0",
@@ -321,7 +321,7 @@ const Code = () => {
           <Box
             ref={containerRef}
             style={{ "--editor-font-family": `"${fontFamily}"` }}
-            sx={{ position: "absolute", inset: 0 }}
+            sx={{ position: "absolute", inset: 0, fontSize: "var(--joy-fontSize-editor)" }}
           />
         </Box>
         <Stack

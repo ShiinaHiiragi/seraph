@@ -62,6 +62,13 @@ const GlobalTheme = (language) => extendTheme({
     body: localeCombinator(language),
     code: localeCombinator(language, true)
   },
+  fontSize: {
+    editor: "clamp(14px, 12px + 0.5vw, 16px)",
+    code: "max(13px, 0.875em)"
+  },
+  lineHeight: {
+    code: "1.6"
+  },
   components: {
     JoyInput: {
       defaultProps: {

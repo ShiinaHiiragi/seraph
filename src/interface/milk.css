@@ -35,7 +35,7 @@
 
 /* Editor */
 .milkdown .ProseMirror {
-  font-size: clamp(14px, 12px + 0.5vw, 16px);
+  font-size: var(--joy-fontSize-editor);
   user-select: text;
   caret-color: transparent;
   --prosemirror-virtual-cursor-color: var(--crepe-color-on-background);
@@ -116,9 +116,26 @@
 
   .milkdown-code-block {
     padding: 6px 12px 8px;
-    font-size: max(13px, 0.875em);
+    font-size: var(--joy-fontSize-code);
+    .cm-scroller, .milkdown-code-block-placeholder {
+      line-height: 1.4;
+    }
+    .milkdown-code-block-placeholder {
+      font-size: inherit;
+    }
     .cm-line, .cm-gutters {
       font-family: var(--crepe-font-code);
+    }
+    .cm-lineNumbers {
+      color: var(--joy-palette-text-tertiary);
+    }
+    .cm-activeLine, .cm-activeLineGutter {
+      background-color: rgba(var(--joy-palette-neutral-mainChannel) / 0.06);
+    }
+    .cm-editor:has(.cm-selectionBackground) {
+      .cm-activeLine, .cm-activeLineGutter {
+        background-color: transparent;
+      }
     }
     .cm-selectionBackground {
       background-color: var(--crepe-color-selected) !important;
