@@ -191,7 +191,8 @@
 
 ## Log
 
-- 12/15/2026  ver 1.6.3: Change styles of the Crepe page
+- 12/16/2026  ver 1.6.4: Fix popups of Crepe page
+- 12/15/2026  ver 1.6.3: Change styles of Crepe page
 - 12/14/2026  ver 1.6.2: Change styles of code blocks
 - 12/01/2026  ver 1.6.1: Fix CORS and CSRF defense
 - 11/30/2026  ver 1.6.0: Add pass code for temporary access
@@ -202,7 +203,7 @@
 - 11/25/2026  ver 1.5.4: Add config for auto save
 - 11/24/2026  ver 1.5.3: Add drag & drop for Card page
 - 11/23/2026  ver 1.5.2: Fix unified authentication for unsaved contents
-- 11/22/2026  ver 1.5.1: Change styles of the card page
+- 11/22/2026  ver 1.5.1: Change styles of Card page
 - 11/21/2026  ver 1.5.0: Add card page as alternatives to HARE
 - 11/19/2026 ver 1.4.20: Fix renaming for Milkdown image uploading
 - 11/18/2026 ver 1.4.19: Fix permissions of private folders
