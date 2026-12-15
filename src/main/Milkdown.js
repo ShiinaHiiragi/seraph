@@ -53,7 +53,6 @@ import {
   keymap as codeMirrorKeymap
 } from "@codemirror/view";
 import {
-  foldGutter,
   indentOnInput,
   bracketMatching,
   foldKeymap
@@ -96,7 +95,7 @@ import { createPatch } from "diff";
 import Loading from "./Loading";
 import Caption from "../components/Caption";
 import Tree from "../modal/Tree";
-import { codeHighlight } from "../interface/code";
+import { codeFoldGutter, codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
 import GlobalContext, {
   toast,
@@ -472,7 +471,7 @@ const CrepeEditorInner = (props) => {
             ...(context.setting.crepe.code.lineNumber ? [lineNumbers()] : []),
             ...(context.setting.crepe.code.lineGutter ? [highlightActiveLineGutter()] : []),
             highlightActiveLine(),
-            foldGutter(),
+            codeFoldGutter,
             indentOnInput(),
             closeBrackets(),
             bracketMatching(),

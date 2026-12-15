@@ -11,6 +11,20 @@ body {
   background: var(--joy-palette-neutral-softActiveBg);
 }
 
+.cm-editor .cm-scroller .cm-cursor,
+.cm-editor .cm-scroller .cm-dropCursor {
+  border-left: 1.6px solid var(--joy-palette-text-primary);
+  margin-left: -0.8px;
+}
+
+.cm-editor .cm-foldGutter .cm-gutterElement svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  color: var(--joy-palette-text-tertiary);
+  fill: currentColor;
+}
+
 .cm-editor .cm-content .cm-selectionMatch {
   background-color: rgba(var(--joy-palette-success-mainChannel) / 0.12);
 }

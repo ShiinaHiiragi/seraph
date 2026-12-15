@@ -5,38 +5,29 @@ import IconButton from "@mui/joy/IconButton";
 import Typography from "@mui/joy/Typography";
 import WrapTextRoundedIcon from "@mui/icons-material/WrapTextRounded";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { Compartment, EditorState } from "@codemirror/state";
 import {
   EditorView,
   drawSelection,
   dropCursor,
   highlightActiveLine,
-  highlightActiveLineGutter,
   keymap,
   lineNumbers,
   rectangularSelection
 } from "@codemirror/view";
 import {
   bracketMatching,
-  foldGutter,
   foldKeymap,
   indentOnInput,
   indentUnit
 } from "@codemirror/language";
-import {
-  autocompletion,
-  closeBrackets,
-  closeBracketsKeymap,
-  completionKeymap
-} from "@codemirror/autocomplete";
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
-import { codeHighlight } from "../interface/code";
+import { codeFoldGutter, codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
-import GlobalContext, { monospaceFonts, toSVG } from "../interface/constants";
+import GlobalContext from "../interface/constants";
 
 const buttonStyle = {
   backgroundColor: "transparent",
@@ -71,11 +62,9 @@ const editorTheme = EditorView.theme({
     fontSize: "var(--joy-fontSize-code)"
   },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller, .cm-tooltip.cm-tooltip-autocomplete > ul": {
-    fontFamily: "var(--editor-font-family), var(--joy-fontFamily-code)"
-  },
   ".cm-scroller": {
     overflow: "auto",
+    fontFamily: "var(--joy-fontFamily-code)",
     lineHeight: "var(--joy-lineHeight-code)"
   },
   ".cm-content": {
@@ -90,67 +79,27 @@ const editorTheme = EditorView.theme({
     border: "none"
   },
   ".cm-lineNumbers .cm-gutterElement": { paddingLeft: "12px" },
-  ".cm-foldGutter .cm-gutterElement svg": {
-    width: "16px",
-    height: "16px",
-    verticalAlign: "middle"
-  },
-  ".cm-activeLine, .cm-activeLineGutter": {
+  ".cm-activeLine": {
     backgroundColor: "rgba(var(--joy-palette-neutral-mainChannel) / 0.06)"
   },
-  "&.cm-hasSelection .cm-activeLine, &.cm-hasSelection .cm-activeLineGutter": {
+  "&.cm-hasSelection .cm-activeLine": {
     backgroundColor: "transparent"
   },
-  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--joy-palette-text-primary)" },
   ".cm-selectionBackground": {
     backgroundColor: "var(--joy-palette-neutral-softActiveBg) !important"
-  },
-  ".cm-tooltip": {
-    backgroundColor: "var(--joy-palette-background-popup)",
-    color: "var(--joy-palette-text-primary)",
-    borderColor: "var(--joy-palette-divider)"
-  },
-  ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
-    backgroundColor: "var(--joy-palette-primary-softBg)",
-    color: "var(--joy-palette-primary-softColor)"
   }
-});
-
-const editorPhrases = EditorState.phrases.of({
-  "Fold line": "折叠",
-  "Unfold line": "展开"
 });
 
 const Code = () => {
   const context = React.useContext(GlobalContext);
-  const fontFamily = context.setting.terminal.font.family;
   const codeTitle = context.languagePicker("nav.utility.code");
 
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
   const wrappingRef = React.useRef(new Compartment());
 
-  const [wrapping, setWrapping] = React.useState(false);
+  const [wrapping, setWrapping] = React.useState(true);
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
-
-  React.useEffect(() => {
-    if (fontFamily === "Noto Sans Mono") {
-      return;
-    }
-    const url = monospaceFonts.find(
-      (item) => item.name === fontFamily
-    )?.url;
-    if (!url) {
-      return;
-    }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = url;
-    document.head.appendChild(link);
-    return () => {
-      link.remove();
-    };
-  }, [fontFamily]);
 
   React.useEffect(() => {
     const editor = new EditorView({
@@ -159,31 +108,21 @@ const Code = () => {
         doc: initialCode,
         extensions: [
           lineNumbers(),
-          highlightActiveLineGutter(),
           highlightActiveLine(),
           drawSelection(),
           dropCursor(),
           rectangularSelection(),
           history(),
-          foldGutter({
-            markerDOM: (open) => {
-              const marker = document.createElement("span");
-              marker.title = open ? "折叠" : "展开";
-              marker.innerHTML = toSVG(open ? ExpandMoreRoundedIcon : ChevronRightRoundedIcon);
-              return marker;
-            }
-          }),
+          codeFoldGutter,
           indentOnInput(),
           indentUnit.of("  "),
           bracketMatching(),
           closeBrackets(),
-          autocompletion(),
           highlightSelectionMatches(),
           javascript({ jsx: true }),
           codeHighlight,
           editorTheme,
-          editorPhrases,
-          wrappingRef.current.of([]),
+          wrappingRef.current.of(EditorView.lineWrapping),
           EditorState.allowMultipleSelections.of(true),
           EditorView.editorAttributes.of((view) => ({
             class: view.state.selection.ranges.some((range) => !range.empty)
@@ -195,8 +134,7 @@ const Code = () => {
             ...closeBracketsKeymap,
             ...defaultKeymap,
             ...historyKeymap,
-            ...foldKeymap,
-            ...completionKeymap
+            ...foldKeymap
           ]),
           EditorView.updateListener.of((update) => {
             if (update.docChanged || update.selectionSet) {
@@ -222,7 +160,7 @@ const Code = () => {
     return () => {
       document.fonts?.removeEventListener("loadingdone", measure);
     };
-  }, [fontFamily]);
+  }, []);
 
   const handleToggleWrapping = React.useCallback(() => {
     const next = !wrapping;
@@ -302,7 +240,6 @@ const Code = () => {
         <Box sx={{ flex: 1, minHeight: 0, position: "relative" }}>
           <Box
             ref={containerRef}
-            style={{ "--editor-font-family": `"${fontFamily}"` }}
             sx={{ position: "absolute", inset: 0, fontSize: "var(--joy-fontSize-editor)" }}
           />
         </Box>
