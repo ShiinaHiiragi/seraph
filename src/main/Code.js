@@ -22,10 +22,8 @@ import {
   bracketMatching,
   foldGutter,
   foldKeymap,
-  HighlightStyle,
   indentOnInput,
-  indentUnit,
-  syntaxHighlighting
+  indentUnit
 } from "@codemirror/language";
 import {
   autocompletion,
@@ -36,7 +34,7 @@ import {
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
-import { tags } from "@lezer/highlight";
+import { codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
 import GlobalContext, { monospaceFonts, toSVG } from "../interface/constants";
 
@@ -118,15 +116,6 @@ const editorTheme = EditorView.theme({
   }
 });
 
-const editorHighlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "var(--joy-palette-primary-500)" },
-  { tag: [tags.string, tags.regexp], color: "var(--joy-palette-success-500)" },
-  { tag: [tags.number, tags.bool, tags.null], color: "var(--joy-palette-warning-500)" },
-  { tag: tags.comment, color: "var(--joy-palette-text-tertiary)" },
-  { tag: tags.function(tags.variableName), color: "var(--joy-palette-primary-softColor)" },
-  { tag: [tags.operator, tags.punctuation], color: "var(--joy-palette-text-secondary)" }
-]);
-
 const editorPhrases = EditorState.phrases.of({
   "Fold line": "折叠",
   "Unfold line": "展开"
@@ -191,7 +180,7 @@ const Code = () => {
           autocompletion(),
           highlightSelectionMatches(),
           javascript({ jsx: true }),
-          syntaxHighlighting(editorHighlight),
+          codeHighlight,
           editorTheme,
           editorPhrases,
           wrappingRef.current.of([]),

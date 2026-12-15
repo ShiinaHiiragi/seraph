@@ -117,6 +117,10 @@
   .milkdown-code-block {
     padding: 6px 12px 8px;
     font-size: var(--joy-fontSize-code);
+    background-color: color-mix(in srgb, var(--crepe-color-surface) 60%, transparent);
+    .cm-editor, .cm-gutters {
+      background-color: transparent;
+    }
     .cm-scroller, .milkdown-code-block-placeholder {
       line-height: 1.4;
     }

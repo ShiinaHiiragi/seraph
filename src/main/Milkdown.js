@@ -96,6 +96,7 @@ import { createPatch } from "diff";
 import Loading from "./Loading";
 import Caption from "../components/Caption";
 import Tree from "../modal/Tree";
+import { codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
 import GlobalContext, {
   toast,
@@ -464,7 +465,9 @@ const CrepeEditorInner = (props) => {
           linkIcon: toSVG(InsertLinkOutlinedIcon)
         },
         [CrepeFeature.CodeMirror]: {
+          theme: null,
           extensions: [
+            codeHighlight,
             EditorView.lineWrapping,
             ...(context.setting.crepe.code.lineNumber ? [lineNumbers()] : []),
             ...(context.setting.crepe.code.lineGutter ? [highlightActiveLineGutter()] : []),
