@@ -323,9 +323,9 @@ const defaultConfig = {
     },
     code: {
       edit: "auto",
-      wrap: true,
       save: 0,
       feature: {
+        wrap: true,
         stat: true,
         scroll: true,
         spellCheck: false

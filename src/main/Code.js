@@ -5,7 +5,6 @@ import IconButton from "@mui/joy/IconButton";
 import Typography from "@mui/joy/Typography";
 import EditOffOutlinedIcon from "@mui/icons-material/EditOffOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import WrapTextRoundedIcon from "@mui/icons-material/WrapTextRounded";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { Compartment, EditorState, RangeSetBuilder } from "@codemirror/state";
 import {
@@ -142,7 +141,7 @@ const editorOptions = new Compartment();
 
 const CodeEditor = ({ context }) => {
   const codeTitle = context.languagePicker("nav.utility.code");
-  const { edit, wrap, feature, indent } = context.setting.code ?? defaultSetting.code;
+  const { edit, feature, indent } = context.setting.code ?? defaultSetting.code;
 
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
@@ -150,7 +149,6 @@ const CodeEditor = ({ context }) => {
   const [readOnly, setReadOnly] = React.useState(
     () => String(edit) === "false" || (edit === "auto" && initialCode.length > 0)
   );
-  const [wrapping, setWrapping] = React.useState(wrap);
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
 
   React.useEffect(() => {
@@ -219,7 +217,7 @@ const CodeEditor = ({ context }) => {
           spellcheck: String(feature.spellCheck),
           ...(readOnly && { tabindex: "0" })
         }),
-        wrapping ? EditorView.lineWrapping : [],
+        feature.wrap ? EditorView.lineWrapping : [],
         feature.scroll ? scrollPastEnd() : [],
         indentUnit.of(indent.space
           ? " ".repeat(Number.isInteger(size) && size > 0 ? size : defaults.size)
@@ -232,7 +230,7 @@ const CodeEditor = ({ context }) => {
     }
   }, [
     readOnly,
-    wrapping,
+    feature.wrap,
     feature.spellCheck,
     feature.scroll,
     indent.space,
@@ -251,10 +249,6 @@ const CodeEditor = ({ context }) => {
 
   const handleToggleReadOnly = React.useCallback(() => {
     setReadOnly((readOnly) => !readOnly);
-  }, []);
-
-  const handleToggleWrapping = React.useCallback(() => {
-    setWrapping((wrapping) => !wrapping);
   }, []);
 
   const handleDownload = React.useCallback(() => {
@@ -291,17 +285,6 @@ const CodeEditor = ({ context }) => {
               sx={buttonStyle}
             >
               {readOnly ? <EditOffOutlinedIcon /> : <EditOutlinedIcon />}
-            </IconButton>
-            <IconButton
-              size="sm"
-              variant="soft"
-              color={wrapping ? "primary" : "neutral"}
-              aria-pressed={wrapping}
-              onClick={handleToggleWrapping}
-              onMouseDown={(event) => event.preventDefault()}
-              sx={buttonStyle}
-            >
-              <WrapTextRoundedIcon />
             </IconButton>
             <IconButton
               size="sm"
