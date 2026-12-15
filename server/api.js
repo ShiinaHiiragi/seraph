@@ -321,6 +321,21 @@ const defaultConfig = {
         }
       }
     },
+    code: {
+      edit: "auto",
+      wrap: true,
+      save: 0,
+      feature: {
+        stat: true,
+        scroll: true,
+        spellCheck: false
+      },
+      indent: {
+        size: 2,
+        space: true,
+        tabSize: 4,
+      }
+    },
     task: {
       delay: 60
     },
