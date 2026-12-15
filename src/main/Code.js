@@ -3,6 +3,8 @@ import Box from "@mui/joy/Box";
 import Stack from "@mui/joy/Stack";
 import IconButton from "@mui/joy/IconButton";
 import Typography from "@mui/joy/Typography";
+import EditOffOutlinedIcon from "@mui/icons-material/EditOffOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import WrapTextRoundedIcon from "@mui/icons-material/WrapTextRounded";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { Compartment, EditorState } from "@codemirror/state";
@@ -13,7 +15,8 @@ import {
   highlightActiveLine,
   keymap,
   lineNumbers,
-  rectangularSelection
+  rectangularSelection,
+  scrollPastEnd
 } from "@codemirror/view";
 import {
   bracketMatching,
@@ -22,12 +25,13 @@ import {
   indentUnit
 } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
 import { codeFoldGutter, codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
-import GlobalContext from "../interface/constants";
+import GlobalContext, { defaultSetting } from "../interface/constants";
+import Loading from "./Loading";
 
 const buttonStyle = {
   backgroundColor: "transparent",
@@ -70,6 +74,8 @@ const editorTheme = EditorView.theme({
   ".cm-content": {
     marginLeft: "16px",
     padding: "16px 24px 16px 0",
+    cursor: "text",
+    userSelect: "text",
     caretColor: "var(--joy-palette-text-primary)"
   },
   ".cm-line": { padding: "0 16px 0 0" },
@@ -94,15 +100,19 @@ const editorTheme = EditorView.theme({
   }
 });
 
-const Code = () => {
-  const context = React.useContext(GlobalContext);
+const editorOptions = new Compartment();
+
+const CodeEditor = ({ context }) => {
   const codeTitle = context.languagePicker("nav.utility.code");
+  const { edit, wrap, feature, indent } = context.setting.code ?? defaultSetting.code;
 
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
-  const wrappingRef = React.useRef(new Compartment());
 
-  const [wrapping, setWrapping] = React.useState(true);
+  const [readOnly, setReadOnly] = React.useState(
+    () => String(edit) === "false" || (edit === "auto" && initialCode.length > 0)
+  );
+  const [wrapping, setWrapping] = React.useState(wrap);
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
 
   React.useEffect(() => {
@@ -119,22 +129,21 @@ const Code = () => {
           history(),
           codeFoldGutter,
           indentOnInput(),
-          indentUnit.of("  "),
           bracketMatching(),
           closeBrackets(),
           highlightSelectionMatches(),
           javascript({ jsx: true }),
           codeHighlight,
           editorTheme,
-          wrappingRef.current.of(EditorView.lineWrapping),
+          editorOptions.of([]),
           EditorState.allowMultipleSelections.of(true),
           EditorView.editorAttributes.of((view) => ({
             class: view.state.selection.ranges.some((range) => !range.empty)
               ? "cm-hasSelection"
               : ""
           })),
-          EditorView.contentAttributes.of({ spellcheck: "false" }),
           keymap.of([
+            { ...indentWithTab, preventDefault: true },
             ...closeBracketsKeymap,
             ...defaultKeymap,
             ...historyKeymap,
@@ -158,6 +167,41 @@ const Code = () => {
   }, []);
 
   React.useEffect(() => {
+    const editor = editorRef.current;
+    const wasReadOnly = editor.state.readOnly;
+    const size = Number(indent.size);
+    const tabSize = Number(indent.tabSize);
+    const defaults = defaultSetting.code.indent;
+    editor.dispatch({
+      effects: editorOptions.reconfigure([
+        EditorState.readOnly.of(readOnly),
+        EditorView.editable.of(!readOnly),
+        EditorView.contentAttributes.of({
+          spellcheck: String(feature.spellCheck),
+          ...(readOnly && { tabindex: "0" })
+        }),
+        wrapping ? EditorView.lineWrapping : [],
+        feature.scroll ? scrollPastEnd() : [],
+        indentUnit.of(indent.space
+          ? " ".repeat(Number.isInteger(size) && size > 0 ? size : defaults.size)
+          : "\t"),
+        EditorState.tabSize.of(Number.isInteger(tabSize) && tabSize > 0 ? tabSize : defaults.tabSize)
+      ])
+    });
+    if (wasReadOnly && !readOnly) {
+      editor.focus();
+    }
+  }, [
+    readOnly,
+    wrapping,
+    feature.spellCheck,
+    feature.scroll,
+    indent.space,
+    indent.size,
+    indent.tabSize
+  ]);
+
+  React.useEffect(() => {
     const measure = () => editorRef.current?.requestMeasure();
     measure();
     document.fonts?.addEventListener("loadingdone", measure);
@@ -166,13 +210,13 @@ const Code = () => {
     };
   }, []);
 
+  const handleToggleReadOnly = React.useCallback(() => {
+    setReadOnly((readOnly) => !readOnly);
+  }, []);
+
   const handleToggleWrapping = React.useCallback(() => {
-    const next = !wrapping;
-    editorRef.current.dispatch({
-      effects: wrappingRef.current.reconfigure(next ? EditorView.lineWrapping : [])
-    });
-    setWrapping(next);
-  }, [wrapping]);
+    setWrapping((wrapping) => !wrapping);
+  }, []);
 
   const handleDownload = React.useCallback(() => {
     const text = editorRef.current.state.doc.toString();
@@ -200,6 +244,15 @@ const Code = () => {
         >
           <Typography level="h3" children={codeTitle} />
           <Stack direction="row" sx={{ position: "relative", top: "1px" }}>
+            <IconButton
+              size="sm"
+              variant="soft"
+              onClick={handleToggleReadOnly}
+              onMouseDown={(event) => event.preventDefault()}
+              sx={buttonStyle}
+            >
+              {readOnly ? <EditOffOutlinedIcon /> : <EditOutlinedIcon />}
+            </IconButton>
             <IconButton
               size="sm"
               variant="soft"
@@ -247,24 +300,30 @@ const Code = () => {
             sx={{ position: "absolute", inset: 0, fontSize: "var(--joy-fontSize-editor)" }}
           />
         </Box>
-        <Stack
-          direction="row"
-          spacing={2}
-          sx={{
-            px: 2.5,
-            height: "1.8rem",
-            flexShrink: 0,
-            alignItems: "center",
-            justifyContent: "flex-end"
-          }}
-        >
-          <Typography level="body-xs" sx={{ fontVariantNumeric: "tabular-nums" }}>
-            行 {cursor.line}，列 {cursor.column}
-          </Typography>
-        </Stack>
+        {feature.stat && (
+          <Stack
+            direction="row"
+            sx={{
+              px: 2.5,
+              height: "1.8rem",
+              flexShrink: 0,
+              alignItems: "center",
+              justifyContent: "flex-end"
+            }}
+          >
+            <Typography level="body-xs" sx={{ fontVariantNumeric: "tabular-nums" }}>
+              行 {cursor.line}，列 {cursor.column}
+            </Typography>
+          </Stack>
+        )}
       </Box>
     </RouteField>
   );
+};
+
+const Code = () => {
+  const context = React.useContext(GlobalContext);
+  return context.secondTick ? <CodeEditor context={context} /> : <Loading />;
 };
 
 export default Code;
