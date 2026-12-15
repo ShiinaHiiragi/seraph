@@ -7,8 +7,9 @@ import EditOffOutlinedIcon from "@mui/icons-material/EditOffOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import WrapTextRoundedIcon from "@mui/icons-material/WrapTextRounded";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Compartment, EditorState, RangeSetBuilder } from "@codemirror/state";
 import {
+  Decoration,
   EditorView,
   drawSelection,
   dropCursor,
@@ -97,7 +98,44 @@ const editorTheme = EditorView.theme({
   },
   ".cm-selectionBackground:not(:last-child)": {
     boxShadow: "0 1px 0 var(--joy-palette-neutral-softActiveBg)"
+  },
+  ".cm-highlightSpace": {
+    backgroundImage: "radial-gradient(circle at 50% 55%, #aaa 1px, transparent 1.25px)"
+  },
+  ".cm-highlightTab": {
+    backgroundImage: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path d="M1 6h10M7 2l4 4-4 4" fill="none" stroke="%23888" stroke-linecap="round" stroke-linejoin="round"/></svg>')`,
+    backgroundSize: "1ch 1ch",
+    backgroundPosition: "left 55%",
+    backgroundRepeat: "no-repeat"
   }
+});
+
+const spaceMarker = Decoration.mark({ class: "cm-highlightSpace" });
+const tabMarker = Decoration.mark({ class: "cm-highlightTab" });
+
+const selectedWhitespace = EditorView.decorations.of((view) => {
+  const markers = new RangeSetBuilder();
+  for (const range of view.state.selection.ranges) {
+    if (range.empty || range.to <= view.viewport.from) {
+      continue;
+    }
+    if (range.from >= view.viewport.to) {
+      break;
+    }
+    for (const visible of view.visibleRanges) {
+      const from = Math.max(range.from, visible.from);
+      const to = Math.min(range.to, visible.to);
+      if (from >= to) {
+        continue;
+      }
+      const text = view.state.doc.sliceString(from, to);
+      for (const match of text.matchAll(/[ \t]/g)) {
+        const pos = from + match.index;
+        markers.add(pos, pos + 1, match[0] === "\t" ? tabMarker : spaceMarker);
+      }
+    }
+  }
+  return markers.finish();
 });
 
 const editorOptions = new Compartment();
@@ -124,6 +162,7 @@ const CodeEditor = ({ context }) => {
           lineNumbers(),
           highlightActiveLine(),
           drawSelection(),
+          selectedWhitespace,
           dropCursor(),
           rectangularSelection(),
           history(),

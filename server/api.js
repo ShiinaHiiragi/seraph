@@ -333,7 +333,7 @@ const defaultConfig = {
       indent: {
         size: 2,
         space: true,
-        tabSize: 4,
+        tabSize: 2,
       }
     },
     task: {
