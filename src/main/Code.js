@@ -102,8 +102,8 @@ const editorTheme = EditorView.theme({
     backgroundColor: "transparent"
   },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--joy-palette-text-primary)" },
-  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
-    backgroundColor: "var(--joy-palette-primary-softHoverBg)"
+  ".cm-selectionBackground": {
+    backgroundColor: "var(--joy-palette-neutral-softActiveBg) !important"
   },
   ".cm-tooltip": {
     backgroundColor: "var(--joy-palette-background-popup)",
