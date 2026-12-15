@@ -54,7 +54,11 @@ const Terminal = () => {
       link.remove();
       finish();
     };
-  }, [context.secondTick, context.setting.terminal.font.family]);
+  }, [
+    context.secondTick,
+    context.isTempPass,
+    context.setting.terminal.font.family
+  ]);
 
   React.useEffect(() => {
     if (!context.secondTick || context.isTempPass) {
@@ -96,6 +100,7 @@ const Terminal = () => {
     };
   }, [
     context.secondTick,
+    context.isTempPass,
     context.setting.terminal.font.size,
     context.setting.terminal.font.family,
     context.setting.terminal.font.weight,
@@ -125,6 +130,7 @@ const Terminal = () => {
       });
     }
   }, [
+    context.isTempPass,
     context.setting.terminal.cursor,
     context.setting.terminal.scroll,
     context.setting.terminal.text.contrast,
