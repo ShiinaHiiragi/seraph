@@ -189,7 +189,7 @@ export default function Navigation(props) {
                     <ListItemContent>{context.languagePicker("nav.utility.terminal")}</ListItemContent>
                   </ListItemButton>
                 </ListItem>}
-                <ListItem>
+                {/* <ListItem>
                   <ListItemButton
                     selected={pathStartWith("/code")}
                     onClick={() => {
@@ -203,7 +203,7 @@ export default function Navigation(props) {
                     </ListItemDecorator>
                     <ListItemContent>{context.languagePicker("nav.utility.code")}</ListItemContent>
                   </ListItemButton>
-                </ListItem>
+                </ListItem> */}
                 {(context.isAuthority || context.setting.hare.show) && <ListItem>
                   <ListItemButton
                     selected={pathStartWith("/card")}
