@@ -114,6 +114,15 @@
     padding-left: 16px;
   }
 
+  .milkdown-list-item-block li .label-wrapper {
+    height: calc(1.5em + 8px);
+    .label {
+      height: 100%;
+      padding: 0;
+      line-height: 1.5;
+    }
+  }
+
   .milkdown-code-block {
     padding: 6px 12px 8px;
     font-size: var(--joy-fontSize-code);
@@ -337,6 +346,10 @@
 .milkdown .milkdown-table-block {
   min-width: 0;
   max-width: 100%;
+
+  th, td {
+    padding-block: 2px;
+  }
 
   .table-wrapper {
     max-width: 100%;

@@ -63,8 +63,8 @@ const GlobalTheme = (language) => extendTheme({
     code: localeCombinator(language, true)
   },
   fontSize: {
-    editor: "clamp(14px, 12px + 0.5vw, 16px)",
-    code: "max(13px, 0.875em)"
+    editor: "var(--joy-fontSize-code)",
+    code: "clamp(13px, 10.5px + 0.4375vw, 14px)"
   },
   lineHeight: {
     code: "1.6"
