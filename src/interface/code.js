@@ -1,8 +1,9 @@
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { foldGutter, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
-import { toSVG } from "./constants";
 
 const editorHighlight = HighlightStyle.define([
   { tag: tags.keyword, color: "var(--joy-palette-primary-500)" },
@@ -14,6 +15,7 @@ const editorHighlight = HighlightStyle.define([
 ]);
 
 export const codeHighlight = syntaxHighlighting(editorHighlight);
+export const toSVG = (Icon) => renderToStaticMarkup(React.createElement(Icon));
 
 const foldIcon = toSVG(ExpandMoreRoundedIcon);
 const unfoldIcon = toSVG(ChevronRightRoundedIcon);

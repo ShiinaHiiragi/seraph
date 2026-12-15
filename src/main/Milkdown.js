@@ -95,13 +95,12 @@ import { createPatch } from "diff";
 import Loading from "./Loading";
 import Caption from "../components/Caption";
 import Tree from "../modal/Tree";
-import { codeFoldGutter, codeHighlight } from "../interface/code";
+import { codeFoldGutter, codeHighlight, toSVG } from "../interface/code";
 import RouteField from "../interface/RouteField";
 import GlobalContext, {
   toast,
   request,
   Status,
-  toSVG,
   handleDragIcon,
   animeDuration
 } from "../interface/constants";

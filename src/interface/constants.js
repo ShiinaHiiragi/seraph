@@ -4,7 +4,6 @@ import Box from "@mui/joy/Box";
 import Link from "@mui/joy/Link";
 import { styled } from '@mui/joy';
 import { toast as rawToast } from "sonner";
-import { renderToStaticMarkup } from "react-dom/server";
 
 // eslint-disable-next-line no-extend-native
 Boolean.prototype.assert = function (message) {
@@ -983,7 +982,6 @@ const toastTheme = (theme) => `
 
 export { toastTheme };
 
-const toSVG = (Icon) => renderToStaticMarkup(React.createElement(Icon));
 const handleDragIcon = '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.2"/><circle cx="7" cy="3" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/><circle cx="3" cy="13" r="1.2"/><circle cx="7" cy="13" r="1.2"/></svg>';
 const HiddenInput = styled('input')`
   clip: rect(0 0 0 0);
@@ -997,7 +995,7 @@ const HiddenInput = styled('input')`
   width: 1px;
 `;
 
-export { toSVG, handleDragIcon, HiddenInput };
+export { handleDragIcon, HiddenInput };
 
 
 const OnMounted = ({ onLoad }) => {
