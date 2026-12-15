@@ -190,7 +190,7 @@
     }
     height: 40px;
     .link-display {
-      font-size: 0.92rem;
+      font-size: var(--joy-fontSize-editor);
     }
   }
 }
@@ -204,7 +204,7 @@
     padding-left: 12px;
     .input-area {
       font-family: var(--crepe-font-default);
-      font-size: 0.92rem;
+      font-size: var(--joy-fontSize-editor);
     }
   }
 }
@@ -233,7 +233,7 @@
       font-weight: 500 !important;
     }
     .link-input-area {
-      font-size: 0.92rem;
+      font-size: var(--joy-fontSize-editor);
       font-family: var(--crepe-font-default);
     }
   }
@@ -383,7 +383,7 @@
   .container {
     height: 18px;
     .ProseMirror {
-      font-size: 0.92rem;
+      font-size: var(--joy-fontSize-editor);
       height: 18px;
       line-height: 18px;
       white-space: nowrap;
