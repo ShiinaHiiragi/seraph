@@ -44,7 +44,13 @@ import {
 import { javascript } from "@codemirror/lang-javascript";
 import { tags } from "@lezer/highlight";
 import RouteField from "../interface/RouteField";
-import GlobalContext, { toSVG } from "../interface/constants";
+import GlobalContext, { monospaceFonts, toSVG } from "../interface/constants";
+
+const buttonStyle = {
+  backgroundColor: "transparent",
+  "&:hover": { backgroundColor: "transparent" },
+  "&:disabled": { backgroundColor: "transparent" }
+};
 
 const initialCode = `const projects = [
   { name: "星河", progress: 86 },
@@ -73,12 +79,17 @@ const editorTheme = EditorView.theme({
     fontSize: "14px"
   },
   "&.cm-focused": { outline: "none" },
+  ".cm-scroller, .cm-tooltip.cm-tooltip-autocomplete > ul": {
+    fontFamily: "var(--editor-font-family), 'Noto Sans Mono', 'Consolas', 'DejaVu Sans Mono', 'Menlo', var(--joy-fontFamily-body, monospace)"
+  },
   ".cm-scroller": {
     overflow: "auto",
-    fontFamily: "var(--joy-fontFamily-code, monospace)",
     lineHeight: "1.8"
   },
-  ".cm-content": { padding: "16px 24px 16px 0", caretColor: "var(--joy-palette-text-primary)" },
+  ".cm-content": {
+    padding: "16px 24px 16px 0",
+    caretColor: "var(--joy-palette-text-primary)"
+  },
   ".cm-line": { padding: "0 16px" },
   ".cm-gutters": {
     backgroundColor: "var(--joy-palette-background-body)",
@@ -136,13 +147,54 @@ const editorHighlight = HighlightStyle.define([
   { tag: [tags.operator, tags.punctuation], color: "var(--joy-palette-text-secondary)" }
 ]);
 
+const editorPhrases = EditorState.phrases.of({
+  "Find": "查找",
+  "Replace": "替换",
+  "next": "下一个",
+  "previous": "上一个",
+  "all": "全选",
+  "match case": "区分大小写",
+  "regexp": "正则",
+  "by word": "全词",
+  "replace": "替换",
+  "replace all": "全部替换",
+  "close": "关闭",
+  "Go to line": "跳转到行",
+  "go": "跳转",
+  "Fold line": "折叠",
+  "Unfold line": "展开"
+});
+
 const Code = () => {
   const context = React.useContext(GlobalContext);
+  const fontFamily = context.setting.terminal.font.family;
+  const codeTitle = context.languagePicker("nav.utility.code");
+
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
   const wrappingRef = React.useRef(new Compartment());
+
   const [wrapping, setWrapping] = React.useState(false);
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
+
+  React.useEffect(() => {
+    if (fontFamily === "Noto Sans Mono") {
+      return;
+    }
+    const url = monospaceFonts.find(
+      (item) => item.name === fontFamily
+    )?.url;
+    if (!url) {
+      return;
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = url;
+    document.head.appendChild(link);
+    return () => {
+      link.remove();
+    };
+  }, [fontFamily]);
 
   React.useEffect(() => {
     const editor = new EditorView({
@@ -175,6 +227,7 @@ const Code = () => {
           javascript({ jsx: true }),
           syntaxHighlighting(editorHighlight),
           editorTheme,
+          editorPhrases,
           wrappingRef.current.of([]),
           EditorState.allowMultipleSelections.of(true),
           EditorView.editorAttributes.of((view) => ({
@@ -182,24 +235,7 @@ const Code = () => {
               ? "cm-hasSelection"
               : ""
           })),
-          EditorState.phrases.of({
-            "Find": "查找",
-            "Replace": "替换",
-            "next": "下一个",
-            "previous": "上一个",
-            "all": "全选",
-            "match case": "区分大小写",
-            "regexp": "正则",
-            "by word": "全词",
-            "replace": "替换",
-            "replace all": "全部替换",
-            "close": "关闭",
-            "Go to line": "跳转到行",
-            "go": "跳转",
-            "Fold line": "折叠",
-            "Unfold line": "展开"
-          }),
-          EditorView.contentAttributes.of({ "aria-label": "代码编辑器", spellcheck: "false" }),
+          EditorView.contentAttributes.of({ spellcheck: "false" }),
           keymap.of([
             ...closeBracketsKeymap,
             ...defaultKeymap,
@@ -225,32 +261,44 @@ const Code = () => {
     };
   }, []);
 
-  const handleToggleWrapping = () => {
+  React.useEffect(() => {
+    const measure = () => editorRef.current?.requestMeasure();
+    measure();
+    document.fonts?.addEventListener("loadingdone", measure);
+    return () => {
+      document.fonts?.removeEventListener("loadingdone", measure);
+    };
+  }, [fontFamily]);
+
+  const handleSearch = React.useCallback(() => {
+    openSearchPanel(editorRef.current);
+  }, []);
+
+  const handleToggleWrapping = React.useCallback(() => {
     const next = !wrapping;
     editorRef.current.dispatch({
       effects: wrappingRef.current.reconfigure(next ? EditorView.lineWrapping : [])
     });
     setWrapping(next);
-  };
+  }, [wrapping]);
 
-  const handleDownload = () => {
-    const blob = new Blob([editorRef.current.state.doc.toString()], {
-      type: "text/javascript;charset=utf-8"
-    });
+  const handleDownload = React.useCallback(() => {
+    const text = editorRef.current.state.doc.toString();
+    const blob = new Blob([text], { type: "text/javascript;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "demo.js";
-    anchor.click();
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "demo.js";
+    a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  }, []);
 
   return (
     <RouteField
-      display={true}
+      display
       path={[
         context.languagePicker("nav.utility.title"),
-        context.languagePicker("nav.utility.code"),
+        codeTitle
       ]}
       title={
         <Stack
@@ -258,70 +306,76 @@ const Code = () => {
           spacing={1}
           sx={{ px: 3, pb: 1.5, alignItems: "flex-end" }}
         >
-          <Typography level="h3">
-            {context.languagePicker("nav.utility.code")}
-          </Typography>
-          <Stack direction="row" sx={{
-            position: "relative",
-            top: "1px",
-            "& .MuiIconButton-root": {
-              backgroundColor: "transparent",
-              "&:hover": { backgroundColor: "transparent" }
-            }
-          }}>
-          <IconButton
-            size="sm"
-            variant="plain"
-            aria-label="查找与替换"
-            title="查找与替换"
-            onClick={() => openSearchPanel(editorRef.current)}
-          >
-            <SearchRoundedIcon />
-          </IconButton>
-          <IconButton
-            size="sm"
-            variant={wrapping ? "soft" : "plain"}
-            color={wrapping ? "primary" : "neutral"}
-            aria-label="自动换行"
-            aria-pressed={wrapping}
-            title="自动换行"
-            onClick={handleToggleWrapping}
-          >
-            <WrapTextRoundedIcon />
-          </IconButton>
-          <IconButton
-            size="sm"
-            variant="plain"
-            aria-label="下载"
-            title="下载"
-            onClick={handleDownload}
-          >
-            <FileDownloadOutlinedIcon />
-          </IconButton>
+          <Typography level="h3" children={codeTitle} />
+          <Stack direction="row" sx={{ position: "relative", top: "1px" }}>
+            <IconButton
+              size="sm"
+              variant="soft"
+              onClick={handleSearch}
+              onMouseDown={(event) => event.preventDefault()}
+              sx={buttonStyle}
+            >
+              <SearchRoundedIcon />
+            </IconButton>
+            <IconButton
+              size="sm"
+              variant="soft"
+              color={wrapping ? "primary" : "neutral"}
+              aria-pressed={wrapping}
+              onClick={handleToggleWrapping}
+              onMouseDown={(event) => event.preventDefault()}
+              sx={buttonStyle}
+            >
+              <WrapTextRoundedIcon />
+            </IconButton>
+            <IconButton
+              size="sm"
+              variant="soft"
+              onClick={handleDownload}
+              onMouseDown={(event) => event.preventDefault()}
+              sx={buttonStyle}
+            >
+              <FileDownloadOutlinedIcon />
+            </IconButton>
           </Stack>
         </Stack>
       }
-      sx={{ px: 0, pb: 0, flexDirection: "column", minHeight: 0, height: "auto" }}
-    >
-      <Box sx={{
-        display: "flex",
+      sx={{
+        px: 0,
+        pb: 0,
+        minHeight: 0,
         flexDirection: "column",
-        flex: 1,
-        minWidth: 0,
-        minHeight: 320,
-        overflow: "hidden"
-      }}>
+        height: "auto"
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          minWidth: 0,
+          minHeight: 320,
+          overflow: "hidden"
+        }}
+      >
         <Box sx={{ flex: 1, minHeight: 0, position: "relative" }}>
-          <Box ref={containerRef} sx={{ position: "absolute", inset: 0 }} />
+          <Box
+            ref={containerRef}
+            style={{ "--editor-font-family": `"${fontFamily}"` }}
+            sx={{ position: "absolute", inset: 0 }}
+          />
         </Box>
-        <Stack direction="row" spacing={2} sx={{
-          px: 2.5,
-          height: "1.8rem",
-          flexShrink: 0,
-          alignItems: "center",
-          justifyContent: "flex-end",
-          backgroundColor: "transparent"
-        }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{
+            px: 2.5,
+            height: "1.8rem",
+            flexShrink: 0,
+            alignItems: "center",
+            justifyContent: "flex-end"
+          }}
+        >
           <Typography level="body-xs" sx={{ fontVariantNumeric: "tabular-nums" }}>
             行 {cursor.line}，列 {cursor.column}
           </Typography>
@@ -329,7 +383,7 @@ const Code = () => {
         </Stack>
       </Box>
     </RouteField>
-  )
-}
+  );
+};
 
 export default Code;
