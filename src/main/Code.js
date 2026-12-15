@@ -3,7 +3,6 @@ import Box from "@mui/joy/Box";
 import Stack from "@mui/joy/Stack";
 import IconButton from "@mui/joy/IconButton";
 import Typography from "@mui/joy/Typography";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import WrapTextRoundedIcon from "@mui/icons-material/WrapTextRounded";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
@@ -35,12 +34,7 @@ import {
   completionKeymap
 } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import {
-  highlightSelectionMatches,
-  openSearchPanel,
-  search,
-  searchKeymap
-} from "@codemirror/search";
+import { highlightSelectionMatches } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
 import { tags } from "@lezer/highlight";
 import RouteField from "../interface/RouteField";
@@ -113,24 +107,17 @@ const editorTheme = EditorView.theme({
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
     backgroundColor: "var(--joy-palette-primary-softHoverBg)"
   },
-  ".cm-selectionMatch, .cm-searchMatch": {
+  ".cm-selectionMatch": {
     backgroundColor: "var(--joy-palette-warning-softBg)"
   },
-  ".cm-searchMatch.cm-searchMatch-selected, &.cm-focused .cm-matchingBracket": {
+  "&.cm-focused .cm-matchingBracket": {
     backgroundColor: "var(--joy-palette-primary-softBg)",
     outline: "1px solid var(--joy-palette-primary-outlinedBorder)"
   },
-  ".cm-panels, .cm-tooltip": {
+  ".cm-tooltip": {
     backgroundColor: "var(--joy-palette-background-popup)",
     color: "var(--joy-palette-text-primary)",
     borderColor: "var(--joy-palette-divider)"
-  },
-  ".cm-panel.cm-search": { padding: "8px 12px" },
-  ".cm-textfield, .cm-button": {
-    color: "var(--joy-palette-text-primary)",
-    background: "transparent",
-    border: "1px solid var(--joy-palette-neutral-outlinedBorder)",
-    borderRadius: "var(--joy-radius-sm)"
   },
   ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
     backgroundColor: "var(--joy-palette-primary-softBg)",
@@ -148,19 +135,6 @@ const editorHighlight = HighlightStyle.define([
 ]);
 
 const editorPhrases = EditorState.phrases.of({
-  "Find": "查找",
-  "Replace": "替换",
-  "next": "下一个",
-  "previous": "上一个",
-  "all": "全选",
-  "match case": "区分大小写",
-  "regexp": "正则",
-  "by word": "全词",
-  "replace": "替换",
-  "replace all": "全部替换",
-  "close": "关闭",
-  "Go to line": "跳转到行",
-  "go": "跳转",
   "Fold line": "折叠",
   "Unfold line": "展开"
 });
@@ -223,7 +197,6 @@ const Code = () => {
           closeBrackets(),
           autocompletion(),
           highlightSelectionMatches(),
-          search({ top: true }),
           javascript({ jsx: true }),
           syntaxHighlighting(editorHighlight),
           editorTheme,
@@ -240,7 +213,6 @@ const Code = () => {
             ...closeBracketsKeymap,
             ...defaultKeymap,
             ...historyKeymap,
-            ...searchKeymap,
             ...foldKeymap,
             ...completionKeymap
           ]),
@@ -269,10 +241,6 @@ const Code = () => {
       document.fonts?.removeEventListener("loadingdone", measure);
     };
   }, [fontFamily]);
-
-  const handleSearch = React.useCallback(() => {
-    openSearchPanel(editorRef.current);
-  }, []);
 
   const handleToggleWrapping = React.useCallback(() => {
     const next = !wrapping;
@@ -308,15 +276,6 @@ const Code = () => {
         >
           <Typography level="h3" children={codeTitle} />
           <Stack direction="row" sx={{ position: "relative", top: "1px" }}>
-            <IconButton
-              size="sm"
-              variant="soft"
-              onClick={handleSearch}
-              onMouseDown={(event) => event.preventDefault()}
-              sx={buttonStyle}
-            >
-              <SearchRoundedIcon />
-            </IconButton>
             <IconButton
               size="sm"
               variant="soft"
