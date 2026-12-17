@@ -269,6 +269,8 @@ const CodeEditor = ({
     const editor = editorRef.current;
     const language = styleType
       ? LanguageDescription.matchLanguageName(languages, "CSS", false)
+      : codeTitle.toLowerCase().endsWith(".hare")
+      ? LanguageDescription.matchLanguageName(languages, "JSON", false)
       : LanguageDescription.matchFilename(languages, codeTitle)
         ?? LanguageDescription.matchFilename(languages, codeTitle.toLowerCase());
     let active = true;
