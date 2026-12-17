@@ -346,10 +346,8 @@ const en = {
         download: "Export CSS",
         downloadButton: "Export"
       },
-      placeholder: {
-        password: "Please save after input"
-      },
       appendix: {
+        password: "Please save after input",
         reload: " (reload required)"
       },
       fallback: {

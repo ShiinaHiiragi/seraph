@@ -346,10 +346,8 @@ const ja = {
         download: "CSS をエクスポート",
         downloadButton: "エクスポート"
       },
-      placeholder: {
-        password: "入力後にセーブ"
-      },
       appendix: {
+        password: "入力後にセーブ",
         reload: "（リロードが必要）"
       },
       fallback: {

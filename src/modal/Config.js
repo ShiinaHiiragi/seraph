@@ -262,7 +262,7 @@ const Password = (props) => {
           size="sm"
           type={inputType}
           autoComplete="new-password"
-          placeholder={context.languagePicker("header.config.placeholder.password")}
+          placeholder={context.languagePicker("header.config.appendix.password")}
           sx={{ maxWidth: 240, flexGrow: 1 }}
           value={password}
           onChange={(event) => setPassword(event.target.value)}

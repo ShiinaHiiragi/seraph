@@ -346,10 +346,8 @@ const zhHans = {
         download: "导出 CSS",
         downloadButton: "导出"
       },
-      placeholder: {
-        password: "输入后请保存"
-      },
       appendix: {
+        password: "输入后请保存",
         reload: "（需要重新加载）"
       },
       fallback: {
