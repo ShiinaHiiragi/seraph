@@ -138,7 +138,7 @@ const selectedWhitespace = EditorView.decorations.of((view) => {
 
 const editorOptions = new Compartment();
 
-const CodeEditor = ({ context, initialCode, type, folderName, filename, path, link }) => {
+const CodeEditor = ({ context, initialCode, type, folderName, filename, path, link, nextRef }) => {
   const navigate = useNavigate();
   const { isAuthority, languagePicker, setGlobalModified, setModalReconfirm } = context;
   const codeTitle = filename ?? `${languagePicker("modal.tree.untitled")}.txt`;
@@ -152,6 +152,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   const fileContentRef = React.useRef(initialCode);
   const saveLockRef = React.useRef(false);
   const lastEditRef = React.useRef(0);
+  const blockerActiveRef = React.useRef(false);
 
   const [readOnly, setReadOnly] = React.useState(
     () => String(edit) === "false"
@@ -374,7 +375,9 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
       }
       if (create && editorRef.current === editor) {
         const path = [params.type, params.folderName, params.filename].join("/");
-        navigate(`/code/${encodePath(path)}`);
+        nextRef.current = `/${encodePath(path)}`;
+        navigate(`/code${nextRef.current}`);
+        requestAnimationFrame(() => editorRef.current?.focus());
       }
     });
   }, [
@@ -387,6 +390,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     languagePicker,
     handleCloseModalTree,
     setModalReconfirm,
+    nextRef,
     navigate
   ]);
 
@@ -424,22 +428,60 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   }, [autoSaveTip]);
 
   const blocker = useBlocker(({ nextLocation, historyAction }) =>
-    !!filename && (saving || (autoSaveMode && modified))
-      && !(historyAction !== "POP" && nextLocation.state?.logout)
+    (modified || saving) && !(historyAction !== "POP" && (
+      nextLocation.state?.logout
+        || (nextRef.current && nextLocation.pathname === `/code${nextRef.current}`)
+    ))
   );
 
   React.useEffect(() => {
-    if (blocker.state !== "blocked" || saving) {
+    if (!modified && !saving) {
+      return;
+    }
+    const handler = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [modified, saving]);
+
+  React.useEffect(() => {
+    if (blocker.state !== "blocked") {
+      blockerActiveRef.current = false;
+      return;
+    }
+    if (saving || saveLockRef.current || context.modalReconfirm?.open) {
+      return;
+    }
+    if (blockerActiveRef.current) {
+      blocker.reset();
       return;
     }
     if (!modified) {
       blocker.proceed();
-    } else if (autoSaveMode) {
-      handleSave();
-    } else {
-      blocker.reset();
+      return;
     }
-  }, [blocker, saving, modified, autoSaveMode, handleSave]);
+    if (autoSaveMode) {
+      handleSave();
+      return;
+    }
+    blockerActiveRef.current = true;
+    setModalReconfirm({
+      open: true,
+      caption: languagePicker("modal.reconfirm.caption.discardDraft"),
+      handleAction: () => blocker.proceed()
+    });
+  }, [
+    blocker,
+    saving,
+    modified,
+    autoSaveMode,
+    handleSave,
+    context.modalReconfirm?.open,
+    setModalReconfirm,
+    languagePicker
+  ]);
 
   useEditorShortcuts(
     shortcut ?? defaultSetting.code.shortcut,
@@ -595,13 +637,28 @@ const CodeFile = ({ context, folderPart }) => {
   const filename = folderPart[folderPart.length - 1];
 
   const display = type !== "private" || context.isAuthority;
-  const path = [context.languagePicker(`nav.${type}`), ...folderPart.slice(1)];
-  const link = `/${encodePath(folderPart.join("/"))}`;
+  const path = filename
+    ? [context.languagePicker(`nav.${type}`), ...folderPart.slice(1)]
+    : [context.languagePicker("nav.utility.title"), context.languagePicker("nav.utility.code")];
+  const link = filename ? `/${encodePath(folderPart.join("/"))}` : undefined;
 
+  const nextRef = React.useRef(null);
+  const [loadKey, setLoadKey] = React.useState(0);
   const [codeState, setCodeState] = React.useState(0);
   const [initialCode, setInitialCode] = React.useState("");
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
+    const created = nextRef.current === link;
+    nextRef.current = null;
+    if (created && display) {
+      return;
+    }
+    setLoadKey((key) => key + 1);
+    if (!filename) {
+      setInitialCode("");
+      setCodeState(1);
+      return;
+    }
     setCodeState(0);
     if (!display) {
       return;
@@ -613,7 +670,7 @@ const CodeFile = ({ context, folderPart }) => {
       ({ text }) => setInitialCode(text),
       { [Status.execErrCode.ResourcesUnexist]: -1 }
     );
-  }, [display, type, folderName, filename]);
+  }, [display, type, folderName, filename, link]);
 
   if (!display || codeState !== 1) {
     return (
@@ -625,6 +682,7 @@ const CodeFile = ({ context, folderPart }) => {
 
   return (
     <CodeEditor
+      key={loadKey}
       context={context}
       initialCode={initialCode}
       type={type}
@@ -632,6 +690,7 @@ const CodeFile = ({ context, folderPart }) => {
       filename={filename}
       path={path}
       link={link}
+      nextRef={nextRef}
     />
   );
 };
@@ -644,23 +703,10 @@ const Code = () => {
   if (!context.secondTick) {
     return <Loading />;
   }
-  if (!folderPart.length) {
-    return (
-      <CodeEditor
-        context={context}
-        initialCode=""
-        path={[
-          context.languagePicker("nav.utility.title"),
-          context.languagePicker("nav.utility.code")
-        ]}
-      />
-    );
-  }
-  if (folderPart.length < 2 || !["public", "private"].includes(folderPart[0])) {
+  if (folderPart.length && (folderPart.length < 2 || !["public", "private"].includes(folderPart[0]))) {
     return <RouterError />;
   }
-
-  return <CodeFile key={folderPart.join("/")} context={context} folderPart={folderPart} />;
+  return <CodeFile context={context} folderPart={folderPart} />;
 };
 
 export default Code;
