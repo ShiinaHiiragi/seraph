@@ -476,6 +476,7 @@ const ja = {
         newFolder: "ニューディレクトリ",
         newLink: "ニュー URL リンク",
         newMarkdown: "ニューマークダウン",
+        newText: "ニューテキストファイル",
         newCard: "ニューカード",
         newFile: "ファイルのアップロード",
         markSecret: "シークレット上げ",
@@ -717,6 +718,11 @@ const ja = {
         title: "ニューマークダウンを作成する",
         caption: "ネーミング制限はサーバーが配置されているプラットフォームによって違いがあります。",
         placeholder: "ニューマークダウンのファイル名"
+      },
+      newText: {
+        title: "ニューテキストファイルを作成する",
+        caption: "ネーミング制限はサーバーが配置されているプラットフォームによって違いがあります。",
+        placeholder: "ニューテキストファイル名"
       },
       newCard: {
         title: "ニューカードを作成する",

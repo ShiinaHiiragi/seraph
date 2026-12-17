@@ -130,65 +130,6 @@ router.post('/link', (req, res, next) => {
   return;
 });
 
-router.post('/markdown', (req, res, next) => {
-  if (req.status.notAuthSuccess()) {
-    // -> AF_IT or abnormal request
-    next(api.errorStreamControl);
-    return;
-  }
-
-  // directory file is a special kind of file
-  const { type, folderName, filename: rawFilename } = req.body;
-  const filename = rawFilename + ".md";
-  const { folderPath, filePath, isRoot } = api.fileOperator.pathCombinator(type, folderName, filename);
-
-  if (req.status.authTempPass() && api.secretOperator.isSecret(folderPath)) {
-    // -> EF_RU: hide secret paths from temporary authorization
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (isRoot) {
-    // -> EF_FUR: try to create file under root
-    req.status.addExecStatus(api.Status.execErrCode.FileUnderRoot);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (!fs.existsSync(folderPath)) {
-    // -> EF_RU: folder don't exist
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (fs.existsSync(filePath)) {
-    // -> EF_IC: new filename already exists
-    req.status.addExecStatus(api.Status.execErrCode.IdentifierConflict);
-    res.send({...req.status.generateReport(), 0: filename});
-    return;
-  }
-
-  try {
-    fs.closeSync(fs.openSync(filePath, 'w'));
-    fs.chmodSync(filePath, api.Permission.auto(type));
-  } catch (_) {
-    // -> EF_FME: fs.openSync error
-    req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  // -> ES: no extra info
-  req.status.addExecStatus();
-  res.send({
-    ...req.status.generateReport(),
-    ...api.fileOperator.readFileInfo(folderPath, filename)
-  });
-  return;
-});
-
 router.post('/upload', (req, res, next) => {
   if (req.status.notAuthSuccess()) {
     // -> AF_IT or abnormal request

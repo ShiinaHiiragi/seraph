@@ -141,6 +141,7 @@ const FileExplorer = (props) => {
   // used by submit
   const newFolderNameRef = React.useRef(null);
   const newMarkdownRef = React.useRef(null);
+  const newTextRef = React.useRef(null);
   const newHareRef = React.useRef(null);
   const newLinkNameRef = React.useRef(null);
   const newLinkURLRef = React.useRef(null);
@@ -151,6 +152,7 @@ const FileExplorer = (props) => {
   // used by onKeyDown
   const buttonNewFolderRef = React.useRef(null);
   const buttonNewMarkdownRef = React.useRef(null);
+  const buttonNewTextRef = React.useRef(null);
   const buttonNewHareRef = React.useRef(null);
   const buttonNewLinkRef = React.useRef(null);
   const buttonDecryptRef = React.useRef(null);
@@ -316,11 +318,12 @@ const FileExplorer = (props) => {
     setModalNewMarkdownLoading(true);
     toast.promise(new Promise((resolve, reject) => {
       request(
-        "POST/file/markdown",
+        "POST/file/upload",
         {
           type: type,
           folderName: folderName,
-          filename: newMarkdownName
+          filename: newMarkdownName + ".md",
+          base: ""
         },
         { "": () => setModalNewMarkdownLoading(false) },
         reject
@@ -349,6 +352,67 @@ const FileExplorer = (props) => {
     context,
     folderName,
     handleCloseNewMarkdown
+  ]);
+
+  const [modalNewTextOpen, setModalNewTextOpen] = React.useState(false);
+  const [modalNewTextLoading, setModalNewTextLoading] = React.useState(false);
+  const [formNewTextName, setFormNewTextName] = React.useState("");
+  const handleCloseNewText = React.useCallback(() => {
+    setModalNewTextOpen(false);
+    setModalNewTextLoading(false);
+    setFormNewTextName("");
+  }, [ ]);
+
+  const modalNewTextDisabled = React.useMemo(
+    () => formNewTextName.trim().length === 0
+      || filesList.some((item) => item.name === formNewTextName),
+    [filesList, formNewTextName]
+  );
+
+  const handleNewText = React.useCallback(() => {
+    const newTextName = newTextRef.current.value;
+    if (!newTextName.trim() || !isValidFilename(newTextName)) {
+      toast.error(context.languagePicker("modal.toast.warning.illegalRename"));
+      return;
+    }
+
+    setModalNewTextLoading(true);
+    toast.promise(new Promise((resolve, reject) => {
+      request(
+        "POST/file/upload",
+        {
+          type: type,
+          folderName: folderName,
+          filename: newTextName,
+          base: ""
+        },
+        { "": () => setModalNewTextLoading(false) },
+        reject
+      )
+        .then((data) => {
+          const { statusCode, errorCode, ...newInfo } = data;
+          if (pathStartWith(`/${type}/${folderName}`)) {
+            setFilesList((filesList) => [
+              ...filesList,
+              newInfo
+            ]);
+          }
+          handleCloseNewText();
+          resolve();
+        })
+        .finally(() => setModalNewTextLoading(false));
+    }), {
+      loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
+      success: context
+        .languagePicker("modal.toast.success.new")
+        .format(newTextName),
+      error: (data) => data
+    })
+  }, [
+    context,
+    type,
+    folderName,
+    handleCloseNewText
   ]);
 
   // new HARE
@@ -1048,6 +1112,15 @@ const FileExplorer = (props) => {
                         {context.languagePicker("main.folder.addMenu.newMarkdown")}
                       </MenuItem>
                       <MenuItem
+                        onClick={() => {
+                          setFormNewTextName(`${context.languagePicker("modal.tree.untitled")}.txt`);
+                          setModalNewTextOpen(true);
+                        }}
+                        disabled={folderName.length === 0}
+                      >
+                        {context.languagePicker("main.folder.addMenu.newText")}
+                      </MenuItem>
+                      <MenuItem
                         onClick={() => setModalNewHareOpen(true)}
                         disabled={folderName.length === 0}
                       >
@@ -1192,6 +1265,28 @@ const FileExplorer = (props) => {
           placeholder={context.languagePicker("modal.form.newMarkdown.placeholder")}
           endDecorator=".md"
           handleEnter={() => buttonNewMarkdownRef.current?.click()}
+        />
+      </ModalForm>
+      <ModalForm
+        ref={buttonNewTextRef}
+        open={modalNewTextOpen}
+        disabled={modalNewTextDisabled}
+        loading={modalNewTextLoading}
+        handleClose={handleCloseNewText}
+        handleClick={handleNewText}
+        title={context.languagePicker("modal.form.newText.title")}
+        caption={context.languagePicker("modal.form.newText.caption")}
+        button={context.languagePicker("universal.button.submit")}
+      >
+        <SemiInput
+          ref={newTextRef}
+          initValue={formNewTextName}
+          setValue={setFormNewTextName}
+          selectBasename
+          autoFocus
+          autoComplete="off"
+          placeholder={context.languagePicker("modal.form.newText.placeholder")}
+          handleEnter={() => buttonNewTextRef.current?.click()}
         />
       </ModalForm>
       <ModalForm

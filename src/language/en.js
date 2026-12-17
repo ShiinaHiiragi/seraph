@@ -476,6 +476,7 @@ const en = {
         newFolder: "New Directory",
         newLink: "New URL Link",
         newMarkdown: "New Markdown",
+        newText: "New Text File",
         newCard: "New Card",
         newFile: "Upload File",
         markSecret: "Raise Secret",
@@ -717,6 +718,11 @@ const en = {
         title: "Create New Markdown",
         caption: "Naming restrictions and file format depend on platform on which server locates.",
         placeholder: "New Markdown Filename"
+      },
+      newText: {
+        title: "Create New Text File",
+        caption: "Naming restrictions and file format depend on platform on which server locates.",
+        placeholder: "New Text Filename"
       },
       newCard: {
         title: "Create New Card",

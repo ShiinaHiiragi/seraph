@@ -476,6 +476,7 @@ const zhHans = {
         newFolder: "新目录",
         newLink: "新 URL 链接",
         newMarkdown: "新 Markdown",
+        newText: "新文本文件",
         newCard: "新卡片",
         newFile: "上传文件",
         markSecret: "提升密级",
@@ -717,6 +718,11 @@ const zhHans = {
         title: "创建新 Markdown",
         caption: "命名限制取决于服务器所在平台。",
         placeholder: "新 Markdown 文件名"
+      },
+      newText: {
+        title: "创建新文本文件",
+        caption: "命名限制取决于服务器所在平台。",
+        placeholder: "新文本文件名"
       },
       newCard: {
         title: "创建新卡片",
