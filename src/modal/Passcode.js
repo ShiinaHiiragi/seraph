@@ -14,15 +14,14 @@ export default function Passcode() {
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [passcode, setPasscode] = React.useState("");
-  const [error, setError] = React.useState("");
 
   const handleGenerate = React.useCallback(() => {
     setLoading(true);
-    setError("");
-    request("POST/auth/code", undefined, undefined, (message) => {
-      setError(message);
-      setLoading(false);
-    }).then((data) => {
+    request(
+      "POST/auth/code",
+      undefined,
+      { "": () => setLoading(false) }
+    ).then((data) => {
       setPasscode(data.passcode);
       setLoading(false);
       setOpen(true);
@@ -52,7 +51,6 @@ export default function Passcode() {
       >
         {context.languagePicker("header.config.account.passcodeGenerate")}
       </Button>
-      {!open && error && <Typography color="danger" level="body-sm">{error}</Typography>}
       <Modal
         open={open}
         onClose={handleClose}
@@ -78,7 +76,6 @@ export default function Passcode() {
                 context.setting.meta.secret
               )}
           </Typography>
-          {error && <Typography color="danger" level="body-sm">{error}</Typography>}
           <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
             <Button variant="solid" onClick={handleCopy}>
               {context.languagePicker("header.config.account.passcodePopup.copy")}
