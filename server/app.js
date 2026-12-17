@@ -15,6 +15,7 @@ let folderRouter = require('./routes/folder');
 let configRouter = require('./routes/config');
 
 let crepeRouter = require('./routes/crepe');
+let codeRouter = require('./routes/code');
 let hareRouter = require('./routes/hare');
 let todoRouter = require('./routes/todo');
 
@@ -107,6 +108,7 @@ app.use('/config', configRouter)
 
 let utilityRouter = express.Router();
 utilityRouter.use('/crepe', crepeRouter);
+utilityRouter.use('/code', codeRouter);
 utilityRouter.use('/hare', hareRouter);
 utilityRouter.use('/todo', todoRouter);
 

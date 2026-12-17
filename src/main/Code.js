@@ -54,7 +54,6 @@ function summarize(items) {
 }
 
 const result = summarize(projects);
-
 console.table(result);
 `;
 
