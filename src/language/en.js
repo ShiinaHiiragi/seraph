@@ -811,6 +811,10 @@ const en = {
       disabled: {
         title: "Feature Disabled",
         caption: "Enable it in setting to access the feature."
+      },
+      fallback: {
+        title: "Unexpected Error",
+        caption: "Please try again later."
       }
     }
   }

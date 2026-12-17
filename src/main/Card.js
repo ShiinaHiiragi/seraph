@@ -36,12 +36,12 @@ import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import RouteField from "../interface/RouteField";
 import GlobalContext, {
   request,
+  requestPage,
   Status,
   encodePath,
   toast
 } from "../interface/constants";
-import Loading from "./Loading";
-import Caption from "../components/Caption";
+import { PageState } from "./Loading";
 import Tree from "../modal/Tree";
 import ModalForm from "../modal/Form";
 import { SemiTextarea } from "../interface/SemiInput";
@@ -159,6 +159,7 @@ const Card = () => {
   );
 
   React.useEffect(() => {
+    let cancelLoad;
     const loggedIn = !authorityRef.current && context.isAuthority;
     authorityRef.current = context.isAuthority;
 
@@ -234,23 +235,24 @@ const Card = () => {
       // after second tick, the globalSwitch were set properly
       if (context.secondTick && display) {
         if (folderName.length) {
-          request(
+          cancelLoad = requestPage(
             "GET/utility/hare/list",
             {
               type: cardType,
               folderName: cardPath,
               filename: cardTitle
             },
+            setCardState,
+            ({ hare }) => {
+              loadedPathRef.current = folderName;
+              setCards(hare);
+            },
             {
-              [Status.execErrCode.ResourcesUnexist]: () => setCardState(-1),
-              [Status.execErrCode.FileModuleError]: () => setCardState(-2),
-              [Status.execErrCode.TypeCheckFailed]: () => setCardState(-2)
+              [Status.execErrCode.ResourcesUnexist]: -1,
+              [Status.execErrCode.FileModuleError]: -2,
+              [Status.execErrCode.TypeCheckFailed]: -2
             }
-          ).then(({ hare }) => {
-            loadedPathRef.current = folderName;
-            setCards(hare);
-            setCardState(1);
-          });
+          );
         } else {
           loadedPathRef.current = folderName;
           setCardState(1);
@@ -258,6 +260,7 @@ const Card = () => {
       }
     }
     return () => {
+      cancelLoad?.();
       clearTimeout(syncTimerRef.current);
       syncRef.current = {
         count: 0,
@@ -1382,17 +1385,7 @@ const Card = () => {
         height: { xs: "auto", sm: "100%" }
       }}
     >
-      {cardState === 0 && <Loading pinned />}
-      {cardState === -1 &&
-        <Caption
-          title={context.languagePicker("universal.placeholder.unexist.title")}
-          caption={context.languagePicker("universal.placeholder.unexist.caption")}
-        />}
-      {cardState === -2 &&
-        <Caption
-          title={context.languagePicker("universal.placeholder.unparsable.title")}
-          caption={context.languagePicker("universal.placeholder.unparsable.caption")}
-        />}
+      <PageState state={cardState} />
       {cardState === 1 && <React.Fragment>
         <Box
           className="SearchAndFilters"

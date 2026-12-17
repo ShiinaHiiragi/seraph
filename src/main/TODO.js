@@ -29,9 +29,9 @@ import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import AccessAlarmsOutlinedIcon from "@mui/icons-material/AccessAlarmsOutlined";
 import RouteField from "../interface/RouteField";
-import GlobalContext, { toast, request } from "../interface/constants";
+import GlobalContext, { toast, request, requestPage } from "../interface/constants";
 import SemiInput, { SemiTextarea } from "../interface/SemiInput";
-import Loading from "./Loading";
+import { PageState } from "./Loading";
 import ModalForm from "../modal/Form";
 import Picker from "../components/Picker";
 
@@ -147,17 +147,13 @@ const TODO = () => {
   React.useEffect(() => {
     setTaskState(0);
     if (context.secondTick && context.isAuthority) {
-      request(`GET/utility/todo/list`, undefined)
-        .then((data) => {
-          setTaskState(1);
-          const timeNow = Date.now()
-          setTask(
-            data.task.map((item) => ({
-              ...item,
-              expired: item.dueTime <= timeNow
-            }))
-          );
-        });
+      return requestPage("GET/utility/todo/list", undefined, setTaskState, ({ task }) => {
+        const timeNow = Date.now();
+        setTask(task.map((item) => ({
+          ...item,
+          expired: item.dueTime <= timeNow
+        })));
+      });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -492,7 +488,7 @@ const TODO = () => {
         overflowY: "auto"
       }}
     >
-      {taskState === 0 && <Loading pinned /> }
+      <PageState state={taskState} />
       {taskState === 1 &&
         <React.Fragment>
           <Box

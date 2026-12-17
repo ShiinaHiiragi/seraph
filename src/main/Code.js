@@ -31,10 +31,9 @@ import { highlightSelectionMatches } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
 import { codeFoldGutter, codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
-import GlobalContext, { defaultSetting, encodePath, request, Status } from "../interface/constants";
-import Caption from "../components/Caption";
+import GlobalContext, { defaultSetting, encodePath, requestPage, Status } from "../interface/constants";
 import Switch from "../components/Switch";
-import Loading from "./Loading";
+import Loading, { PageState } from "./Loading";
 import RouterError from "./RouterError";
 
 const buttonStyle = {
@@ -363,38 +362,19 @@ const CodeFile = ({ context, folderPart }) => {
     if (!display) {
       return;
     }
-    let active = true;
-    request(
+    return requestPage(
       "GET/utility/code/load",
       { type, folderName, filename },
-      {
-        [Status.execErrCode.ResourcesUnexist]: () => {
-          if (active) {
-            setCodeState(-1);
-          }
-        }
-      }
-    ).then(({ text }) => {
-      if (active) {
-        setInitialCode(text);
-        setCodeState(1);
-      }
-    });
-    return () => {
-      active = false;
-    };
+      setCodeState,
+      ({ text }) => setInitialCode(text),
+      { [Status.execErrCode.ResourcesUnexist]: -1 }
+    );
   }, [display, type, folderName, filename]);
 
   if (!display || codeState !== 1) {
     return (
       <RouteField display={display} path={path} link={link} title={filename}>
-        {codeState === 0 && <Loading pinned />}
-        {codeState === -1 && (
-          <Caption
-            title={context.languagePicker("universal.placeholder.unexist.title")}
-            caption={context.languagePicker("universal.placeholder.unexist.caption")}
-          />
-        )}
+        <PageState state={codeState} />
       </RouteField>
     );
   }

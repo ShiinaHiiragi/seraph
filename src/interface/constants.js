@@ -825,7 +825,27 @@ const request = (query, params, todo, handleReject, handleInit, handleUpload) =>
   });
 }
 
-export { warningCooldown, Status, request };
+const requestPage = (query, params, setState, onLoad, errorStates = {}) => {
+  let active = true;
+  const handleError = (data) => {
+    if (active) {
+      setState(errorStates[data?.errorCode] ?? -3);
+    }
+  };
+  request(query, params, { "": handleError }, undefined, handleError)
+    .then((data) => {
+      if (active) {
+        onLoad(data);
+        setState(1);
+      }
+    })
+    .catch(handleError);
+  return () => {
+    active = false;
+  };
+};
+
+export { warningCooldown, Status, request, requestPage };
 
 
 // eslint-disable-next-line no-useless-escape

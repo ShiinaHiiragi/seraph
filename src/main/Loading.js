@@ -1,5 +1,7 @@
 import React from "react";
 import Box from "@mui/joy/Box";
+import GlobalContext from "../interface/constants";
+import Caption from "../components/Caption";
 
 const Loading = ({ pinned }) => (
   <Box sx={{
@@ -29,5 +31,21 @@ const Loading = ({ pinned }) => (
     }} />
   </Box>
 );
+
+export const PageState = ({ state }) => {
+  const context = React.useContext(GlobalContext);
+  if (state === 0) {
+    return <Loading pinned />;
+  }
+  if (state === 1) {
+    return null;
+  }
+  const { title, caption } = state === -1
+    ? context.languagePicker("universal.placeholder.unexist")
+    : state === -2
+    ? context.languagePicker("universal.placeholder.unparsable")
+    : context.languagePicker("universal.placeholder.fallback");
+  return <Caption title={title} caption={caption} />;
+};
 
 export default Loading;

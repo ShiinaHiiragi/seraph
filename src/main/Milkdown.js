@@ -92,8 +92,7 @@ import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import CloudDoneOutlinedIcon from "@mui/icons-material/CloudDoneOutlined";
 import { countWords, countLines } from "alfaaz";
 import { createPatch } from "diff";
-import Loading from "./Loading";
-import Caption from "../components/Caption";
+import { PageState } from "./Loading";
 import Switch from "../components/Switch";
 import Tree from "../modal/Tree";
 import { codeFoldGutter, codeHighlight, toSVG } from "../interface/code";
@@ -101,6 +100,7 @@ import RouteField from "../interface/RouteField";
 import GlobalContext, {
   toast,
   request,
+  requestPage,
   Status,
   encodePath,
   handleDragIcon,
@@ -1061,27 +1061,26 @@ const CrepeEditor = () => {
     // after second tick, the globalSwitch were set properly
     if (context.secondTick && display) {
       if (folderName.length > 0) {
-        request(
+        return requestPage(
           "GET/utility/crepe/load",
           {
             type: crepeType,
             folderName: crepePath.join("/"),
             filename: crepeTitle
           },
-          {
-            [Status.execErrCode.ResourcesUnexist]: () => setCrepeState(-1)
-          })
-            .then(({ text }) => {
-              if (!isRebuilt && (
-                context.setting.crepe.edit === "false"
-                  || (context.setting.crepe.edit === "auto" && text.length > 0)
-              )) {
-                context.crepeRef.setReadOnly(true);
-                setReadOnly((readOnly) => !readOnly);
-              }
-              fileContentRef.current = text;
-              setCrepeState(1);
-            });
+          setCrepeState,
+          ({ text }) => {
+            if (!isRebuilt && (
+              context.setting.crepe.edit === "false"
+                || (context.setting.crepe.edit === "auto" && text.length > 0)
+            )) {
+              context.crepeRef.setReadOnly(true);
+              setReadOnly((readOnly) => !readOnly);
+            }
+            fileContentRef.current = text;
+          },
+          { [Status.execErrCode.ResourcesUnexist]: -1 }
+        );
       } else {
         if (!isRebuilt && context.setting.crepe.edit === "false") {
           context.crepeRef.setReadOnly(true);
@@ -1611,7 +1610,7 @@ const CrepeEditor = () => {
         height: "auto"
       }}
     >
-      {crepeState === 0 && <Loading pinned />}
+      <PageState state={crepeState} />
       {crepeState === 1 &&
         <MilkdownField key={loadKey}>
           <MilkdownProvider>
@@ -1630,12 +1629,6 @@ const CrepeEditor = () => {
             />
           </MilkdownProvider>
         </MilkdownField>}
-      {crepeState === -1 && (
-        <Caption
-          title={context.languagePicker("universal.placeholder.unexist.title")}
-          caption={context.languagePicker("universal.placeholder.unexist.caption")}
-        />
-      )}
       {crepeState === 1 && (
         <Box
           sx={{

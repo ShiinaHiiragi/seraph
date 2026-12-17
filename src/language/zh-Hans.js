@@ -811,6 +811,10 @@ const zhHans = {
       disabled: {
         title: "功能已禁用",
         caption: "请在设置中启用"
+      },
+      fallback: {
+        title: "预期外错误",
+        caption: "请稍后重试。"
       }
     }
   }

@@ -19,17 +19,17 @@ import GlobalContext, {
   Status,
   toast,
   request,
+  requestPage,
   reactionInterval,
   toastDuration,
   defaultClipboard,
   pathStartWith
 } from "../interface/constants";
-import Loading from "./Loading";
+import { PageState } from "./Loading";
 import RouteField from "../interface/RouteField";
 import SemiInput from "../interface/SemiInput";
 import FileTable from "../components/FileTable";
 import FileList from "../components/FileList";
-import Caption from "../components/Caption";
 import ModalForm from "../modal/Form";
 
 const FileExplorer = (props) => {
@@ -79,28 +79,16 @@ const FileExplorer = (props) => {
 
   // after second tick, the globalSwitch were set properly
   React.useEffect(() => {
-    let active = true;
     setFolderState(0);
     if (context.secondTick && display) {
-      request(
+      return requestPage(
         `GET/folder/${type}/${folderName}`,
         undefined,
-        { [Status.execErrCode.ResourcesUnexist]: () => {
-          if (active) {
-            setFolderState(-1);
-          }
-        } }
-      )
-        .then((data) => {
-          if (active) {
-            setFolderState(1);
-            setFilesList(data.info);
-          }
-        })
+        setFolderState,
+        ({ info }) => setFilesList(info),
+        { [Status.execErrCode.ResourcesUnexist]: -1 }
+      );
     }
-    return () => {
-      active = false;
-    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     // check if
@@ -956,7 +944,7 @@ const FileExplorer = (props) => {
         }
       }}
     >
-      {folderState === 0 && <Loading pinned /> }
+      <PageState state={folderState} />
       {folderState === 1 &&
         <Box
           sx={{
@@ -1163,11 +1151,6 @@ const FileExplorer = (props) => {
             </Box>
           )}
         </Box>}
-      {folderState === -1 &&
-        <Caption
-          title={context.languagePicker("universal.placeholder.unexist.title")}
-          caption={context.languagePicker("universal.placeholder.unexist.caption")}
-        />}
       <ModalForm
         ref={buttonNewFolderRef}
         open={modalNewFolderOpen}
