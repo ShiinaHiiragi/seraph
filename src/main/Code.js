@@ -355,10 +355,11 @@ const CodeFile = ({ context, folderPart }) => {
   const path = [context.languagePicker(`nav.${type}`), ...folderPart.slice(1)];
   const link = `/${encodePath(folderPart.join("/"))}`;
 
-  const [initialCode, setInitialCode] = React.useState(null);
-  const [error, setError] = React.useState(null);
+  const [codeState, setCodeState] = React.useState(0);
+  const [initialCode, setInitialCode] = React.useState("");
 
   React.useEffect(() => {
+    setCodeState(0);
     if (!display) {
       return;
     }
@@ -367,17 +368,16 @@ const CodeFile = ({ context, folderPart }) => {
       "GET/utility/code/load",
       { type, folderName, filename },
       {
-        "": (data) => {
+        [Status.execErrCode.ResourcesUnexist]: () => {
           if (active) {
-            setError(data?.errorCode === Status.execErrCode.ResourcesUnexist
-              ? "unexist"
-              : "unparsable");
+            setCodeState(-1);
           }
         }
       }
     ).then(({ text }) => {
       if (active) {
         setInitialCode(text);
+        setCodeState(1);
       }
     });
     return () => {
@@ -385,15 +385,16 @@ const CodeFile = ({ context, folderPart }) => {
     };
   }, [display, type, folderName, filename]);
 
-  if (!display || initialCode === null) {
+  if (!display || codeState !== 1) {
     return (
       <RouteField display={display} path={path} link={link} title={filename}>
-        {error
-          ? <Caption
-              title={context.languagePicker(`universal.placeholder.${error}.title`)}
-              caption={context.languagePicker(`universal.placeholder.${error}.caption`)}
-            />
-          : <Loading pinned />}
+        {codeState === 0 && <Loading pinned />}
+        {codeState === -1 && (
+          <Caption
+            title={context.languagePicker("universal.placeholder.unexist.title")}
+            caption={context.languagePicker("universal.placeholder.unexist.caption")}
+          />
+        )}
       </RouteField>
     );
   }
