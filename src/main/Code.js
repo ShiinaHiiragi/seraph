@@ -28,12 +28,13 @@ import {
   bracketMatching,
   foldKeymap,
   indentOnInput,
-  indentUnit
+  indentUnit,
+  LanguageDescription
 } from "@codemirror/language";
+import { languages } from "@codemirror/language-data";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
-import { javascript } from "@codemirror/lang-javascript";
 import { createPatch } from "diff";
 import { codeFoldGutter, codeHighlight, useEditorShortcuts } from "../interface/code";
 import RouteField from "../interface/RouteField";
@@ -137,6 +138,7 @@ const selectedWhitespace = EditorView.decorations.of((view) => {
 });
 
 const editorOptions = new Compartment();
+const editorLanguage = new Compartment();
 
 const CodeEditor = ({ context, initialCode, type, folderName, filename, path, link, nextRef }) => {
   const navigate = useNavigate();
@@ -192,7 +194,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
           bracketMatching(),
           closeBrackets(),
           highlightSelectionMatches(),
-          javascript({ jsx: true }),
+          editorLanguage.of([]),
           codeHighlight,
           editorTheme,
           editorOptions.of([]),
@@ -231,6 +233,26 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
       editorRef.current = null;
     };
   }, [initialCode]);
+
+  React.useEffect(() => {
+    const editor = editorRef.current;
+    const language = LanguageDescription.matchFilename(languages, codeTitle)
+      ?? LanguageDescription.matchFilename(languages, codeTitle.toLowerCase());
+    let active = true;
+    const applyLanguage = (support) => {
+      if (active) {
+        editor.dispatch({ effects: editorLanguage.reconfigure(support) });
+      }
+    };
+    if (!language) {
+      applyLanguage([]);
+      return;
+    }
+    language.load().then(applyLanguage, () => applyLanguage([]));
+    return () => {
+      active = false;
+    };
+  }, [codeTitle, initialCode]);
 
   React.useEffect(() => {
     const editor = editorRef.current;

@@ -14,11 +14,14 @@ const codeExtensions = new Set(`
   ltx tex v sv svh tcl textile toml ttcn ttcn3 ttcnpp cfg ttl webidl vb vbs vtl
   vhd vhdl xy xquery xq xqm xqy ys z80 mscgen mscin msc xu msgenny vue svelte
   astro bat cmd conf env gitignore gitattributes editorconfig
+  lean hlean thy coq agda lagda agda-lib idr lidr ipkg fst fsti dfy bpl why mlw
+  pvs miz tla smt smt2 z3 tptp tstp ax fof tff thf cnf dimacs
 `.trim().split(/\s+/));
 
 const codeFilenames = new Set([
-  "Dockerfile", "Makefile", "CMakeLists.txt", "Jenkinsfile", "Gemfile",
-  "Rakefile", "PKGBUILD", "BUCK", "BUILD", ".bashrc", ".zshrc", ".profile"
+  "README", "Dockerfile", "Makefile", "CMakeLists.txt", "Jenkinsfile", "Gemfile",
+  "Rakefile", "PKGBUILD", "BUCK", "BUILD", ".bashrc", ".zshrc", ".profile",
+  "lean-toolchain", "ROOT", "ROOTS", "_CoqProject", "_RocqProject"
 ]);
 
 const binaryTypes = new Set([
