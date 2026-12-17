@@ -135,6 +135,7 @@ const ja = {
           auto: "コンテンツが空でない場合のみエディット可能"
         },
         feature: "フィーチャ",
+        featureCode: "コードへのスイッチを表示",
         featureBlockEdit: "ブロックエディットを有効",
         featureToolbar: "ツールバーを有効",
         featureTOC: "TOC を有効",
@@ -173,6 +174,37 @@ const ja = {
           inlineLatex: "インライン公式",
           inlineLink: "リンク"
         }
+      },
+      code: {
+        title: "コード",
+        show: "ゲストに表示",
+        showTip: "非表示に設定しても、未ログインユーザーは URL からクレープにアクセスできます。",
+        save: "オートセーブディレイ",
+        saveOption: {
+          1: "1 秒",
+          2: "2 秒",
+          3: "3 秒",
+          4: "4 秒",
+          5: "5 秒",
+          0: "無効に"
+        },
+        edit: "デフォルトエディットモード",
+        editOption: {
+          true: "常にエディット可能",
+          false: "常にリードオンリー",
+          auto: "コンテンツが空でない場合のみエディット可能"
+        },
+        feature: "フィーチャ",
+        featureCrepe: "クレープへのスイッチを表示",
+        featureWrap: "ラインを折り返す",
+        featureSpace: "スペースとタブを表示",
+        featureStat: "カーソルのポジションを表示",
+        featureScroll: "エクストラスクロールを有効",
+        featureSpellCheck: "スペルチェックを有効",
+        indent: "インデント",
+        indentSpace: "スペースでインデント",
+        indentSize: "インデントサイズ",
+        indentTabSize: "タブの表示サイズ"
       },
       hare: {
         title: "カード",

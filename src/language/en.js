@@ -198,7 +198,7 @@ const en = {
         featureCrepe: "Enable switch to Crepe",
         featureWrap: "Enable text wrapping",
         featureSpace: "Enable space rendering",
-        featureStat: "Enable cursor status",
+        featureStat: "Enable status of cursor",
         featureScroll: "Enable additional scrolling",
         featureSpellCheck: "Enable spell check",
         indent: "Indent",

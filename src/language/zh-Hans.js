@@ -135,6 +135,7 @@ const zhHans = {
           auto: "仅当内容非空时可编辑"
         },
         feature: "功能",
+        featureCode: "启用切换到代码",
         featureBlockEdit: "启用块编辑",
         featureToolbar: "启用工具栏",
         featureTOC: "启用 TOC",
@@ -173,6 +174,37 @@ const zhHans = {
           inlineLatex: "行内公式",
           inlineLink: "链接"
         }
+      },
+      code: {
+        title: "代码",
+        show: "对访客显示",
+        showTip: "即使选择不显示，未登录用户仍可通过 URL 访问编辑器。",
+        save: "自动保存延迟",
+        saveOption: {
+          1: "1 秒",
+          2: "2 秒",
+          3: "3 秒",
+          4: "4 秒",
+          5: "5 秒",
+          0: "禁用"
+        },
+        edit: "默认编辑模式",
+        editOption: {
+          true: "始终可编辑",
+          false: "始终只读",
+          auto: "仅当内容非空时可编辑"
+        },
+        feature: "功能",
+        featureCrepe: "启用切换到 Markdown",
+        featureWrap: "启用自动换行",
+        featureSpace: "启用空格渲染",
+        featureStat: "启用光标位置显示",
+        featureScroll: "启用冗余滚动",
+        featureSpellCheck: "启用拼写检查",
+        indent: "缩进",
+        indentSpace: "使用空格缩进",
+        indentSize: "缩进宽度",
+        indentTabSize: "Tab 显示宽度"
       },
       hare: {
         title: "卡片",
