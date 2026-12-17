@@ -340,6 +340,8 @@ const ja = {
         outKeep: "中間 Markdown ファイルをキープする"
       },
       share: {
+        edit: "CSS をエディット",
+        editButton: "エディット",
         upload: "CSS をインポート",
         uploadTip: "アップロードされた CSS は {0} ブロックで囲まれます。",
         uploadButton: "インポート",

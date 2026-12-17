@@ -1,4 +1,5 @@
 import React from "react";
+import { Link as RouterLink } from "react-router-dom";
 import Box from "@mui/joy/Box";
 import Chip from "@mui/joy/Chip";
 import Divider from "@mui/joy/Divider";
@@ -28,6 +29,7 @@ import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import KeyboardArrowLeftOutlinedIcon from "@mui/icons-material/KeyboardArrowLeftOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import Passcode from "./Passcode";
@@ -405,6 +407,7 @@ const Shortcut = (props) => {
 
 const SECTIONS = (
   context,
+  handleClose,
   setMetadata,
   showSalt,
   setShowSalt,
@@ -427,6 +430,23 @@ const SECTIONS = (
   )
   const shortcutPool = Object.values(context.setting.crepe.shortcut);
   const styleItems = (type) => [
+    {
+      key: context.languagePicker("header.config.share.edit"),
+      value: (
+        <Button
+          size="sm"
+          color="neutral"
+          variant="outlined"
+          component={RouterLink}
+          to={`/code/style/${type}`}
+          onClick={handleClose}
+          sx={{ minWidth: context.languagePicker("header.config.attrs.width") }}
+          startDecorator={<EditOutlinedIcon />}
+        >
+          {context.languagePicker("header.config.share.editButton")}
+        </Button>
+      )
+    },
     {
       key: context.languagePicker("header.config.share.upload"),
       tip: context.languagePicker("header.config.share.uploadTip")
@@ -2113,6 +2133,7 @@ export default function Config(props) {
   const sectionUncurry = React.useMemo(() => {
     const sections = SECTIONS(
       context,
+      handleClose,
       setMetadata,
       showSalt,
       setShowSalt,
@@ -2147,6 +2168,7 @@ export default function Config(props) {
     }
   }, [
     context,
+    handleClose,
     setMetadata,
     showSalt,
     resetButtonLoading,

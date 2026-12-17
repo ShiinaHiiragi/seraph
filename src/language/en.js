@@ -340,6 +340,8 @@ const en = {
         outKeep: "Keep intermediate markdown files"
       },
       share: {
+        edit: "Edit CSS",
+        editButton: "Edit",
         upload: "Import CSS",
         uploadTip: "The CSS uploaded will be wrapped in {0} block.",
         uploadButton: "Import",

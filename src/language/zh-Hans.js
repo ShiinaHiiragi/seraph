@@ -340,6 +340,8 @@ const zhHans = {
         outKeep: "保留转换前的 Markdown 文件"
       },
       share: {
+        edit: "编辑 CSS",
+        editButton: "编辑",
         upload: "导入 CSS",
         uploadTip: "上传的 CSS 将被包围在 {0} 块内。",
         uploadButton: "导入",
