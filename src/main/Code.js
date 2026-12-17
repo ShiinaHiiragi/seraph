@@ -468,7 +468,7 @@ const CodeEditor = ({
     }
     setModalTree({
       open: true,
-      initValue: codeTitle,
+      initValue: `${codeTitle}.txt`,
       selectBasename: true,
       handleAction: ([folderPath, filename]) => {
         const [type, ...parts] = folderPath.split("/").filter(Boolean);
