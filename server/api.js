@@ -329,6 +329,7 @@ const defaultConfig = {
       feature: {
         crepe: true,
         wrap: true,
+        space: true,
         stat: true,
         scroll: true,
         spellCheck: false

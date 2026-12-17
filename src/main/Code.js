@@ -193,7 +193,6 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
           editorOptions.of([]),
           highlightActiveLine(),
           drawSelection(),
-          selectedWhitespace,
           dropCursor(),
           crosshairCursor(),
           rectangularSelection(),
@@ -279,6 +278,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
           ...(readOnly && { tabindex: "0" })
         }),
         feature.wrap ? EditorView.lineWrapping : [],
+        feature.space ? selectedWhitespace : [],
         feature.scroll ? scrollPastEnd() : [],
         indentUnit.of(indent.space
           ? " ".repeat(Number.isInteger(size) && size > 0 ? size : defaults.size)
@@ -294,6 +294,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     number,
     gutter,
     feature.wrap,
+    feature.space,
     feature.spellCheck,
     feature.scroll,
     indent.space,
