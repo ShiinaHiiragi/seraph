@@ -65,7 +65,6 @@ export default function Passcode() {
           variant="outlined"
           role="alertdialog"
           aria-labelledby="passcode-modal-title"
-          aria-describedby="passcode-modal-description"
           sx={{ minWidth: "min(480px, calc(100vw - 2.5rem))" }}
         >
           <Typography id="passcode-modal-title" level="h2" startDecorator={<KeyOutlinedIcon />}>

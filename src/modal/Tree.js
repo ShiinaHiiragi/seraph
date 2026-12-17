@@ -228,7 +228,6 @@ export default function Tree(props) {
         variant="outlined"
         role="alertdialog"
         aria-labelledby="alert-dialog-modal-title"
-        aria-describedby="alert-dialog-modal-description"
         sx={{
           height: "min(70vh, 600px)",
           display: "flex",

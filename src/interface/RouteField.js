@@ -67,7 +67,6 @@ const RouteField = (props) => {
             to="/"
             underline="none"
             color="neutral"
-            aria-label="Home"
           >
             <HomeRoundedIcon />
           </Link>

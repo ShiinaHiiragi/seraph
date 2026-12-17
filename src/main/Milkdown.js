@@ -1653,7 +1653,6 @@ const CrepeEditor = () => {
                 type="button"
                 ref={outlineAnchorRef}
                 disabled={!outline.headings.length}
-                aria-expanded={outlineOpen}
                 onClick={() => setOutlineOpen((open) => !open)}
                 sx={{
                   px: 2.5,
