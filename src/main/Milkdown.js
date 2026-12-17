@@ -1608,8 +1608,8 @@ const CrepeEditor = () => {
             height: "1.8rem"
           }}
         >
-          {context.setting.crepe.feature.code && (
-            <Switch to={`/code${breadLink ?? ""}`} />
+          {context.setting.crepe.feature.code && breadLink && (
+            <Switch to={`/code${breadLink}`} />
           )}
           {context.setting.crepe.feature.toc && (
           <ClickAwayListener onClickAway={() => setOutlineOpen(false)}>

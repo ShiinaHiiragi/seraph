@@ -150,7 +150,7 @@ const getCodeText = (doc, origin) => {
 const CodeEditor = ({ context, initialCode, type, folderName, filename, path, link, nextRef }) => {
   const navigate = useNavigate();
   const { isAuthority, languagePicker, setGlobalModified, setModalReconfirm } = context;
-  const codeTitle = filename ?? `${languagePicker("modal.tree.untitled")}.txt`;
+  const codeTitle = filename ?? `${languagePicker("modal.tree.untitled")}`;
 
   const { edit, save, feature, indent, line, shortcut } = context.setting.code ?? defaultSetting.code;
   const { number, gutter } = line ?? defaultSetting.code.line;
