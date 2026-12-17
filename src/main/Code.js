@@ -239,14 +239,14 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
 
   const handleDownload = React.useCallback(() => {
     const text = editorRef.current.state.doc.toString();
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([text], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = filename ?? `${codeTitle}.txt`;
+    a.download = codeTitle;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [filename, codeTitle]);
+  }, [codeTitle]);
 
   return (
     <RouteField
