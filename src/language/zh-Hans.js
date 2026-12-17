@@ -204,7 +204,17 @@ const zhHans = {
         indent: "缩进",
         indentSpace: "使用空格缩进",
         indentSize: "缩进宽度",
-        indentTabSize: "Tab 显示宽度"
+        indentTabSize: "Tab 显示宽度",
+        line: "行号",
+        lineNumber: "显示行号",
+        lineGutter: "高亮当前行边栏",
+        shortcut: "编辑器快捷键",
+        shortcutNull: "（无）",
+        shortcutList: {
+          save: "保存文件",
+          edit: "只读 / 可编辑",
+          download: "下载文件"
+        }
       },
       hare: {
         title: "卡片",

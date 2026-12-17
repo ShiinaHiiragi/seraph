@@ -302,7 +302,7 @@ const Password = (props) => {
 };
 
 const Shortcut = (props) => {
-  const { context, caption, value, field, pool, handleApply } = props;
+  const { caption, shortcutNull, value, field, pool, handleApply } = props;
   const prevValueRef = React.useRef(value);
   const buttonRef = React.useRef(null);
 
@@ -315,7 +315,7 @@ const Shortcut = (props) => {
 
   const formatDisplay = (val) => {
     if (!val) {
-      return context.languagePicker("header.config.crepe.shortcutNull")
+      return shortcutNull;
     } else {
       return val.split("-").map((part) =>
         part === "Mod" ? (isApple ? "Cmd" : "Ctrl")
@@ -335,6 +335,7 @@ const Shortcut = (props) => {
       return;
     }
     event.preventDefault();
+    event.stopPropagation();
 
     const parts = [];
     if (event.ctrlKey || event.metaKey) {
@@ -368,8 +369,8 @@ const Shortcut = (props) => {
 
   React.useEffect(() => {
     if (!capturing) return;
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [capturing, handleKeyDown]);
 
   React.useEffect(() => {
@@ -428,7 +429,8 @@ const SECTIONS = (
       .keys(context.setting.terminal.control.ctrl)
       .filter((item) => context.setting.terminal.control.ctrl[item])
   )
-  const shortcutPool = Object.values(context.setting.crepe.shortcut);
+  const crepeShortcutPool = Object.values(context.setting.crepe.shortcut);
+  const codeShortcutPool = Object.values(context.setting.code.shortcut);
   const styleItems = (type) => [
     {
       key: context.languagePicker("header.config.share.edit"),
@@ -1148,19 +1150,19 @@ const SECTIONS = (
               ].map(([keyLeft, keyRight]) => (
                 <Stack key={keyLeft} spacing={{ xs: 1, lg: 2, xl: 4 }} direction={{ xs: "column", lg: "row" }}>
                   <Shortcut
-                    context={context}
                     caption={context.languagePicker(`header.config.crepe.shortcutList.${keyLeft}`)}
+                    shortcutNull={context.languagePicker("header.config.crepe.shortcutNull")}
                     value={context.setting.crepe.shortcut[keyLeft]}
                     field={`crepe.shortcut.${keyLeft}`}
-                    pool={shortcutPool}
+                    pool={crepeShortcutPool}
                     handleApply={handleApply}
                   />
                   <Shortcut
-                    context={context}
                     caption={context.languagePicker(`header.config.crepe.shortcutList.${keyRight}`)}
+                    shortcutNull={context.languagePicker("header.config.crepe.shortcutNull")}
                     value={context.setting.crepe.shortcut[keyRight]}
                     field={`crepe.shortcut.${keyRight}`}
-                    pool={shortcutPool}
+                    pool={crepeShortcutPool}
                     handleApply={handleApply}
                   />
                 </Stack>
@@ -1298,6 +1300,51 @@ const SECTIONS = (
                   translate={(value) => Number(value)}
                 />
               </Stack>
+            </Stack>
+          )
+        },
+        {
+          key: context.languagePicker("header.config.code.line"),
+          value: (
+            <Stack spacing={1}>
+              {Bool(
+                context.languagePicker("header.config.code.lineNumber"),
+                context.setting.code.line.number,
+                "code.line.number",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.lineGutter"),
+                context.setting.code.line.gutter,
+                "code.line.gutter",
+                handleApply,
+                !context.setting.code.line.number
+              )}
+            </Stack>
+          )
+        },
+        {
+          key: context.languagePicker("header.config.code.shortcut"),
+          value: (
+            <Stack spacing={1}>
+              {[
+                ["save", "edit"],
+                ["download"]
+              ].map((keys) => (
+                <Stack key={keys[0]} spacing={{ xs: 1, lg: 2, xl: 4 }} direction={{ xs: "column", lg: "row" }}>
+                  {keys.map((key) => (
+                    <Shortcut
+                      key={key}
+                      caption={context.languagePicker(`header.config.code.shortcutList.${key}`)}
+                      shortcutNull={context.languagePicker("header.config.code.shortcutNull")}
+                      value={context.setting.code.shortcut[key]}
+                      field={`code.shortcut.${key}`}
+                      pool={codeShortcutPool}
+                      handleApply={handleApply}
+                    />
+                  ))}
+                </Stack>
+              ))}
             </Stack>
           )
         },

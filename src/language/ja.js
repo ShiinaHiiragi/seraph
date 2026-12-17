@@ -204,7 +204,17 @@ const ja = {
         indent: "インデント",
         indentSpace: "スペースでインデント",
         indentSize: "インデントサイズ",
-        indentTabSize: "タブの表示サイズ"
+        indentTabSize: "タブの表示サイズ",
+        line: "ライン",
+        lineNumber: "ライン番号を表示",
+        lineGutter: "アクティブラインのガターをハイライト",
+        shortcut: "ショートカット",
+        shortcutNull: "（なし）",
+        shortcutList: {
+          save: "ファイルをセーブ",
+          edit: "オンリー・エディット可能",
+          download: "ファイルをダウンロード"
+        }
       },
       hare: {
         title: "カード",

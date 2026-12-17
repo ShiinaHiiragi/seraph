@@ -204,7 +204,17 @@ const en = {
         indent: "Indent",
         indentSpace: "Indent using spaces",
         indentSize: "Indent size",
-        indentTabSize: "Tab display size"
+        indentTabSize: "Tab display size",
+        line: "Line Number",
+        lineNumber: "Show line numbers",
+        lineGutter: "Highlight active line gutter",
+        shortcut: "Editor Shortcuts",
+        shortcutNull: "(None)",
+        shortcutList: {
+          save: "Save File",
+          edit: "Readonly / Editable",
+          download: "Download File"
+        }
       },
       hare: {
         title: "Card",
