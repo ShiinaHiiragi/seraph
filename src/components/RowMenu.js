@@ -1,4 +1,5 @@
 import React from "react";
+import { Link as RouterLink } from "react-router-dom";
 import Divider from "@mui/joy/Divider";
 import Menu from "@mui/joy/Menu";
 import MenuButton from "@mui/joy/MenuButton";
@@ -13,15 +14,15 @@ import GlobalContext, {
   request,
   Status,
   pathEqual,
-  encodePath,
   serverBaseURL
 } from "../interface/constants";
+import { canOpenWithCode, filePath } from "../interface/file";
 
 export default function RowMenu(props) {
   const {
     type,
     folderName,
-    filename,
+    item,
     filesList,
     setModalFilename,
     setModalFileLink,
@@ -33,10 +34,10 @@ export default function RowMenu(props) {
     setFilesList,
     setClipboard,
     setPublicFolders,
-    setPrivateFolders,
-    fileType,
-    fileLink
+    setPrivateFolders
   } = props;
+  const { name: filename, type: fileType, link: fileLink } = item;
+  const path = filePath(type, folderName, filename);
   const context = React.useContext(GlobalContext);
 
   const handleToggleRename = React.useCallback(() => {
@@ -311,6 +312,11 @@ export default function RowMenu(props) {
         <MoreVertRoundedIcon sx={{ display: { xs: "inline-flex", sm: "none" } }} />
       </MenuButton>
       <Menu size="sm" sx={{ minWidth: 140 }}>
+        {canOpenWithCode(item) && (
+          <MenuItem component={RouterLink} to={`/code${path}`}>
+            {context.languagePicker("main.folder.rowMenu.code")}
+          </MenuItem>
+        )}
         <MenuItem onClick={handleToggleRename}>
           {context.languagePicker("main.folder.rowMenu.rename")}
         </MenuItem>
@@ -327,7 +333,7 @@ export default function RowMenu(props) {
         <MenuItem
           component="a"
           target="_blank"
-          href={new URL(`/${type}${folderName.length ? "/" : ""}${encodePath(folderName)}/${encodeURIComponent(filename)}`, serverBaseURL).href + "?download=1"}
+          href={new URL(path, serverBaseURL).href + "?download=1"}
         >
           {context.languagePicker("main.folder.rowMenu.download")}
         </MenuItem>

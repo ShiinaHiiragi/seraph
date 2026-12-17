@@ -440,7 +440,7 @@ const zhHans = {
       },
       items: "{0} 项",
       rowMenu: {
-        open: "打开",
+        code: "在代码中打开",
         download: "下载",
         rename: "重命名",
         relink: "修改 URL",

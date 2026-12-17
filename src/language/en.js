@@ -440,7 +440,7 @@ const en = {
       },
       items: "{0} Items",
       rowMenu: {
-        open: "Open",
+        code: "Open in Code",
         download: "Download",
         rename: "Rename",
         relink: "Modify URL",

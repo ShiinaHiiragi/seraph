@@ -1,5 +1,4 @@
 import React from "react";
-import { Link as RouterLink } from "react-router-dom";
 import Box from "@mui/joy/Box";
 import Table from "@mui/joy/Table";
 import Sheet from "@mui/joy/Sheet";
@@ -9,9 +8,10 @@ import ArrowDropUpIcon from "@mui/icons-material/ArrowDropUp";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import GlobalContext, {
   serverBaseURL,
-  encodePath,
   reactionInterval
 } from "../interface/constants";
+import { filePath } from "../interface/file";
+import FileLink from "./FileLink";
 import RowMenu from "./RowMenu";
 import ImagePreview from "./Preview"
 
@@ -63,12 +63,12 @@ export default function FileTable(props) {
     previewTimer.current = setTimeout(() => {
       previewTimer.current = null;
       if (anchorEl.isConnected) {
-        const previewURL = new URL(anchorEl.href);
+        const previewURL = new URL(filePath(type, folderName, item.name), serverBaseURL);
         previewURL.searchParams.set("thumbnail", "1");
         setPreview({ anchorEl, src: previewURL.href, name: item.name });
       }
     }, reactionInterval.medium);
-  }, [context.setting.file.preview.enable, closePreview]);
+  }, [context.setting.file.preview.enable, closePreview, type, folderName]);
 
   React.useEffect(() => {
     closePreview();
@@ -252,22 +252,15 @@ export default function FileTable(props) {
                 </td>
                 <td>
                   <Typography level="body-xs">
-                    {item.link
-                      ? <Link target="_blank" component={RouterLink} to={item.link}>{item.name}</Link>
-                      : item.type === "directory"
-                      ? <Link component={RouterLink} to={`/${type}${folderName.length ? "/" : ""}${encodePath(folderName)}/${encodeURIComponent(item.name)}`}>{item.name}</Link>
-                      : item.name.endsWith(".hare")
-                      ? <Link component={RouterLink} to={`/card/${type}${folderName.length ? "/" : ""}${encodePath(folderName)}/${encodeURIComponent(item.name)}`}>{item.name}</Link>
-                      : item.type === "text/markdown"
-                      ? <Link component={RouterLink} to={`/crepe/${type}${folderName.length ? "/" : ""}${encodePath(folderName)}/${encodeURIComponent(item.name)}`}>{item.name}</Link>
-                      : <Link
-                          target="_blank"
-                          href={new URL(`/${type}${folderName.length ? "/" : ""}${encodePath(folderName)}/${encodeURIComponent(item.name)}`, serverBaseURL).href}
-                          onPointerEnter={(event) => handlePreview(event, item)}
-                          onPointerLeave={closePreview}
-                          onPointerDown={closePreview}
-                          onClick={closePreview}
-                        >{item.name}</Link>}
+                    <FileLink
+                      type={type}
+                      folderName={folderName}
+                      item={item}
+                      onPointerEnter={(event) => handlePreview(event, item)}
+                      onPointerLeave={closePreview}
+                      onPointerDown={closePreview}
+                      onClick={closePreview}
+                    />
                   </Typography>
                 </td>
                 <td>
@@ -306,7 +299,7 @@ export default function FileTable(props) {
                     <RowMenu
                       type={type}
                       folderName={folderName}
-                      filename={item.name}
+                      item={item}
                       filesList={filesList}
                       setModalFilename={setModalFilename}
                       setModalFileLink={setModalFileLink}
@@ -319,8 +312,6 @@ export default function FileTable(props) {
                       setClipboard={setClipboard}
                       setPublicFolders={setPublicFolders}
                       setPrivateFolders={setPrivateFolders}
-                      fileType={item.type}
-                      fileLink={item.link}
                     />
                   </Box>
                 </td>}

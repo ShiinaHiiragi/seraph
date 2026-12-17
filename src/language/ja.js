@@ -440,7 +440,7 @@ const ja = {
       },
       items: "{0} 件",
       rowMenu: {
-        open: "オープン",
+        code: "コードでオープン",
         download: "ダウンロード",
         rename: "リネーム",
         relink: "URL をモディファイ",
