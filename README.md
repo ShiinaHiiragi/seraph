@@ -191,6 +191,7 @@
 
 ## Log
 
+- 12/19/2026  ver 1.7.1: Add Config for Code page
 - 12/18/2026  ver 1.7.0: Add Code page as plain text editor
 - 12/17/2026  ver 1.6.5: Add fallback page for unexpected errors
 - 12/16/2026  ver 1.6.4: Fix font size of Crepe page
