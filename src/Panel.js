@@ -253,6 +253,8 @@ const Panel = () => {
           { path: "crepe/*", element: <Milkdown /> },
           { path: "subscription", element: <Subscription /> },
           { path: "terminal", element: <Terminal /> },
+          { path: "code/style/crepe", element: <Code styleType="crepe" /> },
+          { path: "code/style/code", element: <Code styleType="code" /> },
           { path: "code/*", element: <Code /> },
           { path: "card/*", element: <Card /> },
           { path: "todo", element: <TODO /> },

@@ -152,9 +152,25 @@ const getCodeText = (doc, origin) => {
   return doc.sliceString(0, doc.length, lineBreak);
 };
 
-const CodeEditor = ({ context, initialCode, type, folderName, filename, path, link, nextRef }) => {
+const CodeEditor = ({
+  context,
+  initialCode,
+  type,
+  folderName,
+  filename,
+  path,
+  link,
+  nextRef,
+  styleType
+}) => {
   const navigate = useNavigate();
-  const { isAuthority, languagePicker, setGlobalModified, setModalReconfirm } = context;
+  const {
+    isAuthority,
+    languagePicker,
+    setGlobalModified,
+    setModalReconfirm,
+    setStyle
+  } = context;
   const codeTitle = filename ?? `${languagePicker("modal.tree.untitled")}`;
 
   const { edit, save, feature, indent, line, shortcut } = context.setting.code ?? defaultSetting.code;
@@ -185,6 +201,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   const autoSaveMode = isAuthority && !!filename && save > 0 && !autoSaveError;
 
   useEditorStyle("code");
+
   React.useLayoutEffect(() => {
     setGlobalModified(modified);
     return () => setGlobalModified(false);
@@ -359,10 +376,12 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     const origin = fileContentRef.current;
     const text = getCodeText(snapshot, origin);
     const params = target ?? { type, folderName, filename };
-    const full = create || rewrite;
-    const payload = full
-      ? { ...params, create, text }
-      : { ...params, diff: createPatch(filename, origin, text) };
+    const update = !styleType && !create && !rewrite;
+    const [query, payload] = styleType
+      ? ["POST/config/style", { type: styleType, style: text }]
+      : update
+      ? ["POST/utility/code/update", { ...params, diff: createPatch(filename, origin, text) }]
+      : ["POST/utility/code/save", { ...params, create, text }];
 
     saveLockRef.current = true;
     setSaving(true);
@@ -384,14 +403,9 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
       toast.error(message, { id: toastID });
     };
 
-    request(
-      full ? "POST/utility/code/save" : "POST/utility/code/update",
-      payload,
-      undefined,
-      handleError
-    ).then((data) => {
+    request(query, payload, undefined, handleError).then((data) => {
       finish();
-      if (!full && !data.success) {
+      if (update && !data.success) {
         if (autoSaveMode) {
           setAutoSaveError(true);
           toast.error(
@@ -414,6 +428,9 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
 
       fileContentRef.current = text;
       setSavedDoc(snapshot);
+      if (styleType) {
+        setStyle((current) => ({ ...current, [styleType]: text }));
+      }
       if (autoSaveMode) {
         setAutoSaveTip(editor.state.doc.eq(snapshot));
       } else {
@@ -428,6 +445,8 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     });
   }, [
     isAuthority,
+    styleType,
+    setStyle,
     type,
     folderName,
     filename,
@@ -678,16 +697,19 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   );
 };
 
-const CodeFile = ({ context, folderPart }) => {
+const CodeFile = ({ context, folderPart, styleType }) => {
+  const { setStyle } = context;
   const type = folderPart[0];
   const folderName = folderPart.slice(1, -1).join("/");
-  const filename = folderPart[folderPart.length - 1];
+  const filename = styleType ? `${styleType}.css` : folderPart[folderPart.length - 1];
 
   const display = type !== "private" || context.isAuthority;
-  const path = filename
+  const path = styleType
+    ? [context.languagePicker("header.config.title"), filename]
+    : filename
     ? [context.languagePicker(`nav.${type}`), ...folderPart.slice(1)]
     : [context.languagePicker("nav.utility.title"), context.languagePicker("nav.utility.code")];
-  const link = filename ? `/${encodePath(folderPart.join("/"))}` : undefined;
+  const link = folderPart.length ? `/${encodePath(folderPart.join("/"))}` : undefined;
 
   const nextRef = React.useRef(null);
   const [loadKey, setLoadKey] = React.useState(0);
@@ -710,6 +732,17 @@ const CodeFile = ({ context, folderPart }) => {
     if (!display) {
       return;
     }
+    if (styleType) {
+      return requestPage(
+        `GET/utility/${styleType}/style`,
+        undefined,
+        setCodeState,
+        ({ style }) => {
+          setInitialCode(style);
+          setStyle((current) => ({ ...current, [styleType]: style }));
+        }
+      );
+    }
     return requestPage(
       "GET/utility/code/load",
       { type, folderName, filename },
@@ -717,7 +750,7 @@ const CodeFile = ({ context, folderPart }) => {
       ({ text }) => setInitialCode(text),
       { [Status.execErrCode.ResourcesUnexist]: -1 }
     );
-  }, [display, type, folderName, filename, link]);
+  }, [display, type, folderName, filename, link, styleType, setStyle]);
 
   if (!display || codeState !== 1) {
     return (
@@ -732,6 +765,7 @@ const CodeFile = ({ context, folderPart }) => {
       key={loadKey}
       context={context}
       initialCode={initialCode}
+      styleType={styleType}
       type={type}
       folderName={folderName}
       filename={filename}
@@ -742,9 +776,9 @@ const CodeFile = ({ context, folderPart }) => {
   );
 };
 
-const Code = () => {
+const Code = ({ styleType }) => {
   const context = React.useContext(GlobalContext);
-  const { "*": rawFolderName } = useParams();
+  const { "*": rawFolderName = "" } = useParams();
   const folderPart = rawFolderName.split("/").filter(Boolean);
 
   if (!context.secondTick) {
@@ -753,7 +787,7 @@ const Code = () => {
   if (folderPart.length && (folderPart.length < 2 || !["public", "private"].includes(folderPart[0]))) {
     return <RouterError />;
   }
-  return <CodeFile context={context} folderPart={folderPart} />;
+  return <CodeFile key={styleType} context={context} folderPart={folderPart} styleType={styleType} />;
 };
 
 export default Code;
