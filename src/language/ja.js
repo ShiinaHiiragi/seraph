@@ -132,7 +132,7 @@ const ja = {
         editOption: {
           true: "常にエディット可能",
           false: "常にリードオンリー",
-          auto: "コンテンツが空でない場合のみエディット可能"
+          auto: "コンテンツが空の場合のみエディット可能"
         },
         feature: "フィーチャ",
         featureCode: "コードへのスイッチを表示",
@@ -192,7 +192,7 @@ const ja = {
         editOption: {
           true: "常にエディット可能",
           false: "常にリードオンリー",
-          auto: "コンテンツが空でない場合のみエディット可能"
+          auto: "コンテンツが空の場合のみエディット可能"
         },
         feature: "フィーチャ",
         featureCrepe: "クレープへのスイッチを表示",

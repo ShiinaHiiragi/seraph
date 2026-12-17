@@ -132,7 +132,7 @@ const zhHans = {
         editOption: {
           true: "始终可编辑",
           false: "始终只读",
-          auto: "仅当内容非空时可编辑"
+          auto: "仅当内容为空时可编辑"
         },
         feature: "功能",
         featureCode: "启用切换到代码",
@@ -192,7 +192,7 @@ const zhHans = {
         editOption: {
           true: "始终可编辑",
           false: "始终只读",
-          auto: "仅当内容非空时可编辑"
+          auto: "仅当内容为空时可编辑"
         },
         feature: "功能",
         featureCrepe: "启用切换到 Markdown",

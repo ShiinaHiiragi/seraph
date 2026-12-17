@@ -132,7 +132,7 @@ const en = {
         editOption: {
           true: "Always editable",
           false: "Always read-only",
-          auto: "Editable only if content is not empty"
+          auto: "Editable only if content is empty"
         },
         feature: "Features",
         featureCode: "Enable switch to Code",
@@ -192,7 +192,7 @@ const en = {
         editOption: {
           true: "Always editable",
           false: "Always read-only",
-          auto: "Editable only if content is not empty"
+          auto: "Editable only if content is empty"
         },
         feature: "Features",
         featureCrepe: "Enable switch to Crepe",
