@@ -237,6 +237,7 @@ const defaultSetting = {
     edit: "auto",
     save: 0,
     feature: {
+      code: true,
       blockEdit: true,
       toolbar: true,
       toc: true,
@@ -384,6 +385,7 @@ const defaultSetting = {
     edit: "auto",
     save: 0,
     feature: {
+      crepe: true,
       wrap: true,
       stat: true,
       scroll: true,

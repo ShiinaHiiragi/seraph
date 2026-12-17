@@ -33,6 +33,7 @@ import { codeFoldGutter, codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
 import GlobalContext, { defaultSetting, encodePath, request, Status } from "../interface/constants";
 import Caption from "../components/Caption";
+import Switch from "../components/Switch";
 import Loading from "./Loading";
 import RouterError from "./RouterError";
 
@@ -126,6 +127,7 @@ const editorOptions = new Compartment();
 const CodeEditor = ({ context, initialCode, filename, path, link }) => {
   const codeTitle = filename ?? context.languagePicker("modal.tree.untitled");
   const { edit, feature, indent } = context.setting.code ?? defaultSetting.code;
+  const showCrepe = feature.crepe && filename?.toLowerCase().endsWith(".md");
 
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
@@ -313,28 +315,31 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
             sx={{ position: "absolute", inset: 0 }}
           />
         </Box>
-        {feature.stat && (
-          <Typography
-            onMouseDown={(event) => event.preventDefault()}
-            sx={{
-              px: 2.5,
-              height: "1.8rem",
-              display: "flex",
-              flexShrink: 0,
-              alignSelf: "flex-end",
-              alignItems: "center",
-              fontSize: "0.9rem",
-              color: "var(--joy-palette-neutral-600)",
-              fontVariantNumeric: "tabular-nums",
-              cursor: "default",
-              userSelect: "none",
-              "&:hover": {
-                backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
-              }
-            }}
-          >
-            {context.languagePicker("main.code.position").format(cursor.line, cursor.column)}
-          </Typography>
+        {(showCrepe || feature.stat) && (
+          <Stack direction="row" sx={{ height: "1.8rem", flexShrink: 0 }}>
+            {showCrepe && <Switch to={`/crepe${link}`} />}
+            {feature.stat && (
+              <Typography
+                onMouseDown={(event) => event.preventDefault()}
+                sx={{
+                  ml: "auto",
+                  px: 2.5,
+                  display: "flex",
+                  alignItems: "center",
+                  fontSize: "0.9rem",
+                  color: "var(--joy-palette-neutral-600)",
+                  fontVariantNumeric: "tabular-nums",
+                  cursor: "default",
+                  userSelect: "none",
+                  "&:hover": {
+                    backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
+                  }
+                }}
+              >
+                {context.languagePicker("main.code.position").format(cursor.line, cursor.column)}
+              </Typography>
+            )}
+          </Stack>
         )}
       </Box>
     </RouteField>

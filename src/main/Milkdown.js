@@ -94,6 +94,7 @@ import { countWords, countLines } from "alfaaz";
 import { createPatch } from "diff";
 import Loading from "./Loading";
 import Caption from "../components/Caption";
+import Switch from "../components/Switch";
 import Tree from "../modal/Tree";
 import { codeFoldGutter, codeHighlight, toSVG } from "../interface/code";
 import RouteField from "../interface/RouteField";
@@ -101,6 +102,7 @@ import GlobalContext, {
   toast,
   request,
   Status,
+  encodePath,
   handleDragIcon,
   animeDuration
 } from "../interface/constants";
@@ -954,7 +956,7 @@ const CrepeEditor = () => {
     ], [context, folderName, crepeType, crepePath, crepeTitle]);
 
   const breadLink = React.useMemo(
-    () => folderName.length ? `/${folderName}` : undefined,
+    () => folderName.length ? `/${encodePath(folderName)}` : undefined,
     [folderName]
   );
 
@@ -1645,6 +1647,9 @@ const CrepeEditor = () => {
             height: "1.8rem"
           }}
         >
+          {context.setting.crepe.feature.code && (
+            <Switch to={`/code${breadLink ?? ""}`} />
+          )}
           {context.setting.crepe.feature.toc && (
           <ClickAwayListener onClickAway={() => setOutlineOpen(false)}>
             <Box sx={{ height: "100%", minWidth: 0, maxWidth: "max(25%, 200px)", mr: "auto" }}>
