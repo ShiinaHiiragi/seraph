@@ -382,6 +382,7 @@ const defaultSetting = {
     }
   },
   code: {
+    show: true,
     edit: "auto",
     save: 0,
     feature: {
@@ -395,6 +396,10 @@ const defaultSetting = {
       size: 2,
       space: true,
       tabSize: 2,
+    },
+    line: {
+      number: true,
+      gutter: false
     },
     shortcut: {
       save: "Mod-s",

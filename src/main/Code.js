@@ -16,9 +16,11 @@ import { Compartment, EditorState, RangeSetBuilder } from "@codemirror/state";
 import {
   Decoration,
   EditorView,
+  crosshairCursor,
   drawSelection,
   dropCursor,
   highlightActiveLine,
+  highlightActiveLineGutter,
   keymap,
   lineNumbers,
   rectangularSelection,
@@ -86,10 +88,10 @@ const editorTheme = EditorView.theme({
     border: "none"
   },
   ".cm-lineNumbers .cm-gutterElement": { paddingLeft: "12px" },
-  ".cm-activeLine": {
+  ".cm-activeLine, .cm-activeLineGutter": {
     backgroundColor: "rgba(var(--joy-palette-neutral-mainChannel) / 0.06)"
   },
-  "&.cm-hasSelection .cm-activeLine": {
+  "&.cm-hasSelection .cm-activeLine, &.cm-hasSelection .cm-activeLineGutter": {
     backgroundColor: "transparent"
   },
   ".cm-selectionBackground": {
@@ -140,12 +142,18 @@ const selectedWhitespace = EditorView.decorations.of((view) => {
 const editorOptions = new Compartment();
 const editorLanguage = new Compartment();
 
+const getCodeText = (doc, origin) => {
+  const lineBreak = origin.match(/\r\n?|\n/)?.[0] ?? "\n";
+  return doc.sliceString(0, doc.length, lineBreak);
+};
+
 const CodeEditor = ({ context, initialCode, type, folderName, filename, path, link, nextRef }) => {
   const navigate = useNavigate();
   const { isAuthority, languagePicker, setGlobalModified, setModalReconfirm } = context;
   const codeTitle = filename ?? `${languagePicker("modal.tree.untitled")}.txt`;
 
-  const { edit, save, feature, indent, shortcut } = context.setting.code ?? defaultSetting.code;
+  const { edit, save, feature, indent, line, shortcut } = context.setting.code ?? defaultSetting.code;
+  const { number, gutter } = line ?? defaultSetting.code.line;
   const showCrepe = feature.crepe && filename?.toLowerCase().endsWith(".md");
 
   const containerRef = React.useRef(null);
@@ -182,11 +190,12 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
       state: EditorState.create({
         doc: initialCode,
         extensions: [
-          lineNumbers(),
+          editorOptions.of([]),
           highlightActiveLine(),
           drawSelection(),
           selectedWhitespace,
           dropCursor(),
+          crosshairCursor(),
           rectangularSelection(),
           history(),
           codeFoldGutter,
@@ -197,7 +206,6 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
           editorLanguage.of([]),
           codeHighlight,
           editorTheme,
-          editorOptions.of([]),
           EditorState.allowMultipleSelections.of(true),
           EditorView.editorAttributes.of((view) => ({
             class: view.state.selection.ranges.some((range) => !range.empty)
@@ -262,6 +270,8 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     const defaults = defaultSetting.code.indent;
     editor.dispatch({
       effects: editorOptions.reconfigure([
+        number ? lineNumbers() : [],
+        number && gutter ? highlightActiveLineGutter() : [],
         EditorState.readOnly.of(readOnly),
         EditorView.editable.of(!readOnly),
         EditorView.contentAttributes.of({
@@ -281,6 +291,8 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     }
   }, [
     readOnly,
+    number,
+    gutter,
     feature.wrap,
     feature.spellCheck,
     feature.scroll,
@@ -290,6 +302,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   ]);
 
   React.useEffect(() => {
+    editorRef.current.focus();
     const measure = () => editorRef.current?.requestMeasure();
     measure();
     document.fonts?.addEventListener("loadingdone", measure);
@@ -303,7 +316,9 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   }, []);
 
   const handleDownload = React.useCallback(() => {
-    const text = editorRef.current.state.doc.toString();
+    const text = modified
+      ? getCodeText(editorRef.current.state.doc, fileContentRef.current)
+      : fileContentRef.current;
     const blob = new Blob([text], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -311,7 +326,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     a.download = codeTitle;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [codeTitle]);
+  }, [codeTitle, modified]);
 
   const handleCloseModalTree = React.useCallback(() => {
     if (!saveLockRef.current) {
@@ -332,8 +347,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
     }
 
     const origin = fileContentRef.current;
-    const lineBreak = origin.match(/\r\n?|\n/)?.[0] ?? "\n";
-    const text = snapshot.sliceString(0, snapshot.length, lineBreak);
+    const text = getCodeText(snapshot, origin);
     const params = target ?? { type, folderName, filename };
     const full = create || rewrite;
     const payload = full

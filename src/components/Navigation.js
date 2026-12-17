@@ -17,13 +17,16 @@ import TerminalOutlinedIcon from "@mui/icons-material/TerminalOutlined";
 import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import DoneIcon from "@mui/icons-material/Done";
-import GlobalContext from "../interface/constants";
-import { pathStartWith } from "../interface/constants";
+import GlobalContext, { defaultSetting, pathStartWith } from "../interface/constants";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 
 export default function Navigation(props) {
   const { setDrawerOpen } = props;
   const context = React.useContext(GlobalContext);
+
+  const showCrepe = context.isAuthority || context.setting.crepe.show;
+  const showCode = context.isAuthority || (context.setting.code?.show ?? defaultSetting.code.show);
+  const showCard = context.isAuthority || context.setting.hare.show;
 
   const navigate = useNavigate();
   const navigateTo = React.useCallback((pathname) => {
@@ -139,7 +142,7 @@ export default function Navigation(props) {
             </List>
           </ListItem>}
 
-          {(context.isAuthority || context.setting.crepe.show) && (
+          {(showCrepe || showCode || showCard) && (
             <ListItem nested>
               <ListSubheader>
                 {context.languagePicker("nav.utility.title")}
@@ -149,7 +152,7 @@ export default function Navigation(props) {
                   "& .JoyListItemButton-root": { p: "8px" },
                 }}
               >
-                <ListItem>
+                {showCrepe && <ListItem>
                   <ListItemButton
                     selected={pathStartWith("/crepe")}
                     onClick={() => {
@@ -163,7 +166,7 @@ export default function Navigation(props) {
                     </ListItemDecorator>
                     <ListItemContent>{context.languagePicker("nav.utility.milkdown")}</ListItemContent>
                   </ListItemButton>
-                </ListItem>
+                </ListItem>}
                 {/* {context.isAuthority && <ListItem>
                   <ListItemButton
                     selected={pathStartWith("/subscription")}
@@ -186,7 +189,7 @@ export default function Navigation(props) {
                     <ListItemContent>{context.languagePicker("nav.utility.terminal")}</ListItemContent>
                   </ListItemButton>
                 </ListItem>}
-                <ListItem>
+                {showCode && <ListItem>
                   <ListItemButton
                     selected={pathStartWith("/code")}
                     onClick={() => {
@@ -200,8 +203,8 @@ export default function Navigation(props) {
                     </ListItemDecorator>
                     <ListItemContent>{context.languagePicker("nav.utility.code")}</ListItemContent>
                   </ListItemButton>
-                </ListItem>
-                {(context.isAuthority || context.setting.hare.show) && <ListItem>
+                </ListItem>}
+                {showCard && <ListItem>
                   <ListItemButton
                     selected={pathStartWith("/card")}
                     onClick={() => {
