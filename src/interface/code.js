@@ -4,6 +4,7 @@ import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { foldGutter, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
+import GlobalContext, { editorSelector, request } from "./constants";
 
 const editorHighlight = HighlightStyle.define([
   { tag: tags.keyword, color: "var(--joy-palette-primary-500)" },
@@ -27,6 +28,27 @@ export const codeFoldGutter = foldGutter({
     return marker;
   }
 });
+
+export const useEditorStyle = (type) => {
+  const { style, setStyle } = React.useContext(GlobalContext);
+  const css = style[type];
+
+  React.useEffect(() => {
+    if (css === null) {
+      request(`GET/utility/${type}/style`).then(({ style }) => {
+        setStyle((current) => current[type] === null
+          ? { ...current, [type]: style }
+          : current
+        );
+      });
+    } else if (css) {
+      const element = document.createElement("style");
+      element.textContent = `${editorSelector[type]} {\n${css}\n}`;
+      document.head.appendChild(element);
+      return () => element.remove();
+    }
+  }, [type, css, setStyle]);
+};
 
 const matchShortcut = (shortcut, event) => {
   if (!shortcut) {

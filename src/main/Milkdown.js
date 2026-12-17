@@ -95,7 +95,13 @@ import { createPatch } from "diff";
 import { PageState } from "./Loading";
 import Switch from "../components/Switch";
 import Tree from "../modal/Tree";
-import { codeFoldGutter, codeHighlight, toSVG, useEditorShortcuts } from "../interface/code";
+import {
+  codeFoldGutter,
+  codeHighlight,
+  toSVG,
+  useEditorShortcuts,
+  useEditorStyle
+} from "../interface/code";
 import RouteField from "../interface/RouteField";
 import GlobalContext, {
   toast,
@@ -329,15 +335,6 @@ const CrepeEditorInner = (props) => {
     }),
     [context, handleToggleTree, handleCloseModalTree, handleProcessImage]
   );
-
-  React.useEffect(() => {
-    if (context.crepeStyle) {
-      const style = document.createElement("style");
-      style.textContent = `.milkdown {\n${context.crepeStyle}\n}`;
-      document.head.appendChild(style);
-      return () => style.remove();
-    }
-  }, [context.crepeStyle]);
 
   useEditor((root) => {
     const isLoadedFromFile = context.crepeRef.snapshot.current === null;
@@ -1101,13 +1098,7 @@ const CrepeEditor = () => {
     // url is changed directly
     rawFolderName
   ]);
-
-  React.useEffect(() => {
-    if (context.crepeStyle === null) {
-      request("GET/utility/crepe/style")
-        .then(({ style }) => context.crepeRef.setStyle(style));
-    }
-  }, [context.crepeStyle, context.crepeRef]);
+  useEditorStyle("crepe");
 
   const handleToggleReadOnly = React.useCallback(() => {
     if (readOnly) {

@@ -34,6 +34,7 @@ import Passcode from "./Passcode";
 import GlobalContext, {
   HiddenInput,
   animeDuration,
+  editorSelector,
   settingField,
   settingDenyFields,
   settingDenyKeys,
@@ -425,6 +426,42 @@ const SECTIONS = (
       .filter((item) => context.setting.terminal.control.ctrl[item])
   )
   const shortcutPool = Object.values(context.setting.crepe.shortcut);
+  const styleItems = (type) => [
+    {
+      key: context.languagePicker("header.config.share.upload"),
+      tip: context.languagePicker("header.config.share.uploadTip")
+        .format(`${editorSelector[type]} { }`),
+      value: (
+        <Button
+          size="sm"
+          color="neutral"
+          variant="outlined"
+          component="label"
+          sx={{ minWidth: context.languagePicker("header.config.attrs.width") }}
+          startDecorator={<FileUploadOutlinedIcon />}
+        >
+          {context.languagePicker("header.config.share.uploadButton")}
+          <HiddenInput type="file" onChange={(event) => handleUploadStyle(type, event)} />
+        </Button>
+      )
+    },
+    {
+      key: context.languagePicker("header.config.share.download"),
+      value: (
+        <Button
+          size="sm"
+          color="neutral"
+          variant="outlined"
+          disabled={context.style[type] === null}
+          sx={{ minWidth: context.languagePicker("header.config.attrs.width") }}
+          onClick={() => handleDownloadStyle(type)}
+          startDecorator={<FileDownloadOutlinedIcon />}
+        >
+          {context.languagePicker("header.config.share.downloadButton")}
+        </Button>
+      )
+    }
+  ];
 
   return [
     {
@@ -1105,39 +1142,13 @@ const SECTIONS = (
             </Stack>
           )
         },
-        {
-          key: context.languagePicker("header.config.crepe.upload"),
-          tip: context.languagePicker("header.config.crepe.uploadTip"),
-          value: (
-            <Button
-              size="sm"
-              color="neutral"
-              variant="outlined"
-              component="label"
-              sx={{ minWidth: context.languagePicker("header.config.attrs.width") }}
-              startDecorator={<FileUploadOutlinedIcon />}
-            >
-              {context.languagePicker("header.config.crepe.uploadButton")}
-              <HiddenInput type="file" onChange={handleUploadStyle} />
-            </Button>
-          )
-        },
-        {
-          key: context.languagePicker("header.config.crepe.download"),
-          value: (
-            <Button
-              size="sm"
-              color="neutral"
-              variant="outlined"
-              sx={{ minWidth: context.languagePicker("header.config.attrs.width") }}
-              onClick={handleDownloadStyle}
-              startDecorator={<FileDownloadOutlinedIcon />}
-            >
-              {context.languagePicker("header.config.crepe.downloadButton")}
-            </Button>
-          )
-        }
+        ...styleItems("crepe")
       ]
+    },
+    {
+      id: settingField.code,
+      label: context.languagePicker("nav.utility.code"),
+      items: styleItems("code")
     },
     {
       id: settingField.hare,

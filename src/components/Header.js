@@ -82,12 +82,14 @@ const Header = (props) => {
   const handleToggleConfig = React.useCallback(() => {
     Promise.all([
       request("GET/config/copy"),
-      request("GET/utility/crepe/style")
+      request("GET/utility/crepe/style"),
+      request("GET/utility/code/style")
     ])
-      .then(([{ setting: latestSetting }, { style: latestStyle }]) => {
+      .then(([{ setting: latestSetting }, { style: crepe }, { style: code }]) => {
         if (
           !objectEquiv(context.setting, latestSetting)
-            || (context.crepeStyle && context.crepeStyle !== latestStyle)
+            || (context.style.crepe !== null && context.style.crepe !== crepe)
+            || (context.style.code !== null && context.style.code !== code)
         ) {
           loadLanguage(latestSetting.meta.language)
             .then(() => {
@@ -96,7 +98,10 @@ const Header = (props) => {
               setSetting(latestSetting);
             });
         }
-        context.crepeRef.setStyle(latestStyle);
+        context.setStyle((current) => ({
+          crepe: current.crepe === context.style.crepe ? crepe : current.crepe,
+          code: current.code === context.style.code ? code : current.code
+        }));
       });
 
     setModalConfigLoading(true);
@@ -157,7 +162,7 @@ const Header = (props) => {
             .then(() => {
               setResetButtonLoading(false)
               setSetting(defaultSetting)
-              context.crepeRef.setStyle("");
+              context.setStyle({ crepe: "", code: "" });
               resolve()
             })
         }), {
@@ -226,8 +231,11 @@ const Header = (props) => {
     ).click();
   }, [context]);
 
-  const handleUploadStyle = React.useCallback((event) => {
+  const handleUploadStyle = React.useCallback((type, event) => {
     const file = event.target.files[0];
+    if (!file) {
+      return;
+    }
     if (!file.type.startsWith("text/")) {
       toast.error(context.languagePicker("modal.toast.warning.invalidConfig"));
       event.target.value = null;
@@ -237,15 +245,16 @@ const Header = (props) => {
     const reader = new FileReader();
     reader.readAsText(file, "utf-8");
     reader.onload = (event) => {
+      const style = event.target.result;
       try {
         toast.promise(new Promise((resolve, reject) => {
           request(
             "POST/config/style",
-            { style: event.target.result },
+            { type, style },
             undefined,
             reject
           ).then(() => {
-            context.crepeRef.setStyle(event.target.result);
+            context.setStyle((current) => ({ ...current, [type]: style }));
             resolve();
           });
         }), {
@@ -267,15 +276,16 @@ const Header = (props) => {
     event.target.value = null;
   }, [context]);
 
-  const handleDownloadStyle = React.useCallback(() => {
+  const handleDownloadStyle = React.useCallback((type) => {
     const url = URL.createObjectURL(new Blob(
-      [context.crepeStyle],
+      [context.style[type]],
       { type: "text/css" }
     ));
     Object.assign(
       document.createElement("a"),
-      { href: url, download: `style.css` }
+      { href: url, download: `${type}.css` }
     ).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, [context]);
 
   // function and states for login

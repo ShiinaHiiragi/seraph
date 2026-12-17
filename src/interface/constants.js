@@ -486,11 +486,17 @@ const settingField = {
   welcome: "welcome",
   file: "file",
   crepe: "crepe",
+  code: "code",
   hare: "hare",
   terminal: "terminal",
   todo: "todo",
   extension: "extension",
   epub: "epub"
+};
+
+export const editorSelector = {
+  crepe: ".milkdown",
+  code: ".code-editor"
 };
 
 const settingDenyFields = [

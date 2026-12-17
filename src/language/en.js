@@ -172,12 +172,7 @@ const en = {
           inlineCode: "Inline code",
           inlineLatex: "Inline math",
           inlineLink: "Link"
-        },
-        upload: "Import CSS",
-        uploadTip: "The CSS uploaded will be wrapped in .milkdown { } block.",
-        uploadButton: "Import",
-        download: "Export CSS",
-        downloadButton: "Export"
+        }
       },
       hare: {
         title: "Card",
@@ -343,6 +338,13 @@ const en = {
         outHTML: "Convert markdown to HTML",
         outVert: "Make HTML text vertical",
         outKeep: "Keep intermediate markdown files"
+      },
+      share: {
+        upload: "Import CSS",
+        uploadTip: "The CSS uploaded will be wrapped in {0} block.",
+        uploadButton: "Import",
+        download: "Export CSS",
+        downloadButton: "Export"
       },
       placeholder: {
         password: "Please save after input"

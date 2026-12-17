@@ -172,12 +172,7 @@ const ja = {
           inlineCode: "インラインコード",
           inlineLatex: "インライン公式",
           inlineLink: "リンク"
-        },
-        upload: "CSS をインポート",
-        uploadTip: "アップロードされた CSS は .milkdown { } ブロックで囲まれます。",
-        uploadButton: "インポート",
-        download: "CSS をエクスポート",
-        downloadButton: "エクスポート"
+        }
       },
       hare: {
         title: "カード",
@@ -343,6 +338,13 @@ const ja = {
         outHTML: "Markdown を HTML にコンバートする",
         outVert: "HTML テキストをバーティカルにする",
         outKeep: "中間 Markdown ファイルをキープする"
+      },
+      share: {
+        upload: "CSS をインポート",
+        uploadTip: "アップロードされた CSS は {0} ブロックで囲まれます。",
+        uploadButton: "インポート",
+        download: "CSS をエクスポート",
+        downloadButton: "エクスポート"
       },
       placeholder: {
         password: "入力後にセーブ"

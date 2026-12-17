@@ -38,7 +38,12 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
 import { createPatch } from "diff";
-import { codeFoldGutter, codeHighlight, useEditorShortcuts } from "../interface/code";
+import {
+  codeFoldGutter,
+  codeHighlight,
+  useEditorShortcuts,
+  useEditorStyle
+} from "../interface/code";
 import RouteField from "../interface/RouteField";
 import GlobalContext, {
   animeDuration,
@@ -179,6 +184,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   const modified = React.useMemo(() => !!doc && !doc.eq(savedDoc), [doc, savedDoc]);
   const autoSaveMode = isAuthority && !!filename && save > 0 && !autoSaveError;
 
+  useEditorStyle("code");
   React.useLayoutEffect(() => {
     setGlobalModified(modified);
     return () => setGlobalModified(false);
@@ -305,12 +311,15 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
   React.useEffect(() => {
     editorRef.current.focus();
     const measure = () => editorRef.current?.requestMeasure();
-    measure();
     document.fonts?.addEventListener("loadingdone", measure);
     return () => {
       document.fonts?.removeEventListener("loadingdone", measure);
     };
   }, []);
+
+  React.useEffect(() => {
+    editorRef.current.requestMeasure();
+  }, [context.style.code]);
 
   const handleToggleReadOnly = React.useCallback(() => {
     setReadOnly((readOnly) => !readOnly);
@@ -627,6 +636,7 @@ const CodeEditor = ({ context, initialCode, type, folderName, filename, path, li
       >
         <Box sx={{ flex: 1, minHeight: 0, position: "relative" }}>
           <Box
+            className="code-editor"
             ref={containerRef}
             sx={{ position: "absolute", inset: 0 }}
           />

@@ -69,9 +69,16 @@ router.post('/style', (req, res, next) => {
     return;
   }
 
-  const { style } = req.body;
+  const { type, style } = req.body;
+  if (!["crepe", "code"].includes(type) || typeof style !== "string") {
+    // -> EF_TCF: invalid editor type or style
+    req.status.addExecStatus(api.Status.execErrCode.TypeCheckFailed);
+    res.send(req.status.generateReport());
+    return;
+  }
+
   if (api.styleOperator.isValid(style)) {
-    api.styleOperator.setStyle((_) => style);
+    api.styleOperator.setStyle(type, () => style);
   } else {
     // -> EF_MD: escaping scope
     req.status.addExecStatus(api.Status.execErrCode.MaliceDetected);
@@ -104,7 +111,8 @@ router.post('/reset', (req, res, next) => {
     ...config,
     setting: JSON.parse(JSON.stringify(api.defaultConfig.setting))
   }));
-  api.styleOperator.setStyle(() => "");
+  api.styleOperator.setStyle("crepe", () => "");
+  api.styleOperator.setStyle("code", () => "");
 
   // -> ES: no extra info
   req.status.addExecStatus();

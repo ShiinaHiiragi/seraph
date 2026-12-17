@@ -4,6 +4,16 @@ let { applyPatch } = require('diff');
 let api = require('../api');
 let router = express.Router();
 
+router.get('/style', (req, res, next) => {
+  // -> ES: return Code CSS
+  req.status.addExecStatus();
+  res.send({
+    ...req.status.generateReport(),
+    style: api.styleOperator.style.code
+  });
+  return;
+});
+
 router.get('/load', (req, res, next) => {
   const { type, folderName, filename } = req.query;
   if (type === 'private' && req.status.notAuthSuccess()) {

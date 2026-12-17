@@ -93,7 +93,10 @@ const dataPath = {
   tokenFilePath: path.join(__dirname, "./data/token.json"),
   secretFilePath: path.join(__dirname, "./data/secret.json"),
   taskFilePath: path.join(__dirname, "./data/task.json"),
-  styleFilePath: path.join(__dirname, "./data/crepe.css"),
+  styleFilePath: {
+    crepe: path.join(__dirname, "./data/crepe.css"),
+    code: path.join(__dirname, "./data/code.css")
+  },
   authFilePath: path.join(__dirname, "./401.html"),
   extensionDirPath: path.join(__dirname, "../extensions"),
   appdataDirPath: process.platform === 'win32'
@@ -575,16 +578,17 @@ const fileOperator = {
     );
   },
 
-  readStyle: () => {
-    if (!fs.existsSync(dataPath.styleFilePath)) {
-      fs.closeSync(fs.openSync(dataPath.styleFilePath, 'w'));
-      fs.chmodSync(dataPath.styleFilePath, Permission.lowSecurity);
+  readStyle: (type) => {
+    const filePath = dataPath.styleFilePath[type];
+    if (!fs.existsSync(filePath)) {
+      fs.closeSync(fs.openSync(filePath, 'w'));
+      fs.chmodSync(filePath, Permission.lowSecurity);
     }
-    return fs.readFileSync(dataPath.styleFilePath).toString('utf-8');
+    return fs.readFileSync(filePath).toString('utf-8');
   },
 
-  saveStyle: (style) => {
-    fs.writeFileSync(dataPath.styleFilePath, style);
+  saveStyle: (type, style) => {
+    fs.writeFileSync(dataPath.styleFilePath[type], style);
   },
 
   readSalt: () => {
@@ -882,7 +886,8 @@ exports.fileOperator = fileOperator;
   fileOperator.readConfig();
   fileOperator.readToken();
   fileOperator.readTask();
-  fileOperator.readStyle();
+  fileOperator.readStyle("crepe");
+  fileOperator.readStyle("code");
   fileOperator.readSalt();
 })();
 
@@ -1608,12 +1613,15 @@ const taskOperator = {
 };
 
 const styleOperator = {
-  style: fileOperator.readStyle(),
+  style: {
+    crepe: fileOperator.readStyle("crepe"),
+    code: fileOperator.readStyle("code")
+  },
 
-  setStyle: (handle) => {
-    const newStyle = handle(styleOperator.style);
-    fileOperator.saveStyle(newStyle);
-    styleOperator.style = newStyle;
+  setStyle: (type, handle) => {
+    const newStyle = handle(styleOperator.style[type]);
+    fileOperator.saveStyle(type, newStyle);
+    styleOperator.style[type] = newStyle;
   },
 
   isValid: (css) => {

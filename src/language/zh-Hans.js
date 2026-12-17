@@ -172,12 +172,7 @@ const zhHans = {
           inlineCode: "行内代码",
           inlineLatex: "行内公式",
           inlineLink: "链接"
-        },
-        upload: "导入 CSS",
-        uploadTip: "上传的 CSS 将被包围在 .milkdown { } 块内。",
-        uploadButton: "导入",
-        download: "导出 CSS",
-        downloadButton: "导出"
+        }
       },
       hare: {
         title: "卡片",
@@ -343,6 +338,13 @@ const zhHans = {
         outHTML: "将 Markdown 转换为 HTML",
         outVert: "将 HTML 版式设为竖排",
         outKeep: "保留转换前的 Markdown 文件"
+      },
+      share: {
+        upload: "导入 CSS",
+        uploadTip: "上传的 CSS 将被包围在 {0} 块内。",
+        uploadButton: "导入",
+        download: "导出 CSS",
+        downloadButton: "导出"
       },
       placeholder: {
         password: "输入后请保存"

@@ -5,13 +5,11 @@ let api = require('../api');
 let router = express.Router();
 
 router.get('/style', (req, res, next) => {
-  style = api.styleOperator.style;
-
-  // -> ES: return markdown text
+  // -> ES: return Crepe CSS
   req.status.addExecStatus();
   res.send({
     ...req.status.generateReport(),
-    style: style
+    style: api.styleOperator.style.crepe
   });
   return;
 });
