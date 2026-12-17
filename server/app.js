@@ -93,6 +93,10 @@ app.post([
   '/utility/crepe/update',
   '/file/upload'
 ], requireBodyAuth, ...bodyParsers('1024mb'));
+app.post([
+  '/utility/code/save',
+  '/utility/code/update'
+], requireBodyAuth, ...bodyParsers('16mb'));
 app.use('/auth', ...bodyParsers('16kb'));
 app.use(...bodyParsers('1mb'));
 
