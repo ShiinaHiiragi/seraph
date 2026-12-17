@@ -75,7 +75,7 @@ const editorTheme = EditorView.theme({
   },
   ".cm-content": {
     marginLeft: "16px",
-    padding: "16px 24px 16px 0",
+    padding: "4px 24px 16px 0",
     cursor: "text",
     userSelect: "text",
     caretColor: "var(--joy-palette-text-primary)"
