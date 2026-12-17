@@ -196,7 +196,7 @@ const en = {
         },
         feature: "Features",
         featureCrepe: "Enable switch to Crepe",
-        featureWrap: "Enable text wrapping",
+        featureWrap: "Enable default text wrapping",
         featureSpace: "Enable space rendering",
         featureStat: "Enable status of cursor",
         featureScroll: "Enable additional scrolling",
@@ -213,7 +213,8 @@ const en = {
         shortcutList: {
           save: "Save File",
           edit: "Readonly / Editable",
-          download: "Download File"
+          download: "Download File",
+          wrap: "Toggle wrapping"
         }
       },
       hare: {

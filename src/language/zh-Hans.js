@@ -196,7 +196,7 @@ const zhHans = {
         },
         feature: "功能",
         featureCrepe: "启用切换到 Markdown",
-        featureWrap: "启用自动换行",
+        featureWrap: "启用默认自动换行",
         featureSpace: "启用空格渲染",
         featureStat: "启用光标位置显示",
         featureScroll: "启用冗余滚动",
@@ -213,7 +213,8 @@ const zhHans = {
         shortcutList: {
           save: "保存文件",
           edit: "只读 / 可编辑",
-          download: "下载文件"
+          download: "下载文件",
+          wrap: "切换自动换行"
         }
       },
       hare: {

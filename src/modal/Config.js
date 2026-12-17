@@ -1329,7 +1329,7 @@ const SECTIONS = (
             <Stack spacing={1}>
               {[
                 ["save", "edit"],
-                ["download"]
+                ["download", "wrap"]
               ].map((keys) => (
                 <Stack key={keys[0]} spacing={{ xs: 1, lg: 2, xl: 4 }} direction={{ xs: "column", lg: "row" }}>
                   {keys.map((key) => (

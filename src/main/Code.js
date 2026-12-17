@@ -189,6 +189,7 @@ const CodeEditor = ({
     () => String(edit) === "false"
       || (edit === "auto" && initialCode.length > 0)
   );
+  const [wrap, setWrap] = React.useState(feature.wrap);
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
   const [doc, setDoc] = React.useState(null);
   const [savedDoc, setSavedDoc] = React.useState(null);
@@ -302,7 +303,7 @@ const CodeEditor = ({
           spellcheck: String(feature.spellCheck),
           ...(readOnly && { tabindex: "0" })
         }),
-        feature.wrap ? EditorView.lineWrapping : [],
+        wrap ? EditorView.lineWrapping : [],
         feature.space ? selectedWhitespace : [],
         feature.scroll ? scrollPastEnd() : [],
         indentUnit.of(indent.space
@@ -318,7 +319,7 @@ const CodeEditor = ({
     readOnly,
     number,
     gutter,
-    feature.wrap,
+    wrap,
     feature.space,
     feature.spellCheck,
     feature.scroll,
@@ -342,6 +343,10 @@ const CodeEditor = ({
 
   const handleToggleReadOnly = React.useCallback(() => {
     setReadOnly((readOnly) => !readOnly);
+  }, []);
+
+  const handleToggleWrap = React.useCallback(() => {
+    setWrap((wrap) => !wrap);
   }, []);
 
   const handleDownload = React.useCallback(() => {
@@ -554,7 +559,8 @@ const CodeEditor = ({
     shortcut ?? defaultSetting.code.shortcut,
     handleToggleReadOnly,
     handleDownload,
-    buttonSaveRef
+    buttonSaveRef,
+    handleToggleWrap
   );
 
   return (

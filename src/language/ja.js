@@ -196,7 +196,7 @@ const ja = {
         },
         feature: "フィーチャ",
         featureCrepe: "クレープへのスイッチを表示",
-        featureWrap: "ラインを折り返す",
+        featureWrap: "デフォルトにラインを折り返す",
         featureSpace: "スペースとタブを表示",
         featureStat: "カーソルのポジションを表示",
         featureScroll: "エクストラスクロールを有効",
@@ -213,7 +213,8 @@ const ja = {
         shortcutList: {
           save: "ファイルをセーブ",
           edit: "オンリー・エディット可能",
-          download: "ファイルをダウンロード"
+          download: "ファイルをダウンロード",
+          wrap: "ラインの折り返しをスイッチ"
         }
       },
       hare: {

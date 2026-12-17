@@ -406,6 +406,7 @@ const defaultSetting = {
       save: "Mod-s",
       edit: "Mod-e",
       download: "Mod-d",
+      wrap: "Alt-z"
     }
   },
   task: {

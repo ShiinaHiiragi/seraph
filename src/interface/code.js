@@ -65,7 +65,13 @@ const matchShortcut = (shortcut, event) => {
   );
 };
 
-export const useEditorShortcuts = (shortcut, handleToggleReadOnly, handleDownload, buttonSaveRef) => {
+export const useEditorShortcuts = (
+  shortcut,
+  handleToggleReadOnly,
+  handleDownload,
+  buttonSaveRef,
+  handleToggleWrap
+) => {
   React.useEffect(() => {
     const handler = (event) => {
       if (matchShortcut(shortcut.edit, event)) {
@@ -80,6 +86,12 @@ export const useEditorShortcuts = (shortcut, handleToggleReadOnly, handleDownloa
         event.preventDefault();
         buttonSaveRef.current?.click();
       }
+      if (handleToggleWrap && matchShortcut(shortcut.wrap, event)) {
+        event.preventDefault();
+        if (!event.repeat) {
+          handleToggleWrap();
+        }
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -87,8 +99,10 @@ export const useEditorShortcuts = (shortcut, handleToggleReadOnly, handleDownloa
     shortcut.save,
     shortcut.edit,
     shortcut.download,
+    shortcut.wrap,
     handleDownload,
     handleToggleReadOnly,
+    handleToggleWrap,
     buttonSaveRef
   ]);
 };
