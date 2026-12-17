@@ -533,6 +533,9 @@ const zhHans = {
         }
       }
     },
+    code: {
+      position: "行 {0}，列 {1}"
+    },
     terminal: {
       send: "发送控制字符"
     },

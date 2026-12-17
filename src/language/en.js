@@ -533,6 +533,9 @@ const en = {
         }
       }
     },
+    code: {
+      position: "Ln {0}, Col {1}"
+    },
     terminal: {
       send: "Send Control Characters"
     },

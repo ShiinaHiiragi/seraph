@@ -1,4 +1,5 @@
 import React from "react";
+import { useParams } from "react-router";
 import Box from "@mui/joy/Box";
 import Stack from "@mui/joy/Stack";
 import IconButton from "@mui/joy/IconButton";
@@ -30,32 +31,16 @@ import { highlightSelectionMatches } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
 import { codeFoldGutter, codeHighlight } from "../interface/code";
 import RouteField from "../interface/RouteField";
-import GlobalContext, { defaultSetting } from "../interface/constants";
+import GlobalContext, { defaultSetting, encodePath, request, Status } from "../interface/constants";
+import Caption from "../components/Caption";
 import Loading from "./Loading";
+import RouterError from "./RouterError";
 
 const buttonStyle = {
   backgroundColor: "transparent",
   "&:hover": { backgroundColor: "transparent" },
   "&:disabled": { backgroundColor: "transparent" }
 };
-
-const initialCode = `const projects = [
-  { name: "星河", progress: 86 },
-  { name: "微光", progress: 64 },
-  { name: "晨曦", progress: 100 }
-];
-
-function summarize(items) {
-  return items.map(({ name, progress }) => ({
-    name,
-    progress,
-    status: progress === 100 ? "已完成" : "进行中"
-  }));
-}
-
-const result = summarize(projects);
-console.table(result);
-`;
 
 const editorTheme = EditorView.theme({
   "&": {
@@ -138,15 +123,16 @@ const selectedWhitespace = EditorView.decorations.of((view) => {
 
 const editorOptions = new Compartment();
 
-const CodeEditor = ({ context }) => {
-  const codeTitle = context.languagePicker("nav.utility.code");
+const CodeEditor = ({ context, initialCode, filename, path, link }) => {
+  const codeTitle = filename ?? context.languagePicker("modal.tree.untitled");
   const { edit, feature, indent } = context.setting.code ?? defaultSetting.code;
 
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
 
   const [readOnly, setReadOnly] = React.useState(
-    () => String(edit) === "false" || (edit === "auto" && initialCode.length > 0)
+    () => String(edit) === "false"
+      || (edit === "auto" && initialCode.length > 0)
   );
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
 
@@ -200,7 +186,7 @@ const CodeEditor = ({ context }) => {
       editor.destroy();
       editorRef.current = null;
     };
-  }, []);
+  }, [initialCode]);
 
   React.useEffect(() => {
     const editor = editorRef.current;
@@ -252,29 +238,35 @@ const CodeEditor = ({ context }) => {
 
   const handleDownload = React.useCallback(() => {
     const text = editorRef.current.state.doc.toString();
-    const blob = new Blob([text], { type: "text/javascript;charset=utf-8" });
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "demo.js";
+    a.download = filename ?? `${codeTitle}.txt`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, []);
+  }, [filename, codeTitle]);
 
   return (
     <RouteField
       display
-      path={[
-        context.languagePicker("nav.utility.title"),
-        codeTitle
-      ]}
+      path={path}
+      link={link}
       title={
         <Stack
           direction="row"
           spacing={1}
           sx={{ px: 3, pb: 1.5, alignItems: "flex-end" }}
         >
-          <Typography level="h3" children={codeTitle} />
+          <Typography
+            level="h3"
+            sx={{
+              overflow: "hidden",
+              whiteSpace: "nowrap",
+              textOverflow: "ellipsis"
+            }}
+            children={codeTitle}
+          />
           <Stack direction="row" sx={{ position: "relative", top: "1px" }}>
             <IconButton
               size="sm"
@@ -322,29 +314,121 @@ const CodeEditor = ({ context }) => {
           />
         </Box>
         {feature.stat && (
-          <Stack
-            direction="row"
+          <Typography
+            onMouseDown={(event) => event.preventDefault()}
             sx={{
               px: 2.5,
               height: "1.8rem",
+              display: "flex",
               flexShrink: 0,
+              alignSelf: "flex-end",
               alignItems: "center",
-              justifyContent: "flex-end"
+              fontSize: "0.9rem",
+              color: "var(--joy-palette-neutral-600)",
+              fontVariantNumeric: "tabular-nums",
+              cursor: "default",
+              userSelect: "none",
+              "&:hover": {
+                backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
+              }
             }}
           >
-            <Typography level="body-xs" sx={{ fontVariantNumeric: "tabular-nums" }}>
-              行 {cursor.line}，列 {cursor.column}
-            </Typography>
-          </Stack>
+            {context.languagePicker("main.code.position").format(cursor.line, cursor.column)}
+          </Typography>
         )}
       </Box>
     </RouteField>
   );
 };
 
+const CodeFile = ({ context, folderPart }) => {
+  const type = folderPart[0];
+  const folderName = folderPart.slice(1, -1).join("/");
+  const filename = folderPart[folderPart.length - 1];
+
+  const display = type !== "private" || context.isAuthority;
+  const path = [context.languagePicker(`nav.${type}`), ...folderPart.slice(1)];
+  const link = `/${encodePath(folderPart.join("/"))}`;
+
+  const [initialCode, setInitialCode] = React.useState(null);
+  const [error, setError] = React.useState(null);
+
+  React.useEffect(() => {
+    if (!display) {
+      return;
+    }
+    let active = true;
+    request(
+      "GET/utility/code/load",
+      { type, folderName, filename },
+      {
+        "": (data) => {
+          if (active) {
+            setError(data?.errorCode === Status.execErrCode.ResourcesUnexist
+              ? "unexist"
+              : "unparsable");
+          }
+        }
+      }
+    ).then(({ text }) => {
+      if (active) {
+        setInitialCode(text);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [display, type, folderName, filename]);
+
+  if (!display || initialCode === null) {
+    return (
+      <RouteField display={display} path={path} link={link} title={filename}>
+        {error
+          ? <Caption
+              title={context.languagePicker(`universal.placeholder.${error}.title`)}
+              caption={context.languagePicker(`universal.placeholder.${error}.caption`)}
+            />
+          : <Loading pinned />}
+      </RouteField>
+    );
+  }
+
+  return (
+    <CodeEditor
+      context={context}
+      initialCode={initialCode}
+      filename={filename}
+      path={path}
+      link={link}
+    />
+  );
+};
+
 const Code = () => {
   const context = React.useContext(GlobalContext);
-  return context.secondTick ? <CodeEditor context={context} /> : <Loading />;
+  const { "*": rawFolderName } = useParams();
+  const folderPart = rawFolderName.split("/").filter(Boolean);
+
+  if (!context.secondTick) {
+    return <Loading />;
+  }
+  if (!folderPart.length) {
+    return (
+      <CodeEditor
+        context={context}
+        initialCode=""
+        path={[
+          context.languagePicker("nav.utility.title"),
+          context.languagePicker("nav.utility.code")
+        ]}
+      />
+    );
+  }
+  if (folderPart.length < 2 || !["public", "private"].includes(folderPart[0])) {
+    return <RouterError />;
+  }
+
+  return <CodeFile key={folderPart.join("/")} context={context} folderPart={folderPart} />;
 };
 
 export default Code;

@@ -533,6 +533,9 @@ const ja = {
         }
       }
     },
+    code: {
+      position: "{0} 行、{1} 列"
+    },
     terminal: {
       send: "制御コードを送信"
     },
