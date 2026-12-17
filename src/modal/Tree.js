@@ -193,10 +193,11 @@ export default function Tree(props) {
 
   const inputRef = React.useCallback((input) => {
     if (input) {
+      const dot = modalTree.selectBasename ? input.value.lastIndexOf(".") : -1;
       input.focus();
-      input.setSelectionRange(0, input.value.length);
+      input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
     }
-  }, [modalTree.initValue]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [modalTree.selectBasename]);
 
   return (
     <Modal

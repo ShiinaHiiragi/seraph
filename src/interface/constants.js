@@ -395,6 +395,11 @@ const defaultSetting = {
       size: 2,
       space: true,
       tabSize: 2,
+    },
+    shortcut: {
+      save: "Mod-s",
+      edit: "Mod-e",
+      download: "Mod-d",
     }
   },
   task: {

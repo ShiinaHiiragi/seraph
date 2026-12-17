@@ -1,5 +1,6 @@
 import React from "react";
 import { useParams } from "react-router";
+import { useBlocker, useNavigate } from "react-router-dom";
 import Box from "@mui/joy/Box";
 import Stack from "@mui/joy/Stack";
 import IconButton from "@mui/joy/IconButton";
@@ -7,6 +8,10 @@ import Typography from "@mui/joy/Typography";
 import EditOffOutlinedIcon from "@mui/icons-material/EditOffOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
+import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import CloudDoneOutlinedIcon from "@mui/icons-material/CloudDoneOutlined";
 import { Compartment, EditorState, RangeSetBuilder } from "@codemirror/state";
 import {
   Decoration,
@@ -29,10 +34,20 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
 import { javascript } from "@codemirror/lang-javascript";
-import { codeFoldGutter, codeHighlight } from "../interface/code";
+import { createPatch } from "diff";
+import { codeFoldGutter, codeHighlight, useEditorShortcuts } from "../interface/code";
 import RouteField from "../interface/RouteField";
-import GlobalContext, { defaultSetting, encodePath, requestPage, Status } from "../interface/constants";
+import GlobalContext, {
+  animeDuration,
+  defaultSetting,
+  encodePath,
+  request,
+  requestPage,
+  Status,
+  toast
+} from "../interface/constants";
 import Switch from "../components/Switch";
+import Tree from "../modal/Tree";
 import Loading, { PageState } from "./Loading";
 import RouterError from "./RouterError";
 
@@ -123,19 +138,40 @@ const selectedWhitespace = EditorView.decorations.of((view) => {
 
 const editorOptions = new Compartment();
 
-const CodeEditor = ({ context, initialCode, filename, path, link }) => {
-  const codeTitle = filename ?? context.languagePicker("modal.tree.untitled");
-  const { edit, feature, indent } = context.setting.code ?? defaultSetting.code;
+const CodeEditor = ({ context, initialCode, type, folderName, filename, path, link }) => {
+  const navigate = useNavigate();
+  const { isAuthority, languagePicker, setGlobalModified, setModalReconfirm } = context;
+  const codeTitle = filename ?? `${languagePicker("modal.tree.untitled")}.txt`;
+
+  const { edit, save, feature, indent, shortcut } = context.setting.code ?? defaultSetting.code;
   const showCrepe = feature.crepe && filename?.toLowerCase().endsWith(".md");
 
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
+  const buttonSaveRef = React.useRef(null);
+  const fileContentRef = React.useRef(initialCode);
+  const saveLockRef = React.useRef(false);
+  const lastEditRef = React.useRef(0);
 
   const [readOnly, setReadOnly] = React.useState(
     () => String(edit) === "false"
       || (edit === "auto" && initialCode.length > 0)
   );
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
+  const [doc, setDoc] = React.useState(null);
+  const [savedDoc, setSavedDoc] = React.useState(null);
+  const [saving, setSaving] = React.useState(false);
+  const [autoSaveError, setAutoSaveError] = React.useState(false);
+  const [autoSaveTip, setAutoSaveTip] = React.useState(false);
+  const [modalTree, setModalTree] = React.useState(null);
+
+  const modified = React.useMemo(() => !!doc && !doc.eq(savedDoc), [doc, savedDoc]);
+  const autoSaveMode = isAuthority && !!filename && save > 0 && !autoSaveError;
+
+  React.useLayoutEffect(() => {
+    setGlobalModified(modified);
+    return () => setGlobalModified(false);
+  }, [modified, setGlobalModified]);
 
   React.useEffect(() => {
     const editor = new EditorView({
@@ -173,6 +209,11 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
             ...foldKeymap
           ]),
           EditorView.updateListener.of((update) => {
+            if (update.docChanged) {
+              lastEditRef.current = Date.now();
+              setDoc(update.state.doc);
+              setAutoSaveTip(false);
+            }
             if (update.docChanged || update.selectionSet) {
               const head = update.state.selection.main.head;
               const line = update.state.doc.lineAt(head);
@@ -183,6 +224,7 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
       })
     });
     editorRef.current = editor;
+    setSavedDoc(editor.state.doc);
     return () => {
       editor.destroy();
       editorRef.current = null;
@@ -248,6 +290,164 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, [codeTitle]);
 
+  const handleCloseModalTree = React.useCallback(() => {
+    if (!saveLockRef.current) {
+      setModalTree(null);
+    }
+  }, []);
+
+  const handleSave = React.useCallback(function saveFile(target, rewrite = false) {
+    const editor = editorRef.current;
+    if (!isAuthority || !editor || saveLockRef.current) {
+      return;
+    }
+
+    const snapshot = editor.state.doc;
+    const create = !filename;
+    if (!create && snapshot.eq(savedDoc)) {
+      return;
+    }
+
+    const origin = fileContentRef.current;
+    const lineBreak = origin.match(/\r\n?|\n/)?.[0] ?? "\n";
+    const text = snapshot.sliceString(0, snapshot.length, lineBreak);
+    const params = target ?? { type, folderName, filename };
+    const full = create || rewrite;
+    const payload = full
+      ? { ...params, create, text }
+      : { ...params, diff: createPatch(filename, origin, text) };
+
+    saveLockRef.current = true;
+    setSaving(true);
+    const toastID = autoSaveMode
+      ? undefined
+      : toast.loading(languagePicker("modal.toast.plain.generalReconfirm"));
+
+    const finish = () => {
+      saveLockRef.current = false;
+      setSaving(false);
+      handleCloseModalTree();
+    };
+
+    const handleError = (message) => {
+      finish();
+      if (autoSaveMode) {
+        setAutoSaveError(true);
+      }
+      toast.error(message, { id: toastID });
+    };
+
+    request(
+      full ? "POST/utility/code/save" : "POST/utility/code/update",
+      payload,
+      undefined,
+      handleError
+    ).then((data) => {
+      finish();
+      if (!full && !data.success) {
+        if (autoSaveMode) {
+          setAutoSaveError(true);
+          toast.error(
+            languagePicker("modal.toast.warning.autoSaveFailed"),
+            { duration: Infinity }
+          );
+        } else {
+          toast.dismiss(toastID);
+          if (editorRef.current !== editor) {
+            return;
+          }
+          setModalReconfirm({
+            open: true,
+            caption: languagePicker("modal.reconfirm.caption.overwrite"),
+            handleAction: () => saveFile(params, true)
+          });
+        }
+        return;
+      }
+
+      fileContentRef.current = text;
+      setSavedDoc(snapshot);
+      if (autoSaveMode) {
+        setAutoSaveTip(editor.state.doc.eq(snapshot));
+      } else {
+        toast.success(languagePicker("modal.toast.success.saveText"), { id: toastID });
+      }
+      if (create && editorRef.current === editor) {
+        const path = [params.type, params.folderName, params.filename].join("/");
+        navigate(`/code/${encodePath(path)}`);
+      }
+    });
+  }, [
+    isAuthority,
+    type,
+    folderName,
+    filename,
+    savedDoc,
+    autoSaveMode,
+    languagePicker,
+    handleCloseModalTree,
+    setModalReconfirm,
+    navigate
+  ]);
+
+  const handleToggleSave = React.useCallback(() => {
+    if (filename) {
+      handleSave();
+      return;
+    }
+    setModalTree({
+      open: true,
+      initValue: codeTitle,
+      selectBasename: true,
+      handleAction: ([folderPath, filename]) => {
+        const [type, ...parts] = folderPath.split("/").filter(Boolean);
+        handleSave({ type, folderName: parts.join("/"), filename });
+      },
+      handleCancel: () => { }
+    });
+  }, [filename, codeTitle, handleSave]);
+
+  React.useEffect(() => {
+    if (!autoSaveMode || !modified || saving) {
+      return;
+    }
+    const delay = lastEditRef.current + save * 1000 - Date.now();
+    const timer = setTimeout(handleSave, Math.max(0, delay));
+    return () => clearTimeout(timer);
+  }, [autoSaveMode, modified, saving, doc, save, handleSave]);
+
+  React.useEffect(() => {
+    if (autoSaveTip) {
+      const timer = setTimeout(() => setAutoSaveTip(false), animeDuration);
+      return () => clearTimeout(timer);
+    }
+  }, [autoSaveTip]);
+
+  const blocker = useBlocker(({ nextLocation, historyAction }) =>
+    !!filename && (saving || (autoSaveMode && modified))
+      && !(historyAction !== "POP" && nextLocation.state?.logout)
+  );
+
+  React.useEffect(() => {
+    if (blocker.state !== "blocked" || saving) {
+      return;
+    }
+    if (!modified) {
+      blocker.proceed();
+    } else if (autoSaveMode) {
+      handleSave();
+    } else {
+      blocker.reset();
+    }
+  }, [blocker, saving, modified, autoSaveMode, handleSave]);
+
+  useEditorShortcuts(
+    shortcut ?? defaultSetting.code.shortcut,
+    handleToggleReadOnly,
+    handleDownload,
+    buttonSaveRef
+  );
+
   return (
     <RouteField
       display
@@ -262,6 +462,7 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
           <Typography
             level="h3"
             sx={{
+              maxWidth: { md: "calc(100% - 200px)" },
               overflow: "hidden",
               whiteSpace: "nowrap",
               textOverflow: "ellipsis"
@@ -287,6 +488,43 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
             >
               <FileDownloadOutlinedIcon />
             </IconButton>
+            {isAuthority && (
+              <IconButton
+                size="sm"
+                variant="soft"
+                onClick={handleToggleSave}
+                onMouseDown={(event) => event.preventDefault()}
+                sx={buttonStyle}
+                ref={buttonSaveRef}
+                disabled={!autoSaveMode && (saving || (!!filename && !modified))}
+              >
+                {!autoSaveMode
+                  ? <SaveRoundedIcon />
+                  : saving
+                  ? <CloudUploadOutlinedIcon />
+                  : modified
+                  ? <CloudOutlinedIcon />
+                  : <CloudDoneOutlinedIcon />}
+              </IconButton>
+            )}
+            {autoSaveMode && (
+              <Typography
+                level="body-sm"
+                sx={{
+                  display: { xs: "none", md: "block" },
+                  height: "var(--joy-fontSize-sm)",
+                  lineHeight: "var(--joy-fontSize-sm)",
+                  alignSelf: "center",
+                  ml: 0.5
+                }}
+              >
+                {saving
+                  ? languagePicker("main.crepe.sync.saving")
+                  : autoSaveTip
+                  ? languagePicker("main.crepe.sync.saved")
+                  : ""}
+              </Typography>
+            )}
           </Stack>
         </Stack>
       }
@@ -335,12 +573,18 @@ const CodeEditor = ({ context, initialCode, filename, path, link }) => {
                   }
                 }}
               >
-                {context.languagePicker("main.code.position").format(cursor.line, cursor.column)}
+                {languagePicker("main.code.position").format(cursor.line, cursor.column)}
               </Typography>
             )}
           </Stack>
         )}
       </Box>
+      {modalTree && (
+        <Tree
+          modalTree={modalTree}
+          handleCloseModalTree={handleCloseModalTree}
+        />
+      )}
     </RouteField>
   );
 };
@@ -383,6 +627,8 @@ const CodeFile = ({ context, folderPart }) => {
     <CodeEditor
       context={context}
       initialCode={initialCode}
+      type={type}
+      folderName={folderName}
       filename={filename}
       path={path}
       link={link}

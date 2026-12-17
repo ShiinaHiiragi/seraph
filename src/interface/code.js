@@ -27,3 +27,46 @@ export const codeFoldGutter = foldGutter({
     return marker;
   }
 });
+
+const matchShortcut = (shortcut, event) => {
+  if (!shortcut) {
+    return false;
+  }
+  const parts = shortcut.split("-");
+  const key = parts[parts.length - 1];
+  const modifiers = parts.slice(0, -1);
+  return (
+    modifiers.includes("Mod") === (event.ctrlKey || event.metaKey) &&
+    modifiers.includes("Alt") === event.altKey &&
+    modifiers.includes("Shift") === event.shiftKey &&
+    event.key.toLowerCase() === key.toLowerCase()
+  );
+};
+
+export const useEditorShortcuts = (shortcut, handleToggleReadOnly, handleDownload, buttonSaveRef) => {
+  React.useEffect(() => {
+    const handler = (event) => {
+      if (matchShortcut(shortcut.edit, event)) {
+        event.preventDefault();
+        handleToggleReadOnly();
+      }
+      if (matchShortcut(shortcut.download, event)) {
+        event.preventDefault();
+        handleDownload();
+      }
+      if (matchShortcut(shortcut.save, event)) {
+        event.preventDefault();
+        buttonSaveRef.current?.click();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [
+    shortcut.save,
+    shortcut.edit,
+    shortcut.download,
+    handleDownload,
+    handleToggleReadOnly,
+    buttonSaveRef
+  ]);
+};
