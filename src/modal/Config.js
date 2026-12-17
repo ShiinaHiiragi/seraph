@@ -1069,6 +1069,12 @@ const SECTIONS = (
           value: (
             <Stack spacing={1}>
               {Bool(
+                context.languagePicker("header.config.crepe.featureCode"),
+                context.setting.crepe.feature.code,
+                "crepe.feature.code",
+                handleApply
+              )}
+              {Bool(
                 context.languagePicker("header.config.crepe.featureBlockEdit"),
                 context.setting.crepe.feature.blockEdit,
                 "crepe.feature.blockEdit",
@@ -1167,8 +1173,136 @@ const SECTIONS = (
     },
     {
       id: settingField.code,
-      label: context.languagePicker("nav.utility.code"),
-      items: styleItems("code")
+      label: context.languagePicker("header.config.code.title"),
+      items: [
+        {
+          key: context.languagePicker("header.config.code.show"),
+          tip: context.languagePicker("header.config.code.showTip"),
+          value: Turkey(context.setting.code.show, "code.show", handleApply)
+        },
+        {
+          key: context.languagePicker("header.config.code.save"),
+          value: Literal(
+            context.setting.code.save,
+            [
+              { value: 1, label: context.languagePicker("header.config.code.saveOption.1") },
+              { value: 2, label: context.languagePicker("header.config.code.saveOption.2") },
+              { value: 3, label: context.languagePicker("header.config.code.saveOption.3") },
+              { value: 4, label: context.languagePicker("header.config.code.saveOption.4") },
+              { value: 5, label: context.languagePicker("header.config.code.saveOption.5") },
+              { value: 0, label: context.languagePicker("header.config.code.saveOption.0") }
+            ],
+            "code.save",
+            handleApply,
+            undefined,
+            undefined,
+            (value) => context.languagePicker("header.config.fallback.seconds").format(value)
+          )
+        },
+        {
+          key: context.languagePicker("header.config.code.edit"),
+          value: (
+            <RadioGroup
+              size="sm"
+              value={context.setting.code.edit}
+              onChange={(event) => handleApply("code.edit", event.target.value)}
+            >
+              <Radio
+                value="true"
+                label={context.languagePicker("header.config.code.editOption.true")}
+              />
+              <Radio
+                value="false"
+                label={context.languagePicker("header.config.code.editOption.false")}
+              />
+              <Radio
+                value="auto"
+                label={context.languagePicker("header.config.code.editOption.auto")}
+              />
+            </RadioGroup>
+          )
+        },
+        {
+          key: context.languagePicker("header.config.code.feature"),
+          value: (
+            <Stack spacing={1}>
+              {Bool(
+                context.languagePicker("header.config.code.featureCrepe"),
+                context.setting.code.feature.crepe,
+                "code.feature.crepe",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.featureWrap"),
+                context.setting.code.feature.wrap,
+                "code.feature.wrap",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.featureSpace"),
+                context.setting.code.feature.space,
+                "code.feature.space",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.featureStat"),
+                context.setting.code.feature.stat,
+                "code.feature.stat",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.featureScroll"),
+                context.setting.code.feature.scroll,
+                "code.feature.scroll",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.featureSpellCheck"),
+                context.setting.code.feature.spellCheck,
+                "code.feature.spellCheck",
+                handleApply
+              )}
+            </Stack>
+          )
+        },
+        {
+          key: context.languagePicker("header.config.code.indent"),
+          value: (
+            <Stack spacing={2}>
+              {Bool(
+                context.languagePicker("header.config.code.indentSpace"),
+                context.setting.code.indent.space,
+                "code.indent.space",
+                handleApply
+              )}
+              <Stack spacing={1}>
+                <StringInput
+                  disabled={!context.setting.code.indent.space}
+                  caption={context.languagePicker("header.config.code.indentSize")}
+                  value={context.setting.code.indent.size}
+                  width={100}
+                  type="number"
+                  field="code.indent.size"
+                  handleCheck={(value) => Number.isSafeInteger(Number(value)) && Number(value) > 0}
+                  handleApply={handleApply}
+                  translate={(value) => Number(value)}
+                />
+                <StringInput
+                  caption={context.languagePicker("header.config.code.indentTabSize")}
+                  value={context.setting.code.indent.tabSize}
+                  width={100}
+                  type="number"
+                  field="code.indent.tabSize"
+                  handleCheck={(value) => Number.isSafeInteger(Number(value)) && Number(value) > 0}
+                  handleApply={handleApply}
+                  translate={(value) => Number(value)}
+                />
+              </Stack>
+            </Stack>
+          )
+        },
+        ...styleItems("code")
+      ]
     },
     {
       id: settingField.hare,

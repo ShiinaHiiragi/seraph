@@ -135,6 +135,7 @@ const en = {
           auto: "Editable only if content is not empty"
         },
         feature: "Features",
+        featureCode: "Enable switch to Code",
         featureBlockEdit: "Enable block edit",
         featureToolbar: "Enable toolbar",
         featureTOC: "Enable TOC",
@@ -173,6 +174,37 @@ const en = {
           inlineLatex: "Inline math",
           inlineLink: "Link"
         }
+      },
+      code: {
+        title: "Code",
+        show: "Display for Guests",
+        showTip: "Unlogged users can still access Code via URL even if you choose not to display it.",
+        save: "Auto Save Delay",
+        saveOption: {
+          1: "1 second",
+          2: "2 seconds",
+          3: "3 seconds",
+          4: "4 seconds",
+          5: "5 seconds",
+          0: "Disabled"
+        },
+        edit: "Default Editing Mode",
+        editOption: {
+          true: "Always editable",
+          false: "Always read-only",
+          auto: "Editable only if content is not empty"
+        },
+        feature: "Features",
+        featureCrepe: "Enable switch to Crepe",
+        featureWrap: "Enable text wrapping",
+        featureSpace: "Enable space rendering",
+        featureStat: "Enable cursor status",
+        featureScroll: "Enable additional scrolling",
+        featureSpellCheck: "Enable spell check",
+        indent: "Indent",
+        indentSpace: "Indent using spaces",
+        indentSize: "Indent size",
+        indentTabSize: "Tab display size"
       },
       hare: {
         title: "Card",
