@@ -363,6 +363,7 @@ const en = {
     title: "Seraph",
     public: "Public",
     private: "Private",
+    setting: "Setting",
     utility: {
       title: "Utility",
       subscription: "Subscription",
@@ -371,6 +372,10 @@ const en = {
       code: "Code",
       card: "Card",
       todo: "Task"
+    },
+    style: {
+      crepe: "Crepe Style",
+      code: "Code Style"
     }
   },
   main: {

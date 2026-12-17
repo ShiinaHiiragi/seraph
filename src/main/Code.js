@@ -266,8 +266,10 @@ const CodeEditor = ({
 
   React.useEffect(() => {
     const editor = editorRef.current;
-    const language = LanguageDescription.matchFilename(languages, codeTitle)
-      ?? LanguageDescription.matchFilename(languages, codeTitle.toLowerCase());
+    const language = styleType
+      ? LanguageDescription.matchLanguageName(languages, "CSS", false)
+      : LanguageDescription.matchFilename(languages, codeTitle)
+        ?? LanguageDescription.matchFilename(languages, codeTitle.toLowerCase());
     let active = true;
     const applyLanguage = (support) => {
       if (active) {
@@ -282,7 +284,7 @@ const CodeEditor = ({
     return () => {
       active = false;
     };
-  }, [codeTitle, initialCode]);
+  }, [styleType, codeTitle, initialCode]);
 
   React.useEffect(() => {
     const editor = editorRef.current;
@@ -350,10 +352,10 @@ const CodeEditor = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = codeTitle;
+    a.download = styleType ? `${styleType}.css` : codeTitle;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [codeTitle, modified]);
+  }, [styleType, codeTitle, modified]);
 
   const handleCloseModalTree = React.useCallback(() => {
     if (!saveLockRef.current) {
@@ -701,11 +703,12 @@ const CodeFile = ({ context, folderPart, styleType }) => {
   const { setStyle } = context;
   const type = folderPart[0];
   const folderName = folderPart.slice(1, -1).join("/");
-  const filename = styleType ? `${styleType}.css` : folderPart[folderPart.length - 1];
+  const filename = folderPart[folderPart.length - 1];
+  const title = styleType ? context.languagePicker(`nav.style.${styleType}`) : filename;
 
   const display = type !== "private" || context.isAuthority;
   const path = styleType
-    ? [context.languagePicker("header.config.title"), filename]
+    ? [context.languagePicker("nav.setting"), title]
     : filename
     ? [context.languagePicker(`nav.${type}`), ...folderPart.slice(1)]
     : [context.languagePicker("nav.utility.title"), context.languagePicker("nav.utility.code")];
@@ -723,7 +726,7 @@ const CodeFile = ({ context, folderPart, styleType }) => {
       return;
     }
     setLoadKey((key) => key + 1);
-    if (!filename) {
+    if (!filename && !styleType) {
       setInitialCode("");
       setCodeState(1);
       return;
@@ -754,7 +757,7 @@ const CodeFile = ({ context, folderPart, styleType }) => {
 
   if (!display || codeState !== 1) {
     return (
-      <RouteField display={display} path={path} link={link} title={filename}>
+      <RouteField display={display} path={path} link={link} title={title}>
         <PageState state={codeState} />
       </RouteField>
     );
@@ -768,7 +771,7 @@ const CodeFile = ({ context, folderPart, styleType }) => {
       styleType={styleType}
       type={type}
       folderName={folderName}
-      filename={filename}
+      filename={title}
       path={path}
       link={link}
       nextRef={nextRef}

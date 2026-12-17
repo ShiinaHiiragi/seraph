@@ -363,6 +363,7 @@ const zhHans = {
     title: "SERAPH",
     public: "公有",
     private: "私有",
+    setting: "设置",
     utility: {
       title: "实用",
       subscription: "订阅",
@@ -371,6 +372,10 @@ const zhHans = {
       code: "代码",
       card: "卡片",
       todo: "待办"
+    },
+    style: {
+      crepe: "编辑样式",
+      code: "代码样式"
     }
   },
   main: {

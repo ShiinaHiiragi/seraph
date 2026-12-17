@@ -363,6 +363,7 @@ const ja = {
     title: "セラフ",
     public: "パブリック",
     private: "プライベート",
+    setting: "セッティング",
     utility: {
       title: "ユーティリティ",
       subscription: "サブスクリプション",
@@ -371,6 +372,10 @@ const ja = {
       code: "コード",
       card: "カード",
       todo: "タスク"
+    },
+    style: {
+      crepe: "クレープスタール",
+      code: "コードスタール"
     }
   },
   main: {
