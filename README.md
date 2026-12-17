@@ -191,6 +191,7 @@
 
 ## Log
 
+- 12/17/2026  ver 1.6.5: Add fallback page for unexpected errors
 - 12/16/2026  ver 1.6.4: Fix font size of Crepe page
 - 12/15/2026  ver 1.6.3: Change styles of Crepe page
 - 12/14/2026  ver 1.6.2: Change styles of code blocks
