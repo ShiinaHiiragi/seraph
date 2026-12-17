@@ -178,17 +178,6 @@ export default function Navigation(props) {
                     <ListItemContent>{context.languagePicker("nav.utility.subscription")}</ListItemContent>
                   </ListItemButton>
                 </ListItem>} */}
-                {context.isAuthority && !context.isTempPass && <ListItem>
-                  <ListItemButton
-                    selected={pathStartWith("/terminal")}
-                    onClick={() => navigateTo("/terminal")}
-                  >
-                    <ListItemDecorator sx={{ color: "neutral.500" }}>
-                      <TerminalOutlinedIcon fontSize="small" />
-                    </ListItemDecorator>
-                    <ListItemContent>{context.languagePicker("nav.utility.terminal")}</ListItemContent>
-                  </ListItemButton>
-                </ListItem>}
                 {showCode && <ListItem>
                   <ListItemButton
                     selected={pathStartWith("/code")}
@@ -217,6 +206,17 @@ export default function Navigation(props) {
                       <StyleOutlinedIcon fontSize="small" />
                     </ListItemDecorator>
                     <ListItemContent>{context.languagePicker("nav.utility.card")}</ListItemContent>
+                  </ListItemButton>
+                </ListItem>}
+                {context.isAuthority && !context.isTempPass && <ListItem>
+                  <ListItemButton
+                    selected={pathStartWith("/terminal")}
+                    onClick={() => navigateTo("/terminal")}
+                  >
+                    <ListItemDecorator sx={{ color: "neutral.500" }}>
+                      <TerminalOutlinedIcon fontSize="small" />
+                    </ListItemDecorator>
+                    <ListItemContent>{context.languagePicker("nav.utility.terminal")}</ListItemContent>
                   </ListItemButton>
                 </ListItem>}
                 {context.isAuthority && <ListItem>
