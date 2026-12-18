@@ -1071,12 +1071,6 @@ const SECTIONS = (
           value: (
             <Stack spacing={1}>
               {Bool(
-                context.languagePicker("header.config.crepe.featureCode"),
-                context.setting.crepe.feature.code,
-                "crepe.feature.code",
-                handleApply
-              )}
-              {Bool(
                 context.languagePicker("header.config.crepe.featureBlockEdit"),
                 context.setting.crepe.feature.blockEdit,
                 "crepe.feature.blockEdit",
@@ -1089,33 +1083,46 @@ const SECTIONS = (
                 handleApply
               )}
               {Bool(
-                context.languagePicker("header.config.crepe.featureTOC"),
+                context.languagePicker("header.config.crepe.featureSpellCheck"),
+                context.setting.crepe.feature.spellCheck,
+                "crepe.feature.spellCheck",
+                handleApply
+              )}
+            </Stack>
+          )
+        },
+        {
+          key: context.languagePicker("header.config.crepe.statusBar"),
+          value: (
+            <Stack spacing={1}>
+              {Bool(
+                context.languagePicker("header.config.crepe.statusCode"),
+                context.setting.crepe.feature.code,
+                "crepe.feature.code",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.crepe.statusTOC"),
                 context.setting.crepe.feature.toc,
                 "crepe.feature.toc",
                 handleApply
               )}
               {Bool(
-                context.languagePicker("header.config.crepe.featureEncoding"),
+                context.languagePicker("header.config.crepe.statusEncoding"),
                 context.setting.crepe.feature.encoding,
                 "crepe.feature.encoding",
                 handleApply
               )}
               {Bool(
-                context.languagePicker("header.config.crepe.featureCRLF"),
+                context.languagePicker("header.config.crepe.statusCRLF"),
                 context.setting.crepe.feature.crlf,
                 "crepe.feature.crlf",
                 handleApply
               )}
               {Bool(
-                context.languagePicker("header.config.crepe.featureStat"),
+                context.languagePicker("header.config.crepe.statusStat"),
                 context.setting.crepe.feature.stat,
                 "crepe.feature.stat",
-                handleApply
-              )}
-              {Bool(
-                context.languagePicker("header.config.crepe.featureSpellCheck"),
-                context.setting.crepe.feature.spellCheck,
-                "crepe.feature.spellCheck",
                 handleApply
               )}
             </Stack>
@@ -1241,12 +1248,6 @@ const SECTIONS = (
           value: (
             <Stack spacing={1}>
               {Bool(
-                context.languagePicker("header.config.code.featureCrepe"),
-                context.setting.code.feature.crepe,
-                "code.feature.crepe",
-                handleApply
-              )}
-              {Bool(
                 context.languagePicker("header.config.code.featureWrap"),
                 context.setting.code.feature.wrap,
                 "code.feature.wrap",
@@ -1259,24 +1260,6 @@ const SECTIONS = (
                 handleApply
               )}
               {Bool(
-                context.languagePicker("header.config.code.featureEncoding"),
-                context.setting.code.feature.encoding,
-                "code.feature.encoding",
-                handleApply
-              )}
-              {Bool(
-                context.languagePicker("header.config.code.featureCRLF"),
-                context.setting.code.feature.crlf,
-                "code.feature.crlf",
-                handleApply
-              )}
-              {Bool(
-                context.languagePicker("header.config.code.featureStat"),
-                context.setting.code.feature.stat,
-                "code.feature.stat",
-                handleApply
-              )}
-              {Bool(
                 context.languagePicker("header.config.code.featureScroll"),
                 context.setting.code.feature.scroll,
                 "code.feature.scroll",
@@ -1286,6 +1269,37 @@ const SECTIONS = (
                 context.languagePicker("header.config.code.featureSpellCheck"),
                 context.setting.code.feature.spellCheck,
                 "code.feature.spellCheck",
+                handleApply
+              )}
+            </Stack>
+          )
+        },
+        {
+          key: context.languagePicker("header.config.code.statusBar"),
+          value: (
+            <Stack spacing={1}>
+              {Bool(
+                context.languagePicker("header.config.code.statusCrepe"),
+                context.setting.code.feature.crepe,
+                "code.feature.crepe",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.statusEncoding"),
+                context.setting.code.feature.encoding,
+                "code.feature.encoding",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.statusCRLF"),
+                context.setting.code.feature.crlf,
+                "code.feature.crlf",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.statusStat"),
+                context.setting.code.feature.stat,
+                "code.feature.stat",
                 handleApply
               )}
             </Stack>
