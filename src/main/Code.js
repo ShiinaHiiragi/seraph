@@ -180,6 +180,9 @@ const CodeEditor = ({
   const initialCode = initialFile.text;
 
   const { edit, save, feature, indent, line, shortcut } = context.setting.code ?? defaultSetting.code;
+  const defaultFormat = styleType
+    ? defaultSetting.code.format
+    : context.setting.code?.format ?? defaultSetting.code.format;
   const { number, gutter } = line ?? defaultSetting.code.line;
   const showCrepe = feature.crepe && link && filename?.toLowerCase().endsWith(".md");
   const showStatusBar = showCrepe
@@ -207,12 +210,14 @@ const CodeEditor = ({
   const [autoSaveError, setAutoSaveError] = React.useState(false);
   const [autoSaveTip, setAutoSaveTip] = React.useState(false);
   const [modalTree, setModalTree] = React.useState(null);
-  const [format, setFormat] = React.useState(() => getFormat(initialFile, initialFile.reopened));
+  const [format, setFormat] = React.useState(
+    () => getFormat(defaultFormat, initialFile, initialFile.reopened)
+  );
   const [reopening, setReopening] = React.useState(false);
 
   const edited = React.useMemo(() => !!doc && !doc.eq(savedDoc), [doc, savedDoc]);
   const modified = edited || formatChanged(format);
-  const converting = format.encoding !== "UTF-8";
+  const converting = format.encoding !== format.defaultEncoding;
   const autoSaveDisabled = autoSaveError || format.manual;
   const autoSaveMode = isAuthority && !!filename && save > 0 && !autoSaveDisabled;
 
@@ -430,6 +435,10 @@ const CodeEditor = ({
     };
 
     request(query, payload, undefined, handleError).then((data) => {
+      if (data.invalidEncoding) {
+        handleError(languagePicker("modal.toast.warning.invalidEncoding"));
+        return;
+      }
       finish();
       if (data.success === false) {
         if (payload.version) {
@@ -497,7 +506,7 @@ const CodeEditor = ({
 
   const handleToggleSave = React.useCallback(() => {
     if (converting) {
-      confirmConversion(setModalReconfirm, format.encoding, () => handleSave());
+      confirmConversion(context, format.defaultEncoding, () => handleSave());
       return;
     }
     if (filename) {
@@ -514,7 +523,7 @@ const CodeEditor = ({
       },
       handleCancel: () => { }
     });
-  }, [filename, codeTitle, handleSave, converting, format.encoding, setModalReconfirm]);
+  }, [filename, codeTitle, handleSave, converting, format.defaultEncoding, context]);
 
   React.useEffect(() => {
     if (!autoSaveMode || !modified || saving || reopening || context.modalReconfirm?.open) {

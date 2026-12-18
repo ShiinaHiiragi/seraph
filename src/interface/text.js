@@ -1,14 +1,15 @@
 import { createPatch } from "diff";
 
-export const getFormat = (file = {}, reopened = false) => {
-  const { text = "", encoding = "UTF-8", bom = false, version } = file;
-  const first = text.match(/\r\n?|\n/)?.[0] ?? "\n";
+export const getFormat = (defaults, file = {}, reopened = false) => {
+  const { text = "", encoding = defaults.encoding, bom = false, version } = file;
+  const first = text.match(/\r\n?|\n/)?.[0] ?? (defaults.crlf === "CRLF" ? "\r\n" : "\n");
   const mixed = first === "\r\n"
     ? /\r(?!\n)|(^|[^\r])\n/.test(text)
     : first === "\n" ? text.includes("\r") : text.includes("\n");
   const ending = mixed ? "Mixed" : first === "\r\n" ? "CRLF" : first === "\r" ? "CR" : "LF";
   return {
     encoding,
+    defaultEncoding: defaults.encoding,
     encodings: file.encodings ?? [encoding],
     bom,
     originalBom: bom,
@@ -16,7 +17,7 @@ export const getFormat = (file = {}, reopened = false) => {
     ending,
     originalEnding: ending,
     first,
-    manual: reopened || encoding !== "UTF-8"
+    manual: reopened || encoding !== defaults.encoding
   };
 };
 
@@ -37,10 +38,10 @@ export const formatText = (text, format, edited) =>
 export const withBom = (text, format) => format.bom ? "\uFEFF" + text : text;
 
 export const savedFormat = (format, text, { version, encodings }) => {
-  const saved = getFormat({
+  const saved = getFormat({ encoding: format.defaultEncoding, crlf: format.ending }, {
     text,
     version,
-    bom: format.bom,
+    bom: format.defaultEncoding === "UTF-8" && format.bom,
     encodings: encodings ?? format.encodings
   }, format.manual);
   if (!/[\r\n]/.test(text) && format.ending !== "Mixed") {
@@ -50,25 +51,28 @@ export const savedFormat = (format, text, { version, encodings }) => {
 };
 
 export const textRequest = (editor, params, format, origin, text, create, rewrite) => {
-  const content = withBom(text, format);
-  if (create || rewrite || format.encoding !== "UTF-8" || formatChanged(format)) {
+  const encoding = format.defaultEncoding;
+  const content = encoding === "UTF-8" ? withBom(text, format) : text;
+  if (create || rewrite || format.encoding !== encoding || formatChanged(format)) {
     return [`POST/utility/${editor}/save`, {
       ...params,
       create,
+      encoding,
       text: content,
       version: create || rewrite ? undefined : format.version
     }];
   }
   return [`POST/utility/${editor}/update`, {
     ...params,
+    encoding,
     diff: createPatch(params.filename, withBom(origin, format), content)
   }];
 };
 
-export const confirmConversion = (setModalReconfirm, encoding, handleAction) => {
-  setModalReconfirm({
+export const confirmConversion = (context, encoding, handleAction) => {
+  context.setModalReconfirm({
     open: true,
-    caption: `将文件从 ${encoding} 转换为 UTF-8 并覆盖原文件？`,
+    caption: context.languagePicker("modal.reconfirm.caption.overwriteEncoding").format(encoding),
     handleAction
   });
 };

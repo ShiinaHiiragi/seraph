@@ -822,6 +822,8 @@ const zhHans = {
       },
       caption: {
         discardDraft: "即将离开当前页面，点击「继续」以丢弃未保存更改。",
+        switchEncoding: "正在切换编码并重新读取文件，点击「继续」以丢弃未保存更改。",
+        overwriteEncoding: "正在保存非默认编码文件，点击「继续」以 {0} 编码覆盖原文件。",
         overwrite: "检测到源文件已被修改，点击「继续」以强制覆盖文本。",
         changeCipher: "请注意，即使修改了解密密码，在此之前加密的文件仍需要使用原密码解密。",
         enableTerminal: "点击「继续」表示您已知悉使用远程 PTY 的风险，并自行为一切可能造成的后果负责。"

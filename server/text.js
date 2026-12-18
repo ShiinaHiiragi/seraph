@@ -1,5 +1,5 @@
 const fs = require('fs');
-const { isUtf8 } = require('buffer');
+const { isAscii, isUtf8 } = require('buffer');
 const { createHash } = require('crypto');
 const { applyPatch } = require('diff');
 const iconv = require('iconv-lite');
@@ -27,37 +27,45 @@ const nativeEncodings = new Set([
   'ISO-2022-JP', 'EUC-KR', 'Windows-1252'
 ]);
 
-const decode = (data, encoding) => {
+const codec = (encoding) => encoding === 'Big5' ? 'cp950' : encoding;
+
+const decode = (data, encoding, ignoreBOM = false) => {
   if (nativeEncodings.has(encoding)) {
-    return new TextDecoder(encoding, { fatal: true }).decode(data);
+    return new TextDecoder(encoding, { fatal: true, ignoreBOM }).decode(data);
   }
-  const text = iconv.decode(data, encoding === 'Big5' ? 'cp950' : encoding);
+  const text = iconv.decode(data, codec(encoding));
   if (text.includes('\uFFFD')) throw new Error('Invalid encoded text');
   return text;
 };
 
 const versionOf = (data) => createHash('sha256').update(data).digest('hex');
 
-const detectEncoding = (data) => {
+const detectEncoding = (data, preferred) => {
+  if (!data.length) return preferred;
   if (data[0] === 0xff && data[1] === 0xfe) return 'UTF-16LE';
   if (data[0] === 0xfe && data[1] === 0xff) return 'UTF-16BE';
   if (isUtf8(data)) {
-    if (data.includes(0x1b) && data.every((byte) => byte < 0x80)
+    if (data.includes(0x1b) && isAscii(data)
         && (data.includes('\x1b$B') || data.includes('\x1b$@'))) {
       return 'ISO-2022-JP';
+    }
+    if (preferred !== 'UTF-8' && !preferred.startsWith('UTF-16') && isAscii(data)) {
+      return preferred;
     }
     return 'UTF-8';
   }
 
   const { encoding } = jschardet.detect(data.subarray(0, 65536));
-  if (encoding === 'GB2312' || encoding === 'GBK') return 'GB18030';
+  if (encoding === 'GB2312' || encoding === 'GBK') {
+    return preferred === 'GB2312' || preferred === 'GBK' ? preferred : 'GB18030';
+  }
   return encodings.find((item) => item.toLowerCase() === encoding?.toLowerCase())
-    ?? 'Windows-1252';
+    ?? (preferred.startsWith('UTF-') ? 'Windows-1252' : preferred);
 };
 
-const readText = (filePath, requested) => {
+const readText = (filePath, requested, preferred) => {
   const data = fs.readFileSync(filePath);
-  let encoding = requested ?? detectEncoding(data);
+  let encoding = requested ?? detectEncoding(data, encodings.includes(preferred) ? preferred : 'UTF-8');
   if (!encodings.includes(encoding)) return { invalidEncoding: true };
 
   let text;
@@ -72,20 +80,37 @@ const readText = (filePath, requested) => {
   return { text, encoding, encodings, bom, version: versionOf(data) };
 };
 
-const saveText = (filePath, text, version) => {
+const saveText = (filePath, text, version, encoding = 'UTF-8') => {
   if (version !== undefined && versionOf(fs.readFileSync(filePath)) !== version) {
     return { success: false };
   }
-  fs.writeFileSync(filePath, text, 'utf-8');
-  return { success: true, version: versionOf(text) };
+  if (!encodings.includes(encoding) || typeof text !== 'string') {
+    return { success: false, invalidEncoding: true };
+  }
+  let data;
+  try {
+    data = iconv.encode(text, codec(encoding), { addBOM: encoding.startsWith('UTF-16') });
+    if (decode(data, encoding, encoding === 'UTF-8') !== text) {
+      return { success: false, invalidEncoding: true };
+    }
+  } catch (_) {
+    return { success: false, invalidEncoding: true };
+  }
+  fs.writeFileSync(filePath, data);
+  return { success: true, version: versionOf(data) };
 };
 
-const updateText = (filePath, diff) => {
+const updateText = (filePath, diff, encoding = 'UTF-8') => {
   const data = fs.readFileSync(filePath);
-  if (!isUtf8(data)) return { success: false };
-  const origin = data.toString('utf-8');
+  if (!encodings.includes(encoding)) return { success: false, invalidEncoding: true };
+  let origin;
+  try {
+    origin = decode(data, encoding, encoding === 'UTF-8');
+  } catch (_) {
+    return { success: false };
+  }
   const text = applyPatch(origin, diff, { fuzzFactor: 0, autoConvertLineEndings: false });
-  return text === false ? { success: false } : saveText(filePath, text);
+  return text === false ? { success: false } : saveText(filePath, text, undefined, encoding);
 };
 
 module.exports = { encodings, readText, saveText, updateText };

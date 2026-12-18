@@ -117,6 +117,7 @@ import GlobalContext, {
   request,
   requestPage,
   Status,
+  defaultSetting,
   encodePath,
   handleDragIcon,
   animeDuration
@@ -958,6 +959,7 @@ const CrepeEditor = () => {
     [folderName]
   );
   const feature = context.setting.crepe.feature;
+  const defaultFormat = context.setting.crepe.format ?? defaultSetting.crepe.format;
   const showCode = feature.code && breadLink;
   const showStatusBar = showCode
     || feature.toc
@@ -975,10 +977,10 @@ const CrepeEditor = () => {
   const [editableKey, setEditableKey] = React.useState(0);
   const [readOnly, setReadOnly] = React.useState(false);
   const [edited, setEdited] = React.useState(false);
-  const [format, setFormat] = React.useState(() => getFormat());
+  const [format, setFormat] = React.useState(() => getFormat(defaultFormat));
   const [reopening, setReopening] = React.useState(false);
   const modified = edited || formatChanged(format);
-  const converting = format.encoding !== "UTF-8";
+  const converting = format.encoding !== format.defaultEncoding;
 
   React.useLayoutEffect(() => {
     setGlobalModified(modified);
@@ -1062,7 +1064,7 @@ const CrepeEditor = () => {
     );
     if (!isRebuilt) {
       setAutoSaveError(false);
-      setFormat(getFormat());
+      setFormat(getFormat(defaultFormat));
     }
     setReopening(false);
     clearTimeout(autoSaveTimerRef.current);
@@ -1091,7 +1093,7 @@ const CrepeEditor = () => {
             if (!isRebuilt) {
               setReadOnly(context.setting.crepe.edit === "false"
                 || (context.setting.crepe.edit === "auto" && data.text.length > 0));
-              setFormat(getFormat(data));
+              setFormat(getFormat(defaultFormat, data));
             }
             fileContentRef.current = data.text;
           },
@@ -1267,7 +1269,9 @@ const CrepeEditor = () => {
       finish();
       if (data.success === false) {
         if (automatic) setAutoSaveError(true);
-        if (payload.version) {
+        if (data.invalidEncoding) {
+          toast.error(context.languagePicker("modal.toast.warning.invalidEncoding"), { id: toastID });
+        } else if (payload.version) {
           toast.error(context.languagePicker("modal.toast.warning.invalidText"), { id: toastID });
         } else if (automatic) {
           toast.error(
@@ -1321,11 +1325,11 @@ const CrepeEditor = () => {
       type: crepeType, folderName: crepePath.join("/"), filename: crepeTitle
     }, false);
     if (converting) {
-      confirmConversion(context.setModalReconfirm, format.encoding, save);
+      confirmConversion(context, format.defaultEncoding, save);
     } else {
       save();
     }
-  }, [handleSave, folderName, crepeType, crepePath, crepeTitle, converting, context, format.encoding]);
+  }, [handleSave, folderName, crepeType, crepePath, crepeTitle, converting, context, format.defaultEncoding]);
 
   // autoSave will be executed in useEditor
   // so its deps array should be empty to avoid any remounting
@@ -1738,7 +1742,7 @@ const CrepeEditor = () => {
               context.crepeRef.scroll.current = null;
               fileContentRef.current = data.text;
               setEdited(false);
-              setFormat(getFormat(data, true));
+              setFormat(getFormat(defaultFormat, data, true));
               setLoadKey((key) => key + 1);
             }}
             onChange={(nextFormat) => {

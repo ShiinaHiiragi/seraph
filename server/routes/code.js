@@ -44,7 +44,7 @@ router.get('/load', (req, res, next) => {
 
   let result;
   try {
-    result = readText(filePath, req.query.encoding);
+    result = readText(filePath, req.query.encoding, api.configOperator.config.setting.code.format.encoding);
   } catch (_) {
     // -> EF_FME: fs.readFileSync error
     req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
@@ -91,7 +91,7 @@ router.post('/update', (req, res, next) => {
 
   let result;
   try {
-    result = updateText(filePath, diff);
+    result = updateText(filePath, diff, req.body.encoding);
   } catch (_) {
     // -> EF_FME: read or write error
     req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
@@ -159,7 +159,7 @@ router.post('/save', (req, res, next) => {
 
   let result;
   try {
-    result = saveText(filePath, text, create ? undefined : req.body.version);
+    result = saveText(filePath, text, create ? undefined : req.body.version, req.body.encoding);
   } catch (_) {
     // -> EF_FME: fs.writeFileSync error
     req.status.addExecStatus(api.Status.execErrCode.FileModuleError);

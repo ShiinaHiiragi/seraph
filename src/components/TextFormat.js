@@ -174,7 +174,7 @@ const TextFormat = ({
     if (hasChanges(snapshot)) {
       setModalReconfirm({
         open: true,
-        caption: `使用 ${encoding} 重新打开文件？未保存的修改将丢失。`,
+        caption: languagePicker("modal.reconfirm.caption.switchEncoding"),
         handleAction: reopen
       });
     } else {

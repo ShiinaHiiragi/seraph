@@ -236,6 +236,10 @@ const defaultSetting = {
     show: true,
     edit: "auto",
     save: 0,
+    format: {
+      encoding: "UTF-8",
+      crlf: "LF"
+    },
     feature: {
       code: true,
       blockEdit: true,
@@ -387,6 +391,10 @@ const defaultSetting = {
     show: true,
     edit: "auto",
     save: 0,
+    format: {
+      encoding: "UTF-8",
+      crlf: "LF"
+    },
     feature: {
       crepe: true,
       wrap: true,

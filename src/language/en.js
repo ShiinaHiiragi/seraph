@@ -822,6 +822,8 @@ const en = {
       },
       caption: {
         discardDraft: "You are leaving this page without saving. Click 'Continue' to discard unsaved changes.",
+        switchEncoding: "You are switching encoding and re-opening the file. Click 'Continue' to discard unsaved changes.",
+        overwriteEncoding: "You are saving the file with non-default encoding. Click 'Continue' to overwrite the original file by {0}.",
         overwrite: "The source file has been modified. Click 'Continue' to overwrite text forcibly.",
         changeCipher: "Please note that even if you change the decryption password, files encrypted before the change must still be decrypted using the original password.",
         enableTerminal: "By clicking 'Continue', you acknowledge the risks of using remote PTY and accept full responsibility for any consequences that may result."
