@@ -501,7 +501,7 @@ const fileOperator = {
       );
       fs.chmodSync(dataPath.configFilePath, Permission.highSecurity);
     }
-    return JSON.parse(fs.readFileSync(dataPath.configFilePath));
+    return JSON.parse(fs.readFileSync(dataPath.configFilePath).toString('utf-8'));
   },
 
   saveConfig: (config) => {
@@ -519,10 +519,11 @@ const fileOperator = {
       );
       fs.chmodSync(dataPath.tokenFilePath, Permission.highSecurity);
     }
-    return JSON.parse(fs.readFileSync(dataPath.tokenFilePath)).map((item) => ({
-      full: false,
-      ...item
-    }));
+    return JSON.parse(fs.readFileSync(dataPath.tokenFilePath).toString('utf-8'))
+      .map((item) => ({
+        full: false,
+        ...item
+      }));
   },
 
   saveToken: (token) => {
@@ -533,7 +534,7 @@ const fileOperator = {
   },
 
   readCard: (filePath) => {
-    return JSON.parse(fs.readFileSync(filePath));
+    return JSON.parse(fs.readFileSync(filePath).toString('utf-8'));
   },
 
   saveCard: (filePath, card) => {
@@ -551,7 +552,7 @@ const fileOperator = {
       );
       fs.chmodSync(dataPath.secretFilePath, Permission.highSecurity);
     }
-    return JSON.parse(fs.readFileSync(dataPath.secretFilePath));
+    return JSON.parse(fs.readFileSync(dataPath.secretFilePath).toString('utf-8'));
   },
 
   saveSecret: (secret) => {
@@ -569,7 +570,7 @@ const fileOperator = {
       );
       fs.chmodSync(dataPath.taskFilePath, Permission.highSecurity);
     }
-    return JSON.parse(fs.readFileSync(dataPath.taskFilePath));
+    return JSON.parse(fs.readFileSync(dataPath.taskFilePath).toString('utf-8'));
   },
 
   saveTask: (task) => {
@@ -600,7 +601,7 @@ const fileOperator = {
       );
       fs.chmodSync(fileOperator.saltFilePath, Permission.lowSecurity);
     }
-    return JSON.parse(fs.readFileSync(fileOperator.saltFilePath))
+    return JSON.parse(fs.readFileSync(fileOperator.saltFilePath).toString('utf-8'))
       .filter((item) => item.length > 0);
   },
 
@@ -1765,7 +1766,7 @@ const infoOperator = {
     infoOperator.history.filter((item) => item.time > timestamp),
 
   version: () => {
-    const pkg = JSON.parse(fs.readFileSync(dataPath.packageFilePath));
+    const pkg = JSON.parse(fs.readFileSync(dataPath.packageFilePath).toString('utf-8'));
     return pkg.version;
   },
 
