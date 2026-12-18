@@ -44,7 +44,7 @@ router.get('/load', (req, res, next) => {
 
   let result;
   try {
-    result = readText(filePath, req.query.encoding, api.configOperator.config.setting.code.format.encoding);
+    result = readText(filePath, req.query.encoding, api.configOperator.config.setting.file.format.encoding);
   } catch (_) {
     // -> EF_FME: fs.readFileSync error
     req.status.addExecStatus(api.Status.execErrCode.FileModuleError);

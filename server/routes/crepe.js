@@ -50,7 +50,7 @@ router.get('/load', (req, res, next) => {
     result = readText(
       filePath,
       req.query.encoding,
-      api.configOperator.config.setting.crepe.format.encoding
+      api.configOperator.config.setting.file.format.encoding
     );
   } catch (_) {
     // -> EF_FME: fs.readFileSync error

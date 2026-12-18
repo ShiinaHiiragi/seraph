@@ -959,7 +959,7 @@ const CrepeEditor = () => {
     [folderName]
   );
   const feature = context.setting.crepe.feature;
-  const defaultFormat = context.setting.crepe.format ?? defaultSetting.crepe.format;
+  const defaultFormat = context.setting.file?.format ?? defaultSetting.file.format;
   const showCode = feature.code && breadLink;
   const showStatusBar = showCode
     || feature.toc

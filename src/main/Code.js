@@ -181,8 +181,8 @@ const CodeEditor = ({
 
   const { edit, save, feature, indent, line, shortcut } = context.setting.code ?? defaultSetting.code;
   const defaultFormat = styleType
-    ? defaultSetting.code.format
-    : context.setting.code?.format ?? defaultSetting.code.format;
+    ? defaultSetting.file.format
+    : context.setting.file?.format ?? defaultSetting.file.format;
   const { number, gutter } = line ?? defaultSetting.code.line;
   const showCrepe = feature.crepe && link && filename?.toLowerCase().endsWith(".md");
   const showStatusBar = showCrepe
