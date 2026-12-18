@@ -18,7 +18,7 @@ import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import DoneIcon from "@mui/icons-material/Done";
 import GlobalContext, { defaultSetting, pathStartWith } from "../interface/constants";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export default function Navigation(props) {
   const { setDrawerOpen } = props;
@@ -45,11 +45,16 @@ export default function Navigation(props) {
           }}
         >
           <ListItem sx={{ paddingLeft: 0, display: { xs: "inline-flex", sm: "inline-flex", md: "none" } }}>
-            <RouterLink onClick={() => navigateTo("/")}>
-              <IconButton disabled sx={{ paddingLeft: "0px" }}>
-                <img src={GreyLogo} width={24} height={24} alt="" />
-              </IconButton>
-            </RouterLink>
+            <IconButton
+              onClick={() => navigateTo("/")}
+              sx={{
+                paddingLeft: "0px",
+                cursor: "pointer",
+                "&:hover, &:active": { bgcolor: "transparent" }
+              }}
+            >
+              <img src={GreyLogo} width={24} height={24} alt="" />
+            </IconButton>
             <Typography component="h1" fontWeight="lg" sx={{ letterSpacing: "0.06em" }}>
               {context.languagePicker("nav.title")}
             </Typography>

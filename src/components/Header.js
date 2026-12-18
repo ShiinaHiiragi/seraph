@@ -7,7 +7,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import LoginOutlinedIcon from "@mui/icons-material/LoginOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import GreyLogo from "../logo-grey.svg";
 import GlobalContext, {
   objectEquiv,
@@ -389,14 +389,16 @@ const Header = (props) => {
         >
           <MenuIcon />
         </IconButton>
-        <RouterLink to="/">
-          <IconButton
-            disabled
-            sx={{ display: { xs: "none", sm: "none", md: "inline-flex" } }}
-          >
-            <img src={GreyLogo} width={24} height={24} alt=""/>
-          </IconButton>
-        </RouterLink>
+        <IconButton
+          onClick={() => navigate("/")}
+          sx={{
+            display: { xs: "none", sm: "none", md: "inline-flex" },
+            cursor: "pointer",
+            "&:hover, &:active": { bgcolor: "transparent" }
+          }}
+        >
+          <img src={GreyLogo} width={24} height={24} alt="" />
+        </IconButton>
         <Typography component="h1" fontWeight="lg" sx={{ letterSpacing: "0.06em" }}>
           {context.languagePicker("nav.title")}
         </Typography>
