@@ -65,8 +65,11 @@ const detectEncoding = (data, preferred) => {
 
 const readText = (filePath, requested, preferred) => {
   const data = fs.readFileSync(filePath);
+  const hare = /\.hare$/i.test(filePath);
+  const choices = hare ? ['UTF-8'] : encodings;
+  if (hare) requested ??= 'UTF-8';
   let encoding = requested ?? detectEncoding(data, encodings.includes(preferred) ? preferred : 'UTF-8');
-  if (!encodings.includes(encoding)) return { invalidEncoding: true };
+  if (!choices.includes(encoding)) return { invalidEncoding: true };
 
   let text;
   try {
@@ -77,7 +80,7 @@ const readText = (filePath, requested, preferred) => {
     text = new TextDecoder(encoding).decode(data);
   }
   const bom = encoding === 'UTF-8' && data[0] === 0xef && data[1] === 0xbb && data[2] === 0xbf;
-  return { text, encoding, encodings, bom, version: versionOf(data) };
+  return { text, encoding, encodings: choices, bom, version: versionOf(data) };
 };
 
 const saveText = (filePath, text, version, encoding = 'UTF-8') => {

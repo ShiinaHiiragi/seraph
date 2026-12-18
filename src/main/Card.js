@@ -524,7 +524,8 @@ const Card = () => {
 
     const upload = new Promise((resolve, reject) => {
       file
-        .text()
+        .arrayBuffer()
+        .then((data) => new TextDecoder("utf-8", { fatal: true }).decode(data))
         .then((text) => JSON.parse(text))
         .then((uploaded) => {
           if (!isSamePage()) {
@@ -601,6 +602,10 @@ const Card = () => {
             resolve();
           }
         }, (error) => {
+          if (error instanceof TypeError || error instanceof SyntaxError) {
+            reject(context.languagePicker("modal.toast.warning.illegalFormat"));
+            return;
+          }
           reject(
             context.languagePicker("modal.toast.error.browserError")
               .format(error.name, error.message)

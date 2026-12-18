@@ -1097,7 +1097,10 @@ const CrepeEditor = () => {
             }
             fileContentRef.current = data.text;
           },
-          { [Status.execErrCode.ResourcesUnexist]: -1 }
+          {
+            [Status.execErrCode.ResourcesUnexist]: -1,
+            [Status.execErrCode.TypeCheckFailed]: -2
+          }
         );
       } else {
         if (!isRebuilt && context.setting.crepe.edit === "false") {

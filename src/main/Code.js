@@ -816,7 +816,10 @@ const CodeFile = ({ context, folderPart, styleType }) => {
       { type, folderName, filename },
       setCodeState,
       (data) => setInitialFile(data),
-      { [Status.execErrCode.ResourcesUnexist]: -1 }
+      {
+        [Status.execErrCode.ResourcesUnexist]: -1,
+        [Status.execErrCode.TypeCheckFailed]: -2
+      }
     );
   }, [display, type, folderName, filename, link, styleType, setStyle]);
 

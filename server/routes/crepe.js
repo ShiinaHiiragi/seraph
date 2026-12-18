@@ -59,6 +59,13 @@ router.get('/load', (req, res, next) => {
     return;
   }
 
+  if (result.invalidEncoding && req.query.encoding === undefined) {
+    // -> EF_TCF: invalid UTF-8 in a hare file
+    req.status.addExecStatus(api.Status.execErrCode.TypeCheckFailed);
+    res.send(req.status.generateReport());
+    return;
+  }
+
   // -> ES: return markdown text
   req.status.addExecStatus();
   res.send({

@@ -189,7 +189,7 @@ const TextFormat = ({
           searchable
           value={format.bom ? "UTF-8 BOM" : format.encoding}
           items={format.originalBom ? ["UTF-8 BOM", ...format.encodings] : format.encodings}
-          disabled={!file || saving || reopening}
+          disabled={!file || saving || reopening || (format.encodings.length === 1 && !format.originalBom)}
           onChange={handleEncoding}
         />
       )}

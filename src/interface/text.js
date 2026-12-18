@@ -1,7 +1,8 @@
 import { createPatch } from "diff";
 
 export const getFormat = (defaults, file = {}, reopened = false) => {
-  const { text = "", encoding = defaults.encoding, bom = false, version } = file;
+  const defaultEncoding = file.encodings?.length === 1 ? file.encodings[0] : defaults.encoding;
+  const { text = "", encoding = defaultEncoding, bom = false, version } = file;
   const first = text.match(/\r\n?|\n/)?.[0] ?? (defaults.crlf === "CRLF" ? "\r\n" : "\n");
   const mixed = first === "\r\n"
     ? /\r(?!\n)|(^|[^\r])\n/.test(text)
@@ -9,7 +10,7 @@ export const getFormat = (defaults, file = {}, reopened = false) => {
   const ending = mixed ? "Mixed" : first === "\r\n" ? "CRLF" : first === "\r" ? "CR" : "LF";
   return {
     encoding,
-    defaultEncoding: defaults.encoding,
+    defaultEncoding,
     encodings: file.encodings ?? [encoding],
     bom,
     originalBom: bom,
@@ -17,7 +18,7 @@ export const getFormat = (defaults, file = {}, reopened = false) => {
     ending,
     originalEnding: ending,
     first,
-    manual: reopened || encoding !== defaults.encoding
+    manual: reopened || encoding !== defaultEncoding
   };
 };
 

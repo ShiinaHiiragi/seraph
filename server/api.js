@@ -1,5 +1,6 @@
 const os = require('os');
 const fs = require('fs');
+const { isUtf8 } = require('buffer');
 const path = require('path');
 const dotenv = require('dotenv');
 const mime = require('mime');
@@ -546,7 +547,9 @@ const fileOperator = {
   },
 
   readCard: (filePath) => {
-    return JSON.parse(fs.readFileSync(filePath).toString('utf-8'));
+    const data = fs.readFileSync(filePath);
+    if (!isUtf8(data)) throw new Error('Invalid UTF-8');
+    return JSON.parse(data.toString('utf-8').replace(/^\uFEFF/, ''));
   },
 
   saveCard: (filePath, card) => {
