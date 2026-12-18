@@ -1,0 +1,205 @@
+import React from "react";
+import Box from "@mui/joy/Box";
+import Input from "@mui/joy/Input";
+import SearchIcon from "@mui/icons-material/Search";
+import { Popper } from "@mui/base/Popper";
+import { ClickAwayListener } from "@mui/base/ClickAwayListener";
+import GlobalContext, { request, toast } from "../interface/constants";
+
+export const popupOptions = {
+  strategy: "fixed",
+  modifiers: [{
+    name: "computeStyles",
+    options: { gpuAcceleration: false, adaptive: false }
+  }]
+};
+
+const normalizeEncoding = (name) => name.toLowerCase().replace(/[-_\s]/g, "");
+
+const FormatMenu = ({ value, items, disabled, onChange, searchable }) => {
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const anchorRef = React.useRef(null);
+  const keyword = normalizeEncoding(query);
+  const options = keyword ? items.filter((item) => normalizeEncoding(item).includes(keyword)) : items;
+
+  const handleSelect = (item) => {
+    setOpen(false);
+    if (item !== value) onChange(item);
+  };
+
+  return (
+    <ClickAwayListener onClickAway={() => setOpen(false)}>
+      <Box sx={{ height: "100%" }}>
+        <Box
+          component="button"
+          type="button"
+          ref={anchorRef}
+          disabled={disabled}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setQuery("");
+            setOpen((open) => !open);
+          }}
+          sx={{
+            px: { xs: 1, md: 1.5 },
+            py: 0,
+            border: 0,
+            height: "100%",
+            fontFamily: "inherit",
+            fontSize: "0.9rem",
+            whiteSpace: "nowrap",
+            color: "var(--joy-palette-neutral-600)",
+            bgcolor: "transparent",
+            "&:hover:not(:disabled)": {
+              cursor: "pointer",
+              bgcolor: "neutral.softHoverBg"
+            }
+          }}
+        >
+          {value === "Mixed" ? "混合" : value}
+        </Box>
+        <Popper
+          open={open && !disabled}
+          popperOptions={popupOptions}
+          anchorEl={anchorRef.current}
+          placement="top-end"
+          style={{ zIndex: 1300 }}
+        >
+          <Box
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setOpen(false);
+            }}
+            sx={{
+              pt: searchable ? 0 : 1,
+              pb: 1,
+              width: searchable ? 200 : 120,
+              maxHeight: "min(360px, 60vh)",
+              overflowY: "auto",
+              scrollbarWidth: "thin",
+              bgcolor: "var(--joy-palette-background-popup)",
+              border: "1px solid var(--joy-palette-neutral-outlinedBorder)",
+              borderRadius: "sm",
+              boxShadow: "xs"
+            }}
+          >
+            {searchable && (
+              <Box sx={{ position: "sticky", top: 0, p: 1, bgcolor: "background.popup" }}>
+                <Input
+                  size="sm"
+                  autoFocus={window.matchMedia("(pointer: fine)").matches}
+                  autoComplete="off"
+                  startDecorator={<SearchIcon />}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && options.length === 1) {
+                      handleSelect(options[0]);
+                    }
+                  }}
+                />
+              </Box>
+            )}
+            {options.map((item) => (
+              <Box
+                component="button"
+                type="button"
+                key={item}
+                onClick={() => handleSelect(item)}
+                sx={{
+                  display: "block",
+                  width: "100%",
+                  px: 2,
+                  py: 0.75,
+                  border: 0,
+                  textAlign: "left",
+                  fontFamily: "inherit",
+                  fontSize: "0.85rem",
+                  color: item === value ? "primary.plainColor" : "text.secondary",
+                  bgcolor: item === value ? "neutral.softBg" : "transparent",
+                  "&:hover": {
+                    cursor: "pointer",
+                    bgcolor: "neutral.softHoverBg"
+                  }
+                }}
+              >
+                {item}
+              </Box>
+            ))}
+          </Box>
+        </Popper>
+      </Box>
+    </ClickAwayListener>
+  );
+};
+
+const TextFormat = ({
+  editor, file, format, hasChanges, saving, reopening, setReopening,
+  getSnapshot, onReopen, onChange
+}) => {
+  const { setModalReconfirm } = React.useContext(GlobalContext);
+  const activeRef = React.useRef(false);
+
+  React.useEffect(() => {
+    activeRef.current = true;
+    return () => {
+      activeRef.current = false;
+    };
+  }, []);
+
+  const handleEncoding = (encoding) => {
+    if (format.originalBom && (encoding === "UTF-8" || encoding === "UTF-8 BOM")) {
+      onChange({ ...format, bom: encoding === "UTF-8 BOM", manual: true });
+      return;
+    }
+    const snapshot = getSnapshot();
+    const reopen = () => {
+      if (!activeRef.current) return;
+      setReopening(true);
+      request(
+        `GET/utility/${editor}/load`,
+        { ...file, encoding },
+        { "": () => activeRef.current && setReopening(false) }
+      ).then((data) => {
+        if (!activeRef.current) return;
+        setReopening(false);
+        if (data.invalidEncoding) {
+          toast.error(`无法使用 ${encoding} 解码此文件。`);
+        } else if (getSnapshot() !== snapshot) {
+          toast.error("文档已修改，已取消重新打开。");
+        } else {
+          onReopen(data);
+        }
+      });
+    };
+    if (hasChanges(snapshot)) {
+      setModalReconfirm({
+        open: true,
+        caption: `使用 ${encoding} 重新打开文件？未保存的修改将丢失。`,
+        handleAction: reopen
+      });
+    } else {
+      reopen();
+    }
+  };
+
+  return (
+    <Box sx={{ ml: "auto", height: "100%", display: "flex", flexShrink: 0 }}>
+      <FormatMenu
+        searchable
+        value={format.bom ? "UTF-8 BOM" : format.encoding}
+        items={format.originalBom ? ["UTF-8 BOM", ...format.encodings] : format.encodings}
+        disabled={!file || saving || reopening}
+        onChange={handleEncoding}
+      />
+      <FormatMenu
+        value={format.ending}
+        items={["LF", "CRLF"]}
+        disabled={saving || reopening}
+        onChange={(ending) => onChange({ ...format, ending })}
+      />
+    </Box>
+  );
+};
+
+export default TextFormat;

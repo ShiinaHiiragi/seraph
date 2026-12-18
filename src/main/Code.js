@@ -37,7 +37,15 @@ import { languages } from "@codemirror/language-data";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { highlightSelectionMatches } from "@codemirror/search";
-import { createPatch } from "diff";
+import {
+  confirmConversion,
+  formatChanged,
+  getFormat,
+  lineBreak,
+  savedFormat,
+  textRequest,
+  withBom
+} from "../interface/text";
 import {
   codeFoldGutter,
   codeHighlight,
@@ -55,6 +63,7 @@ import GlobalContext, {
   toast
 } from "../interface/constants";
 import Switch from "../components/Switch";
+import TextFormat from "../components/TextFormat";
 import Tree from "../modal/Tree";
 import Loading, { PageState } from "./Loading";
 import RouterError from "./RouterError";
@@ -147,14 +156,10 @@ const selectedWhitespace = EditorView.decorations.of((view) => {
 const editorOptions = new Compartment();
 const editorLanguage = new Compartment();
 
-const getCodeText = (doc, origin) => {
-  const lineBreak = origin.match(/\r\n?|\n/)?.[0] ?? "\n";
-  return doc.sliceString(0, doc.length, lineBreak);
-};
-
 const CodeEditor = ({
   context,
-  initialCode,
+  initialFile,
+  onReopen,
   type,
   folderName,
   filename,
@@ -172,6 +177,7 @@ const CodeEditor = ({
     setStyle
   } = context;
   const codeTitle = filename ?? `${languagePicker("modal.tree.untitled")}`;
+  const initialCode = initialFile.text;
 
   const { edit, save, feature, indent, line, shortcut } = context.setting.code ?? defaultSetting.code;
   const { number, gutter } = line ?? defaultSetting.code.line;
@@ -197,9 +203,14 @@ const CodeEditor = ({
   const [autoSaveError, setAutoSaveError] = React.useState(false);
   const [autoSaveTip, setAutoSaveTip] = React.useState(false);
   const [modalTree, setModalTree] = React.useState(null);
+  const [format, setFormat] = React.useState(() => getFormat(initialFile, initialFile.reopened));
+  const [reopening, setReopening] = React.useState(false);
 
-  const modified = React.useMemo(() => !!doc && !doc.eq(savedDoc), [doc, savedDoc]);
-  const autoSaveMode = isAuthority && !!filename && save > 0 && !autoSaveError;
+  const edited = React.useMemo(() => !!doc && !doc.eq(savedDoc), [doc, savedDoc]);
+  const modified = edited || formatChanged(format);
+  const converting = format.encoding !== "UTF-8";
+  const autoSaveDisabled = autoSaveError || format.manual;
+  const autoSaveMode = isAuthority && !!filename && save > 0 && !autoSaveDisabled;
 
   useEditorStyle("code");
 
@@ -351,18 +362,23 @@ const CodeEditor = ({
     setWrap((wrap) => !wrap);
   }, []);
 
+  const getText = React.useCallback((snapshot) => {
+    if (snapshot.eq(savedDoc) && format.ending === format.originalEnding) {
+      return fileContentRef.current;
+    }
+    return snapshot.sliceString(0, snapshot.length, lineBreak(format));
+  }, [savedDoc, format]);
+
   const handleDownload = React.useCallback(() => {
-    const text = modified
-      ? getCodeText(editorRef.current.state.doc, fileContentRef.current)
-      : fileContentRef.current;
-    const blob = new Blob([text], { type: "application/octet-stream" });
+    const text = getText(editorRef.current.state.doc);
+    const blob = new Blob([withBom(text, format)], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = styleType ? `${styleType}.css` : codeTitle;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [styleType, codeTitle, modified]);
+  }, [styleType, codeTitle, getText, format]);
 
   const handleCloseModalTree = React.useCallback(() => {
     if (!saveLockRef.current) {
@@ -372,25 +388,22 @@ const CodeEditor = ({
 
   const handleSave = React.useCallback(function saveFile(target, rewrite = false) {
     const editor = editorRef.current;
-    if (!isAuthority || !editor || saveLockRef.current) {
+    if (!isAuthority || !editor || saveLockRef.current || reopening) {
       return;
     }
 
     const snapshot = editor.state.doc;
     const create = !filename;
-    if (!create && snapshot.eq(savedDoc)) {
+    if (!create && !converting && snapshot.eq(savedDoc) && !formatChanged(format)) {
       return;
     }
 
     const origin = fileContentRef.current;
-    const text = getCodeText(snapshot, origin);
+    const text = getText(snapshot);
     const params = target ?? { type, folderName, filename };
-    const update = !styleType && !create && !rewrite;
     const [query, payload] = styleType
       ? ["POST/config/style", { type: styleType, style: text }]
-      : update
-      ? ["POST/utility/code/update", { ...params, diff: createPatch(filename, origin, text) }]
-      : ["POST/utility/code/save", { ...params, create, text }];
+      : textRequest("code", params, format, origin, text, create, rewrite);
 
     saveLockRef.current = true;
     setSaving(true);
@@ -414,7 +427,12 @@ const CodeEditor = ({
 
     request(query, payload, undefined, handleError).then((data) => {
       finish();
-      if (update && !data.success) {
+      if (data.success === false) {
+        if (payload.version) {
+          if (autoSaveMode) setAutoSaveError(true);
+          toast.error("文件已在其他位置修改，请重新打开后再保存。", { id: toastID });
+          return;
+        }
         if (autoSaveMode) {
           setAutoSaveError(true);
           toast.error(
@@ -437,6 +455,7 @@ const CodeEditor = ({
 
       fileContentRef.current = text;
       setSavedDoc(snapshot);
+      setFormat(savedFormat(format, text, data));
       if (styleType) {
         setStyle((current) => ({ ...current, [styleType]: text }));
       }
@@ -460,6 +479,10 @@ const CodeEditor = ({
     folderName,
     filename,
     savedDoc,
+    reopening,
+    converting,
+    format,
+    getText,
     autoSaveMode,
     languagePicker,
     handleCloseModalTree,
@@ -469,6 +492,10 @@ const CodeEditor = ({
   ]);
 
   const handleToggleSave = React.useCallback(() => {
+    if (converting) {
+      confirmConversion(setModalReconfirm, format.encoding, () => handleSave());
+      return;
+    }
     if (filename) {
       handleSave();
       return;
@@ -483,16 +510,16 @@ const CodeEditor = ({
       },
       handleCancel: () => { }
     });
-  }, [filename, codeTitle, handleSave]);
+  }, [filename, codeTitle, handleSave, converting, format.encoding, setModalReconfirm]);
 
   React.useEffect(() => {
-    if (!autoSaveMode || !modified || saving) {
+    if (!autoSaveMode || !modified || saving || reopening || context.modalReconfirm?.open) {
       return;
     }
     const delay = lastEditRef.current + save * 1000 - Date.now();
     const timer = setTimeout(handleSave, Math.max(0, delay));
     return () => clearTimeout(timer);
-  }, [autoSaveMode, modified, saving, doc, save, handleSave]);
+  }, [autoSaveMode, modified, saving, doc, save, handleSave, reopening, context.modalReconfirm?.open]);
 
   React.useEffect(() => {
     if (autoSaveTip) {
@@ -613,7 +640,8 @@ const CodeEditor = ({
                 onMouseDown={(event) => event.preventDefault()}
                 sx={buttonStyle}
                 ref={buttonSaveRef}
-                disabled={!autoSaveMode && (saving || (!!filename && !modified))}
+                disabled={reopening || context.modalReconfirm?.open
+                  || (!autoSaveMode && (saving || (!!filename && !modified && !converting)))}
               >
                 {!autoSaveMode
                   ? <SaveRoundedIcon />
@@ -670,32 +698,45 @@ const CodeEditor = ({
             sx={{ position: "absolute", inset: 0 }}
           />
         </Box>
-        {(showCrepe || feature.stat) && (
-          <Stack direction="row" sx={{ height: "1.8rem", flexShrink: 0 }}>
-            {showCrepe && <Switch to={`/crepe${link}`} />}
-            {feature.stat && (
-              <Typography
-                onMouseDown={(event) => event.preventDefault()}
-                sx={{
-                  ml: "auto",
-                  px: 2.5,
-                  display: "flex",
-                  alignItems: "center",
-                  fontSize: "0.9rem",
-                  color: "var(--joy-palette-neutral-600)",
-                  fontVariantNumeric: "tabular-nums",
-                  cursor: "default",
-                  userSelect: "none",
-                  "&:hover": {
-                    backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
-                  }
-                }}
-              >
-                {languagePicker("main.code.position").format(cursor.line, cursor.column)}
-              </Typography>
-            )}
-          </Stack>
-        )}
+        <Stack direction="row" sx={{ height: "1.8rem", flexShrink: 0 }}>
+          {showCrepe && <Switch to={`/crepe${link}`} />}
+          <TextFormat
+            editor="code"
+            file={link && { type, folderName, filename }}
+            format={format}
+            hasChanges={() => modified}
+            saving={saving}
+            reopening={reopening}
+            setReopening={setReopening}
+            getSnapshot={() => editorRef.current?.state.doc}
+            onReopen={onReopen}
+            onChange={(nextFormat) => {
+              lastEditRef.current = Date.now();
+              setAutoSaveTip(false);
+              setFormat(nextFormat);
+            }}
+          />
+          {feature.stat && (
+            <Typography
+              onMouseDown={(event) => event.preventDefault()}
+              sx={{
+                px: { xs: 1, md: 2.5 },
+                display: "flex",
+                alignItems: "center",
+                fontSize: "0.9rem",
+                color: "var(--joy-palette-neutral-600)",
+                fontVariantNumeric: "tabular-nums",
+                cursor: "default",
+                userSelect: "none",
+                "&:hover": {
+                  backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
+                }
+              }}
+            >
+              {languagePicker("main.code.position").format(cursor.line, cursor.column)}
+            </Typography>
+          )}
+        </Stack>
       </Box>
       {modalTree && (
         <Tree
@@ -725,7 +766,7 @@ const CodeFile = ({ context, folderPart, styleType }) => {
   const nextRef = React.useRef(null);
   const [loadKey, setLoadKey] = React.useState(0);
   const [codeState, setCodeState] = React.useState(0);
-  const [initialCode, setInitialCode] = React.useState("");
+  const [initialFile, setInitialFile] = React.useState({ text: "" });
 
   React.useLayoutEffect(() => {
     const created = nextRef.current === link;
@@ -735,7 +776,7 @@ const CodeFile = ({ context, folderPart, styleType }) => {
     }
     setLoadKey((key) => key + 1);
     if (!filename && !styleType) {
-      setInitialCode("");
+      setInitialFile({ text: "" });
       setCodeState(1);
       return;
     }
@@ -749,7 +790,7 @@ const CodeFile = ({ context, folderPart, styleType }) => {
         undefined,
         setCodeState,
         ({ style }) => {
-          setInitialCode(style);
+          setInitialFile({ text: style });
           setStyle((current) => ({ ...current, [styleType]: style }));
         }
       );
@@ -758,7 +799,7 @@ const CodeFile = ({ context, folderPart, styleType }) => {
       "GET/utility/code/load",
       { type, folderName, filename },
       setCodeState,
-      ({ text }) => setInitialCode(text),
+      (data) => setInitialFile(data),
       { [Status.execErrCode.ResourcesUnexist]: -1 }
     );
   }, [display, type, folderName, filename, link, styleType, setStyle]);
@@ -775,7 +816,11 @@ const CodeFile = ({ context, folderPart, styleType }) => {
     <CodeEditor
       key={loadKey}
       context={context}
-      initialCode={initialCode}
+      initialFile={initialFile}
+      onReopen={(data) => {
+        setInitialFile({ ...data, reopened: true });
+        setLoadKey((key) => key + 1);
+      }}
       styleType={styleType}
       type={type}
       folderName={folderName}

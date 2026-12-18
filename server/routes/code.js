@@ -1,6 +1,6 @@
 let fs = require('fs');
 let express = require('express');
-let { applyPatch } = require('diff');
+let { encodings, readText, saveText, updateText } = require('../text');
 let api = require('../api');
 let router = express.Router();
 
@@ -42,9 +42,9 @@ router.get('/load', (req, res, next) => {
     return;
   }
 
-  let text;
+  let result;
   try {
-    text = fs.readFileSync(filePath).toString('utf-8');
+    result = readText(filePath, req.query.encoding);
   } catch (_) {
     // -> EF_FME: fs.readFileSync error
     req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
@@ -56,7 +56,7 @@ router.get('/load', (req, res, next) => {
   req.status.addExecStatus();
   res.send({
     ...req.status.generateReport(),
-    text: text
+    ...result
   });
   return;
 });
@@ -89,13 +89,9 @@ router.post('/update', (req, res, next) => {
     return;
   }
 
-  let newText;
+  let result;
   try {
-    const originText = fs.readFileSync(filePath).toString('utf-8');
-    newText = applyPatch(originText, diff, { fuzzFactor: 0 });
-    if (newText !== false) {
-      fs.writeFileSync(filePath, newText, 'utf-8');
-    }
+    result = updateText(filePath, diff);
   } catch (_) {
     // -> EF_FME: read or write error
     req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
@@ -107,7 +103,7 @@ router.post('/update', (req, res, next) => {
   req.status.addExecStatus();
   res.send({
     ...req.status.generateReport(),
-    success: newText !== false
+    ...result
   });
   return;
 });
@@ -161,8 +157,9 @@ router.post('/save', (req, res, next) => {
     return;
   }
 
+  let result;
   try {
-    fs.writeFileSync(filePath, text, 'utf-8');
+    result = saveText(filePath, text, create ? undefined : req.body.version);
   } catch (_) {
     // -> EF_FME: fs.writeFileSync error
     req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
@@ -170,9 +167,13 @@ router.post('/save', (req, res, next) => {
     return;
   }
 
-  // -> ES: save code text
+  // -> ES: report whether the file was saved
   req.status.addExecStatus();
-  res.send(req.status.generateReport());
+  res.send({
+    ...req.status.generateReport(),
+    encodings: create ? encodings : undefined,
+    ...result
+  });
   return;
 });
 

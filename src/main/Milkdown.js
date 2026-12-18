@@ -91,9 +91,18 @@ import CloudOutlinedIcon from "@mui/icons-material/CloudOutlined";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import CloudDoneOutlinedIcon from "@mui/icons-material/CloudDoneOutlined";
 import { countWords, countLines } from "alfaaz";
-import { createPatch } from "diff";
+import {
+  confirmConversion,
+  formatChanged,
+  formatText,
+  getFormat,
+  savedFormat,
+  textRequest,
+  withBom
+} from "../interface/text";
 import { PageState } from "./Loading";
 import Switch from "../components/Switch";
+import TextFormat, { popupOptions } from "../components/TextFormat";
 import Tree from "../modal/Tree";
 import {
   codeFoldGutter,
@@ -134,14 +143,6 @@ const buttonStyle = {
   backgroundColor: "transparent",
   "&:hover": { backgroundColor: "transparent" },
   "&:disabled": { backgroundColor: "transparent" }
-};
-
-const popupOptions = {
-  strategy: "fixed",
-  modifiers: [{
-    name: "computeStyles",
-    options: { gpuAcceleration: false, adaptive: false }
-  }]
 };
 
 const blockHandleIcons = {
@@ -966,7 +967,11 @@ const CrepeEditor = () => {
   const [loadKey, setLoadKey] = React.useState(0);
   const [editableKey, setEditableKey] = React.useState(0);
   const [readOnly, setReadOnly] = React.useState(false);
-  const [modified, setModified] = React.useState(false);
+  const [edited, setEdited] = React.useState(false);
+  const [format, setFormat] = React.useState(() => getFormat());
+  const [reopening, setReopening] = React.useState(false);
+  const modified = edited || formatChanged(format);
+  const converting = format.encoding !== "UTF-8";
 
   React.useLayoutEffect(() => {
     setGlobalModified(modified);
@@ -1043,12 +1048,16 @@ const CrepeEditor = () => {
 
     const snapshot = context.crepeRef.snapshot.current;
     const isRebuilt = snapshot !== null;
-    setModified(
+    setEdited(
       snapshot === null
         ? false
         : snapshot.trimEnd() !== normalizedRef.current
     );
-    setAutoSaveError(false);
+    if (!isRebuilt) {
+      setAutoSaveError(false);
+      setFormat(getFormat());
+    }
+    setReopening(false);
     clearTimeout(autoSaveTimerRef.current);
 
     // React will re-mount components forcibly when key attr changes
@@ -1063,18 +1072,21 @@ const CrepeEditor = () => {
           {
             type: crepeType,
             folderName: crepePath.join("/"),
-            filename: crepeTitle
+            filename: crepeTitle,
+            encoding: isRebuilt ? format.encoding : undefined
           },
           setCrepeState,
-          ({ text }) => {
-            if (!isRebuilt && (
-              context.setting.crepe.edit === "false"
-                || (context.setting.crepe.edit === "auto" && text.length > 0)
-            )) {
-              context.crepeRef.setReadOnly(true);
-              setReadOnly((readOnly) => !readOnly);
+          (data) => {
+            if (data.invalidEncoding) {
+              toast.error(`无法使用 ${format.encoding} 解码此文件。`);
+              return;
             }
-            fileContentRef.current = text;
+            if (!isRebuilt) {
+              setReadOnly(context.setting.crepe.edit === "false"
+                || (context.setting.crepe.edit === "auto" && data.text.length > 0));
+              setFormat(getFormat(data));
+            }
+            fileContentRef.current = data.text;
           },
           { [Status.execErrCode.ResourcesUnexist]: -1 }
         );
@@ -1115,8 +1127,9 @@ const CrepeEditor = () => {
   }, [context, readOnly]);
 
   // § blocker
+  const autoSaveLockRef = React.useRef(false);
   const blocker = useBlocker(({ nextLocation, historyAction }) =>
-    modified && !(historyAction !== 'POP' && (
+    (modified || autoSaveLockRef.current) && !(historyAction !== 'POP' && (
       nextLocation.state?.logout
         || (savedPath && nextLocation.pathname === savedPath)
     ))
@@ -1176,9 +1189,9 @@ const CrepeEditor = () => {
 
   // § saving and auto saving
   // autoSaveLockRef is a more instant version of autoSaveLock
-  const autoSaveLockRef = React.useRef(false);
   const [autoSaveLock, setAutoSaveLock] = React.useState(false);
   const [autoSaveError, setAutoSaveError] = React.useState(false);
+  const autoSaveDisabled = autoSaveError || format.manual;
   const [autoSaveTip, setAutoSaveTip] = React.useState(false);
 
   const buttonSaveRef = React.useRef(null);
@@ -1189,8 +1202,9 @@ const CrepeEditor = () => {
   // - text content is ready
   // - text is modified for non-temp file
   const savable = React.useMemo(
-    () => context.isAuthority && crepeState === 1 && (!folderName.length || modified),
-    [context.isAuthority, crepeState, folderName, modified]
+    () => context.isAuthority && crepeState === 1 && !reopening
+      && (!folderName.length || modified || converting),
+    [context.isAuthority, crepeState, reopening, folderName, modified, converting]
   );
 
   // auto save mode is used when
@@ -1201,84 +1215,84 @@ const CrepeEditor = () => {
   const autoSaveMode = React.useMemo(
     () => context.setting.crepe.save > 0
       && folderName.length > 0
-      && !autoSaveError,
-    [context, folderName, autoSaveError]
+      && !autoSaveDisabled,
+    [context, folderName, autoSaveDisabled]
   );
 
   // a markdown is auto savable when
   // - markdown is savable
   // - auto save mode is switched on when
   React.useEffect(() => {
-    autoSavableRef.current = savable && autoSaveMode;
-  }, [savable, autoSaveMode]);
+    autoSavableRef.current = savable && autoSaveMode && !context.modalReconfirm?.open;
+  }, [savable, autoSaveMode, context.modalReconfirm?.open]);
 
-  const handleRewrite = React.useCallback(
-    (type, folderName, filename, create, text) => {
-      toast.promise(new Promise((resolve, reject) => {
-        const suffix = create ? ".md" : ""
-        request(
-          "POST/utility/crepe/save",
-          { type, folderName, filename: filename + suffix, create, text },
-          { "": handleCloseModalTree },
-          reject
-        ).then(() => {
-          if (create) {
-            context.crepeRef.snapshot.current = context.crepeRef.getText();
-            context.crepeRef.select.current = context.crepeRef.getSelect();
-            context.crepeRef.scroll.current = context.crepeRef.getScroll();
-            nextRef.current = `/crepe/${type}/${folderName}/${filename}${suffix}`;
-            setSavedPath(nextRef.current);
-          }
-          fileContentRef.current = text;
-          normalizedRef.current = text.trimEnd();
-          setModified(context.crepeRef.getText().trimEnd() !== text.trimEnd());
-          handleCloseModalTree();
-          resolve();
-        })
-      }), {
-        loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
-        success: context.languagePicker("modal.toast.success.saveText"),
-        error: (data) => data
-      });
-    },
-    [context, handleCloseModalTree]
-  );
+  const getText = React.useCallback((markdown) => {
+    const changed = markdown != null && markdown.trimEnd() !== normalizedRef.current;
+    return formatText(changed ? markdown : fileContentRef.current, format, changed);
+  }, [format]);
 
-  const handleSave = React.useCallback((type, folderName, filename, create) => {
-    const text = context.crepeRef.getText();
-    if (!create) {
-      const diff = createPatch(filename, fileContentRef.current, text);
-      const toastID = toast.promise(new Promise((resolve, reject) => {
-        request(
-          "POST/utility/crepe/update",
-          { type, folderName, filename, diff },
-          undefined,
-          reject
-        ).then((data) => {
-          if (data.success) {
-            setModified(context.crepeRef.getText().trimEnd() !== text.trimEnd());
-            fileContentRef.current = text;
-            normalizedRef.current = text.trimEnd();
-            resolve();
-          } else {
-            toast.dismiss(toastID);
-            context.setModalReconfirm({
-              open: true,
-              caption: context.languagePicker("modal.reconfirm.caption.overwrite"),
-              handleAction: () =>
-                handleRewrite(type, folderName, filename, create, text)
-            });
-          }
-        })
-      }), {
-        loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
-        success: context.languagePicker("modal.toast.success.saveText"),
-        error: (data) => data
-      });
-    } else {
-      handleRewrite(type, folderName, filename, create, text);
+  const handleSave = React.useCallback(function saveFile(params, create, automatic = false, rewrite = false) {
+    if (autoSaveLockRef.current || reopening || !context.crepeRef.isCreated()) {
+      return;
     }
-  }, [context, handleRewrite]);
+    const markdown = context.crepeRef.getText();
+    const text = getText(markdown);
+    const [query, payload] = textRequest(
+      "crepe", params, format, fileContentRef.current, text, create, rewrite
+    );
+    autoSaveLockRef.current = true;
+    setAutoSaveLock(true);
+    const toastID = automatic
+      ? undefined
+      : toast.loading(context.languagePicker("modal.toast.plain.generalReconfirm"));
+
+    const finish = () => {
+      autoSaveLockRef.current = false;
+      setAutoSaveLock(false);
+      if (create) handleCloseModalTree();
+    };
+
+    request(query, payload, undefined, (message) => {
+      finish();
+      if (automatic) setAutoSaveError(true);
+      toast.error(message, { id: toastID });
+    }).then((data) => {
+      finish();
+      if (data.success === false) {
+        if (automatic) setAutoSaveError(true);
+        if (payload.version) {
+          toast.error("文件已在其他位置修改，请重新打开后再保存。", { id: toastID });
+        } else if (automatic) {
+          toast.error(
+            context.languagePicker("modal.toast.warning.autoSaveFailed"),
+            { duration: Infinity }
+          );
+        } else {
+          toast.dismiss(toastID);
+          context.setModalReconfirm({
+            open: true,
+            caption: context.languagePicker("modal.reconfirm.caption.overwrite"),
+            handleAction: () => saveFile(params, false, false, true)
+          });
+        }
+        return;
+      }
+      if (create) {
+        context.crepeRef.snapshot.current = context.crepeRef.getText();
+        context.crepeRef.select.current = context.crepeRef.getSelect();
+        context.crepeRef.scroll.current = context.crepeRef.getScroll();
+        nextRef.current = `/crepe/${params.type}/${params.folderName}/${params.filename}`;
+        setSavedPath(nextRef.current);
+      }
+      fileContentRef.current = text;
+      normalizedRef.current = markdown.trimEnd();
+      setEdited(context.crepeRef.getText()?.trimEnd() !== normalizedRef.current);
+      setFormat(savedFormat(format, text, data));
+      if (!automatic) {
+        toast.success(context.languagePicker("modal.toast.success.saveText"), { id: toastID });
+      }
+    });
+  }, [context, handleCloseModalTree, format, getText, reopening]);
 
   const handleToggleSave = React.useCallback(() => {
     if (folderName.length === 0) {
@@ -1290,15 +1304,21 @@ const CrepeEditor = () => {
           const path = folderPath?.split("/")?.filter(Boolean)
           const type = path[0];
           const folderName = path.slice(1).join("/");
-          handleSave(type, folderName, filename, true);
+          handleSave({ type, folderName, filename: filename + ".md" }, true);
         },
         handleCancel: () => { }
       });
       return;
-    } else {
-      handleSave(crepeType, crepePath.join("/"), crepeTitle, false);
     }
-  }, [handleSave, folderName, crepeType, crepePath, crepeTitle]);
+    const save = () => handleSave({
+      type: crepeType, folderName: crepePath.join("/"), filename: crepeTitle
+    }, false);
+    if (converting) {
+      confirmConversion(context.setModalReconfirm, format.encoding, save);
+    } else {
+      save();
+    }
+  }, [handleSave, folderName, crepeType, crepePath, crepeTitle, converting, context, format.encoding]);
 
   // autoSave will be executed in useEditor
   // so its deps array should be empty to avoid any remounting
@@ -1317,42 +1337,24 @@ const CrepeEditor = () => {
     if (autoSaveLockRef.current || !autoSavableRef.current) {
       return;
     }
-    autoSaveLockRef.current = true;
-    setAutoSaveLock(true);
+    handleSave({ type: crepeType, folderName: crepePath.join("/"), filename: crepeTitle }, false, true);
+  }, [handleSave, crepeType, crepePath, crepeTitle]);
 
-    const text = context.crepeRef.getText();
-    const diff = createPatch(crepeTitle, fileContentRef.current, text);
-    request(
-      "POST/utility/crepe/update",
-      {
-        type: crepeType,
-        folderName: crepePath.join("/"),
-        filename: crepeTitle,
-        diff: diff
-      },
-      {
-        "": () => {
-          setAutoSaveError(true);
-          setAutoSaveLock(false);
-          autoSaveLockRef.current = false;
-        }
-      }
-    ).then((data) => {
-      if (data.success) {
-        setModified(context.crepeRef.getText().trimEnd() !== text.trimEnd());
-        fileContentRef.current = text;
-        normalizedRef.current = text.trimEnd();
-      } else {
-        toast.error(
-          context.languagePicker("modal.toast.warning.autoSaveFailed"),
-          { duration: Infinity }
-        );
-        setAutoSaveError(true);
-      }
-      setAutoSaveLock(false);
-      autoSaveLockRef.current = false;
-    })
-  }, [context, crepeType, crepePath, crepeTitle]);
+  React.useEffect(() => {
+    if (context.modalReconfirm?.open || reopening) {
+      clearTimeout(autoSaveTimerRef.current);
+    } else if (autoSaveMode && modified && !autoSaveLock) {
+      handleToggleAutoSave(context.setting.crepe.save * 1000);
+    }
+  }, [
+    context.modalReconfirm?.open,
+    context.setting.crepe.save,
+    autoSaveMode,
+    modified,
+    autoSaveLock,
+    reopening,
+    handleToggleAutoSave
+  ]);
 
   React.useEffect(() => {
     if (blocker.state !== "blocked") {
@@ -1376,7 +1378,7 @@ const CrepeEditor = () => {
       open: true,
       caption: context.languagePicker("modal.reconfirm.caption.discardDraft"),
       handleAction: () => {
-        setModified(false);
+        setEdited(false);
         blocker.proceed();
       }
     });
@@ -1449,17 +1451,15 @@ const CrepeEditor = () => {
   const handleDownload = React.useCallback(() => {
     // getText() != fileContentRef.current even if not modified
     // because crepe will normalize markdown on load
-    const text = modified
-      ? context.crepeRef.getText()
-      : fileContentRef.current;
-    const blob = new Blob([text], { type: "text/markdown" });
+    const text = getText(context.crepeRef.getText());
+    const blob = new Blob([withBom(text, format)], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = crepeTitle;
     a.click();
     URL.revokeObjectURL(url);
-  }, [context, modified, crepeTitle]);
+  }, [context, getText, format, crepeTitle]);
 
   useEditorShortcuts(
     context.setting.crepe.shortcut,
@@ -1517,7 +1517,7 @@ const CrepeEditor = () => {
                   onMouseDown={(event) => event.preventDefault()}
                   sx={buttonStyle}
                   ref={buttonSaveRef}
-                  disabled={!savable}
+                  disabled={!savable || autoSaveLock || context.modalReconfirm?.open}
                 >
                   <SaveRoundedIcon />
                 </IconButton>
@@ -1577,7 +1577,7 @@ const CrepeEditor = () => {
               basePath={basePath}
               editableKey={editableKey}
               readOnly={readOnly}
-              setModified={setModified}
+              setModified={setEdited}
               setCounter={setCounter}
               setOutline={setOutline}
               handleToggleTree={handleToggleTree}
@@ -1713,6 +1713,31 @@ const CrepeEditor = () => {
               </Popper>
             </Box>
           </ClickAwayListener>)}
+          <TextFormat
+            key={loadKey}
+            editor="crepe"
+            file={breadLink && { type: crepeType, folderName: crepePath.join("/"), filename: crepeTitle }}
+            format={format}
+            hasChanges={(markdown) => modified || markdown?.trimEnd() !== normalizedRef.current}
+            saving={autoSaveLock}
+            reopening={reopening}
+            setReopening={setReopening}
+            getSnapshot={context.crepeRef.getText}
+            onReopen={(data) => {
+              clearTimeout(autoSaveTimerRef.current);
+              context.crepeRef.snapshot.current = null;
+              context.crepeRef.select.current = null;
+              context.crepeRef.scroll.current = null;
+              fileContentRef.current = data.text;
+              setEdited(false);
+              setFormat(getFormat(data, true));
+              setLoadKey((key) => key + 1);
+            }}
+            onChange={(nextFormat) => {
+              setFormat(nextFormat);
+              handleToggleAutoSave(context.setting.crepe.save * 1000);
+            }}
+          />
           {context.setting.crepe.feature.stat && (
           <ClickAwayListener onClickAway={() => setWordCountOpen(false)}>
             <Box sx={{ height: "100%", flexShrink: 0 }}>
@@ -1720,7 +1745,7 @@ const CrepeEditor = () => {
                 ref={wordCountAnchorRef}
                 onClick={() => setWordCountOpen((wordCountOpen) => !wordCountOpen)}
                 sx={{
-                  px: 2.5,
+                  px: { xs: 1, md: 2.5 },
                   height: "100%",
                   display: "flex",
                   alignItems: "center",
