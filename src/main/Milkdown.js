@@ -229,11 +229,9 @@ const MilkdownField = styled(Box)(({ theme }) => ({
     overflowY: "auto",
     minWidth: 0,
     minHeight: 0,
-    [theme.breakpoints.down("md")]: {
-      padding: theme.spacing(0, 2.5)
-    },
-    [theme.breakpoints.up("md")]: {
-      padding: theme.spacing(0, 3)
+    padding: "0 14px",
+    [theme.breakpoints.up("sm")]: {
+      padding: "0 20px"
     }
   },
   "& .milkdown >.ProseMirror": {

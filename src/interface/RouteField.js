@@ -9,8 +9,10 @@ import GlobalContext from "./constants";
 import Caption from "../components/Caption";
 import { Link as RouterLink } from "react-router-dom";
 
+export const routePaddingX = { xs: "18px", sm: "24px" };
+
 export const routeTitleStyle = {
-  px: 3,
+  px: routePaddingX,
   pb: { xs: "8px", sm: "12px" }
 };
 
@@ -65,7 +67,7 @@ const RouteField = (props) => {
         <Breadcrumbs
           size="md"
           separator={<ChevronRightRoundedIcon fontSize="sm" />}
-          sx={{ px: 3, py: { xs: "8px", sm: "12px" } }}
+          sx={{ px: routePaddingX, py: { xs: "8px", sm: "12px" } }}
         >
           <Link
             component={RouterLink}
@@ -122,7 +124,7 @@ const RouteField = (props) => {
       }
       <RouteFieldRaw
         className="RouteFieldRawInner"
-        sx={{ px: 3, pb: 2, ...sx }}
+        sx={{ px: routePaddingX, pb: 2, ...sx }}
         {...otherProps}
       >
         {display

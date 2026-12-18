@@ -52,7 +52,7 @@ import {
   useEditorShortcuts,
   useEditorStyle
 } from "../interface/code";
-import RouteField, { routeTitleStyle } from "../interface/RouteField";
+import RouteField, { routePaddingX, routeTitleStyle } from "../interface/RouteField";
 import GlobalContext, {
   animeDuration,
   defaultSetting,
@@ -89,7 +89,7 @@ const editorTheme = EditorView.theme({
   },
   ".cm-content": {
     marginLeft: "16px",
-    padding: "4px 24px 16px 0",
+    padding: "4px 0 16px",
     cursor: "text",
     userSelect: "text",
     caretColor: "var(--joy-palette-text-primary)"
@@ -97,7 +97,6 @@ const editorTheme = EditorView.theme({
   ".cm-line": { padding: "0 16px 0 0" },
   ".cm-gutters": {
     backgroundColor: "var(--joy-palette-background-body)",
-    paddingLeft: "24px",
     color: "var(--joy-palette-text-tertiary)",
     border: "none"
   },
@@ -711,6 +710,8 @@ const CodeEditor = ({
             sx={(theme) => ({
               position: "absolute",
               inset: 0,
+              "& .cm-editor .cm-gutters": { pl: routePaddingX },
+              "& .cm-editor .cm-content": { pr: { xs: "14px", sm: "20px" } },
               "& .cm-gutters .cm-lineNumbers .cm-gutterElement": {
                 pl: { xs: 0, sm: "6px", md: "12px" }
               },
