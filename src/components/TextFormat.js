@@ -166,9 +166,7 @@ const TextFormat = ({
         setReopening(false);
         if (data.invalidEncoding) {
           toast.error(`无法使用 ${encoding} 解码此文件。`);
-        } else if (getSnapshot() !== snapshot) {
-          toast.error("文档已修改，已取消重新打开。");
-        } else {
+        } else if (getSnapshot() === snapshot) {
           onReopen(data);
         }
       });
