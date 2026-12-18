@@ -1,5 +1,5 @@
 import React from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Box from "@mui/joy/Box";
 import Chip from "@mui/joy/Chip";
 import Divider from "@mui/joy/Divider";
@@ -408,7 +408,7 @@ const Shortcut = (props) => {
 
 const SECTIONS = (
   context,
-  handleClose,
+  handleEditStyle,
   setMetadata,
   showSalt,
   setShowSalt,
@@ -439,9 +439,7 @@ const SECTIONS = (
           size="sm"
           color="neutral"
           variant="outlined"
-          component={RouterLink}
-          to={`/code/style/${type}`}
-          onClick={handleClose}
+          onClick={() => handleEditStyle(type)}
           sx={{ minWidth: context.languagePicker("header.config.attrs.width") }}
           startDecorator={<EditOutlinedIcon />}
         >
@@ -2286,6 +2284,12 @@ export default function Config(props) {
     resetButtonLoading
   } = props;
   const context = React.useContext(GlobalContext);
+  const navigate = useNavigate();
+
+  const handleEditStyle = React.useCallback((type) => {
+    handleClose();
+    navigate(`/code/style/${type}`);
+  }, [handleClose, navigate]);
 
   const [showSalt, setShowSalt] = React.useState(false);
   const [containerElement, setContainerElement] = React.useState(null);
@@ -2378,7 +2382,7 @@ export default function Config(props) {
   const sectionUncurry = React.useMemo(() => {
     const sections = SECTIONS(
       context,
-      handleClose,
+      handleEditStyle,
       setMetadata,
       showSalt,
       setShowSalt,
@@ -2413,7 +2417,7 @@ export default function Config(props) {
     }
   }, [
     context,
-    handleClose,
+    handleEditStyle,
     setMetadata,
     showSalt,
     resetButtonLoading,

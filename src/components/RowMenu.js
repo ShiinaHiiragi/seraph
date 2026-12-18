@@ -1,5 +1,5 @@
 import React from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Divider from "@mui/joy/Divider";
 import Menu from "@mui/joy/Menu";
 import MenuButton from "@mui/joy/MenuButton";
@@ -39,6 +39,7 @@ export default function RowMenu(props) {
   const { name: filename, type: fileType, link: fileLink } = item;
   const path = filePath(type, folderName, filename);
   const context = React.useContext(GlobalContext);
+  const navigate = useNavigate();
 
   const handleToggleRename = React.useCallback(() => {
     setModalFilename(filename)
@@ -313,7 +314,7 @@ export default function RowMenu(props) {
       </MenuButton>
       <Menu size="sm" sx={{ minWidth: 140 }}>
         {canOpenWithCode(item) && (
-          <MenuItem component={RouterLink} to={`/code${path}`}>
+          <MenuItem onClick={() => navigate(`/code${path}`)}>
             {context.languagePicker("main.folder.rowMenu.code")}
           </MenuItem>
         )}
