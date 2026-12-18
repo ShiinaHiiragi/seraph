@@ -10,14 +10,14 @@ import Typography from "@mui/joy/Typography"
 import GreyLogo from "../logo-grey.svg";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import FolderSpecialOutlinedIcon from "@mui/icons-material/FolderSpecialOutlined";
-import NavigateNextOutlinedIcon from "@mui/icons-material/NavigateNextOutlined";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 // import ForwardToInboxOutlinedIcon from "@mui/icons-material/ForwardToInboxOutlined";
 import TerminalOutlinedIcon from "@mui/icons-material/TerminalOutlined";
 import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
 import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined";
 import DoneIcon from "@mui/icons-material/Done";
-import GlobalContext, { defaultSetting, pathStartWith } from "../interface/constants";
+import GlobalContext, { defaultSetting, pathEqual, pathStartWith } from "../interface/constants";
 import { useNavigate } from "react-router-dom";
 
 export default function Navigation(props) {
@@ -33,6 +33,41 @@ export default function Navigation(props) {
     navigate(pathname);
     setDrawerOpen(false);
   }, [navigate, setDrawerOpen]);
+
+  const renderFolderGroup = (type, folders) => (
+    <ListItem nested>
+      <ListItemButton
+        selected={pathEqual(`/${type}`)}
+        onClick={() => navigateTo(`/${type}`)}
+        sx={{
+          p: 0,
+          "&:hover svg, &.Mui-selected svg": { color: "primary.500" }
+        }}
+      >
+        <ListSubheader sx={{ flex: 1, marginInline: 0 }}>
+          {context.languagePicker(`nav.${type}`)}
+          <ArrowForwardRoundedIcon sx={{ ml: "auto", fontSize: 18, color: "neutral.400" }} />
+        </ListSubheader>
+      </ListItemButton>
+      <List>
+        {folders.map((item) => (
+          <ListItem key={item}>
+            <ListItemButton
+              selected={pathStartWith(`/${type}/${item}`)}
+              onClick={() => navigateTo(`/${type}/${item}`)}
+            >
+              <ListItemDecorator>
+                {type === "private" && context.secret.includes(item)
+                  ? <FolderSpecialOutlinedIcon fontSize="small" />
+                  : <FolderOutlinedIcon fontSize="small" />}
+              </ListItemDecorator>
+              <ListItemContent>{item}</ListItemContent>
+            </ListItemButton>
+          </ListItem>
+        ))}
+      </List>
+    </ListItem>
+  );
 
   return (
     <React.Fragment>
@@ -59,93 +94,8 @@ export default function Navigation(props) {
               {context.languagePicker("nav.title")}
             </Typography>
           </ListItem>
-          <ListItem nested>
-            <ListSubheader>
-              {context.languagePicker("nav.public")}
-              <IconButton
-                size="sm"
-                variant="plain"
-                color="primary"
-                sx={{
-                  ml: 'auto',
-                  '--IconButton-size': '24px',
-                  backgroundColor: (theme) => {
-                    return /^\/public\/*$/.test(window.location.pathname)
-                      ? theme.palette.primary.plainActiveBg
-                      : "transparent"
-                  }
-                }}
-                onClick={() => navigateTo("/public")}
-                disabled={/^\/public\/*$/.test(window.location.pathname)}
-              >
-                <NavigateNextOutlinedIcon fontSize="small" color="primary" />
-              </IconButton>
-            </ListSubheader>
-            <List
-              sx={{
-                "& .JoyListItemButton-root": { p: "8px" },
-              }}
-            >
-              {context.sortedPublicFolders.map((item, index) => (
-                <ListItem key={index}>
-                  <ListItemButton
-                    selected={pathStartWith(`/public/${item}`)}
-                    onClick={() => navigateTo(`/public/${item}`)}
-                  >
-                    <ListItemDecorator>
-                      <FolderOutlinedIcon fontSize="small" />
-                    </ListItemDecorator>
-                    <ListItemContent>{item}</ListItemContent>
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          </ListItem>
-
-          {context.isAuthority && <ListItem nested>
-            <ListSubheader>
-              {context.languagePicker("nav.private")}
-              <IconButton
-                size="sm"
-                variant="plain"
-                color="primary"
-                sx={{
-                  ml: 'auto',
-                  '--IconButton-size': '24px',
-                  backgroundColor: (theme) => {
-                    return /^\/private\/*$/.test(window.location.pathname)
-                      ? theme.palette.primary.plainActiveBg
-                      : "transparent"
-                  }
-                }}
-                onClick={() => navigateTo("/private")}
-                disabled={/^\/private\/*$/.test(window.location.pathname)}
-              >
-                <NavigateNextOutlinedIcon fontSize="small" color="primary" />
-              </IconButton>
-            </ListSubheader>
-            <List
-              sx={{
-                "& .JoyListItemButton-root": { p: "8px" },
-              }}
-            >
-              {context.sortedPrivateFolders.map((item, index) => (
-                <ListItem key={index}>
-                  <ListItemButton
-                    selected={pathStartWith(`/private/${item}`)}
-                    onClick={() => navigateTo(`/private/${item}`)}
-                  >
-                    <ListItemDecorator>
-                      {context.secret.includes(item)
-                        ? <FolderSpecialOutlinedIcon fontSize="small" />
-                        : <FolderOutlinedIcon fontSize="small" />}
-                    </ListItemDecorator>
-                    <ListItemContent>{item}</ListItemContent>
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          </ListItem>}
+          {renderFolderGroup("public", context.sortedPublicFolders)}
+          {context.isAuthority && renderFolderGroup("private", context.sortedPrivateFolders)}
 
           {(showCrepe || showCode || showCard) && (
             <ListItem nested>
