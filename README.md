@@ -191,6 +191,7 @@
 
 ## Log
 
+- 12/21/2026  ver 1.7.3: Fix layout for editor of narrow screen
 - 12/20/2026  ver 1.7.2: Add encoding & EOL config for files
 - 12/19/2026  ver 1.7.1: Add Config for Code page
 - 12/18/2026  ver 1.7.0: Add Code page as plain text editor
