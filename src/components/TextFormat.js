@@ -57,7 +57,7 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable }) => {
             }
           }}
         >
-          {value === "Mixed" ? "混合" : value}
+          {value === "Mixed" ? "CR/LF" : value}
         </Box>
         <Popper
           open={open && !disabled}
