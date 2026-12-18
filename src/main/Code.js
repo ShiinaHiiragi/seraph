@@ -101,7 +101,6 @@ const editorTheme = EditorView.theme({
     color: "var(--joy-palette-text-tertiary)",
     border: "none"
   },
-  ".cm-lineNumbers .cm-gutterElement": { paddingLeft: "12px" },
   ".cm-activeLine, .cm-activeLineGutter": {
     backgroundColor: "rgba(var(--joy-palette-neutral-mainChannel) / 0.06)"
   },
@@ -709,7 +708,19 @@ const CodeEditor = ({
           <Box
             className="code-editor"
             ref={containerRef}
-            sx={{ position: "absolute", inset: 0 }}
+            sx={(theme) => ({
+              position: "absolute",
+              inset: 0,
+              "& .cm-gutters .cm-lineNumbers .cm-gutterElement": {
+                pl: { xs: 0, sm: "6px", md: "12px" }
+              },
+              [theme.breakpoints.down("md")]: {
+                "& .cm-content .cm-line": { pr: 0 }
+              },
+              [theme.breakpoints.down("sm")]: {
+                "& .cm-gutters .cm-foldGutter": { display: "none !important" }
+              }
+            })}
           />
         </Box>
         {showStatusBar && (
