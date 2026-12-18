@@ -92,6 +92,10 @@ const zhHans = {
       },
       file: {
         title: "文件",
+        format: "文本格式",
+        formatTip: "如有必要，请直接修改配置文件，否则不推荐更改默认编码。",
+        formatEncoding: "默认编码",
+        formatEOL: "默认换行符",
         sort: "默认排序",
         sortBy: {
           name: "文件名",

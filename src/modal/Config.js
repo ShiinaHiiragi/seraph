@@ -830,6 +830,32 @@ const SECTIONS = (
       label: context.languagePicker("header.config.file.title"),
       items: [
         {
+          key: context.languagePicker("header.config.file.format"),
+          tip: context.languagePicker("header.config.file.formatTip"),
+          value: (
+            <Stack spacing={1}>
+              {LabeledLiteral(
+                context.languagePicker("header.config.file.formatEncoding"),
+                context.setting.file.format.encoding,
+                [{ value: context.setting.file.format.encoding, label: context.setting.file.format.encoding }],
+                "file.format.encoding",
+                handleApply,
+                true
+              )}
+              {LabeledLiteral(
+                context.languagePicker("header.config.file.formatEOL"),
+                context.setting.file.format.crlf,
+                [
+                  { value: "LF", label: "LF" },
+                  { value: "CRLF", label: "CRLF" }
+                ],
+                "file.format.crlf",
+                handleApply
+              )}
+            </Stack>
+          )
+        },
+        {
           key: context.languagePicker("header.config.file.sort"),
           value: (
             <Stack spacing={2}>

@@ -92,6 +92,10 @@ const en = {
       },
       file: {
         title: "Files",
+        format: "Text Format",
+        formatTip: "Please modify the configuration file directly if necessary. Or it is not recommended to change default encoding.",
+        formatEncoding: "Default encoding",
+        formatEOL: "Default EOL Sequence",
         sort: "Default Sorting",
         sortBy: {
           name: "Name",
