@@ -1,51 +1,51 @@
-FROM ubuntu:22.04
-ENV DEBIAN_FRONTEND=noninteractive
-
-ARG HOSTNAME=localhost
-ARG NPORT=443
-ARG SPORT=8000
-
-# system deps
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl git pandoc python3.11 ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y --no-install-recommends nodejs \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.11 \
-    && python3.11 -m pip install --no-cache-dir tqdm beautifulsoup4 markdown-it-py pillow numpy
-
-# copy project source to /app
+FROM node:22-bookworm AS frontend
 WORKDIR /app
-COPY . .
+COPY package.json package-lock.json ./
+COPY patches/ ./patches/
+RUN npm ci --no-audit --no-fund
 
-# run `git submodule update --init --recurse` locally before building
-# to avoid following network fetch inside the container as fallback
-RUN [ -f extensions/ranobe-tools/README.md ] \
-    || (rm -rf extensions/ranobe-tools && git clone https://github.com/ShiinaHiiragi/ranobe-tools extensions/ranobe-tools)
+COPY public/ ./public/
+COPY src/ ./src/
+RUN sed -i \
+      -e '/^const isLoopback = /,/^}/d' \
+      -e '/^const serverBaseURL = /,/^  );/c const serverBaseURL = window.location.origin;' \
+      src/interface/constants.js \
+    && GENERATE_SOURCEMAP=false npm run build
 
-# express runs as plain HTTP on SPORT
-# react constructs serverBaseURL as https://HOSTNAME:NPORT
-# host nginx terminates TLS on NPORT and proxies to the mapped 800x port
-RUN cat > .env <<EOF
-REACT_APP_HOSTNAME=${HOSTNAME}
-REACT_APP_SSLCERT=nginx
-REACT_APP_NPORT=${NPORT}
-REACT_APP_SPORT=${SPORT}
-EOF
+FROM node:22-bookworm AS backend
+WORKDIR /app/server
+COPY server/package.json server/package-lock.json ./
+COPY server/patches/ ./patches/
+RUN npm_config_nodedir=/usr/local npm ci --omit=dev --no-audit --no-fund
 
-RUN npm install \
-    && cd server \
-    && npm install \
-    && cd .. \
-    && npm run build \
-    && rm -rf node_modules
+FROM node:22-bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+      bash ca-certificates iproute2 procps pandoc python3 \
+      python3-bs4 python3-lxml python3-markdown-it python3-numpy python3-pil python3-tqdm \
+    && rm -rf /var/lib/apt/lists/*
 
-EXPOSE ${SPORT}
+ENV NODE_ENV=production \
+    NODE_MODE=deploy \
+    REACT_APP_SSLCERT=nginx \
+    REACT_APP_NPORT=443 \
+    REACT_APP_SPORT=8000 \
+    HOME=/home/node \
+    XDG_CONFIG_HOME=/home/node/.config
 
-COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+WORKDIR /app/server
+COPY --from=backend /app/server/node_modules ./node_modules/
+COPY server/package.json server/401.html server/*.js ./
+COPY server/bin/ ./bin/
+COPY server/routes/ ./routes/
+COPY extensions/ /app/extensions/
+COPY package.json /app/package.json
+COPY --from=frontend /app/build /app/build/
 
-CMD ["/entrypoint.sh"]
+RUN mkdir -p /app/server/data /home/node/.config/Seraph \
+    && touch /app/.env /app/server/.env \
+    && chown node:node /app/server/.env /app/server/data /home/node/.config/Seraph
+
+USER node
+EXPOSE 8000
+CMD ["node", "./bin/www"]
