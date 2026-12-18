@@ -1085,7 +1085,7 @@ const CrepeEditor = () => {
           setCrepeState,
           (data) => {
             if (data.invalidEncoding) {
-              toast.error(`无法使用 ${format.encoding} 解码此文件。`);
+              toast.error(context.languagePicker("modal.toast.warning.invalidEncoding"));
               return;
             }
             if (!isRebuilt) {
@@ -1268,7 +1268,7 @@ const CrepeEditor = () => {
       if (data.success === false) {
         if (automatic) setAutoSaveError(true);
         if (payload.version) {
-          toast.error("文件已在其他位置修改，请重新打开后再保存。", { id: toastID });
+          toast.error(context.languagePicker("modal.toast.warning.invalidText"), { id: toastID });
         } else if (automatic) {
           toast.error(
             context.languagePicker("modal.toast.warning.autoSaveFailed"),

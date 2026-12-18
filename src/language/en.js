@@ -713,7 +713,9 @@ const en = {
         uploadMultiple: "Uploading multiple files is not supported.",
         illegalRename: "Filename pre-check failed.",
         illegalFormat: "File format pre-check failed.",
-        invalidConfig: "Backup file pre-check failed."
+        invalidConfig: "Backup file pre-check failed.",
+        invalidText: "File text consistency pre-check failed.",
+        invalidEncoding: "The selected encoding scheme is not supported by target file text."
       },
       exception: {
         permissionDenied: "Permissions denied. Please re-login via master password.",

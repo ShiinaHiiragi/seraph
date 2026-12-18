@@ -713,7 +713,9 @@ const zhHans = {
         uploadMultiple: "不支持同时上传多个文件。",
         illegalRename: "文件名预检查不通过。",
         illegalFormat: "文件格式预检查不通过。",
-        invalidConfig: "备份文件预检查不通过。"
+        invalidConfig: "备份文件预检查不通过。",
+        invalidText: "文本一致性预检查不通过。",
+        invalidEncoding: "目标文件不支持该选定编码方案。"
       },
       exception: {
         permissionDenied: "权限不足，请使用主密码重新登录。",
@@ -728,7 +730,7 @@ const zhHans = {
         invalidEncrypt: "无效的 .srph 文件格式。",
         invalidDecrypt: "由于密码错误或文件被篡改，解密失败。",
         maliceDetected: "检测到恶意代码，本次提交已被拒绝。",
-        environmentMissing: "由于以下的依赖项缺失，拓展模块环境事前检查不通过：\n{0}",
+        environmentMissing: "由于以下的依赖项缺失，拓展模块环境预检查不通过：\n{0}",
         extensionError: "拓展模块内部错误：请查阅控制台获得更多细节。",
         duplicateRequest: "重复请求：请降低操作频率。"
       },

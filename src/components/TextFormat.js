@@ -137,7 +137,7 @@ const TextFormat = ({
   editor, feature, file, format, hasChanges, saving, reopening, setReopening,
   getSnapshot, onReopen, onChange
 }) => {
-  const { setModalReconfirm } = React.useContext(GlobalContext);
+  const { languagePicker, setModalReconfirm } = React.useContext(GlobalContext);
   const activeRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -165,7 +165,7 @@ const TextFormat = ({
         if (!activeRef.current) return;
         setReopening(false);
         if (data.invalidEncoding) {
-          toast.error(`无法使用 ${encoding} 解码此文件。`);
+          toast.error(languagePicker("modal.toast.warning.invalidEncoding"));
         } else if (getSnapshot() === snapshot) {
           onReopen(data);
         }

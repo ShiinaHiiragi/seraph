@@ -713,7 +713,9 @@ const ja = {
         uploadMultiple: "複数のファイルのアップロードはサポートされていません。",
         illegalRename: "ファイル名の事前チェックがフェイルしました。",
         illegalFormat: "ファイルフォーマットの事前チェックがフェイルしました。",
-        invalidConfig: "バックアップファイルの事前チェックがフェイルしました。"
+        invalidConfig: "バックアップファイルの事前チェックがフェイルしました。",
+        invalidText: "テキストコンシスタンシーの事前チェックにフェイルしました。",
+        invalidEncoding: "セレクトされたエンコーディングはテキストではサポートされていません。"
       },
       exception: {
         permissionDenied: "パーミッションが拒否されました。マスターパスワードで再ログインしてください。",

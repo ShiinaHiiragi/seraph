@@ -434,7 +434,7 @@ const CodeEditor = ({
       if (data.success === false) {
         if (payload.version) {
           if (autoSaveMode) setAutoSaveError(true);
-          toast.error("文件已在其他位置修改，请重新打开后再保存。", { id: toastID });
+          toast.error(languagePicker("modal.toast.warning.invalidText"), { id: toastID });
           return;
         }
         if (autoSaveMode) {
