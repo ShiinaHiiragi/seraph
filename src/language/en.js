@@ -143,7 +143,7 @@ const en = {
         featureCRLF: "Enable EOL selection",
         featureStat: "Enable word count",
         featureSpellCheck: "Enable spell check",
-        code: "Code Mirror",
+        code: "Code Block",
         codeLineNumber: "Show line numbers",
         codeLineGutter: "Highlight active line gutter",
         shortcut: "Editor Shortcuts",

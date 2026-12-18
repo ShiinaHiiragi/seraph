@@ -143,7 +143,7 @@ const ja = {
         featureCRLF: "EOL シーケンスのスイッチを有効",
         featureStat: "ワードカウントを有効",
         featureSpellCheck: "スペルチェックを有効",
-        code: "コードミラー",
+        code: "コードブロック",
         codeLineNumber: "ライン番号を表示",
         codeLineGutter: "アクティブラインのガターをハイライト",
         shortcut: "ショートカット",

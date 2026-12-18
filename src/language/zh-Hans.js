@@ -143,7 +143,7 @@ const zhHans = {
         featureCRLF: "启用换行符切换",
         featureStat: "启用字数统计",
         featureSpellCheck: "启用拼写检查",
-        code: "Code Mirror",
+        code: "代码块",
         codeLineNumber: "显示行号",
         codeLineGutter: "高亮当前行边栏",
         shortcut: "编辑器快捷键",
