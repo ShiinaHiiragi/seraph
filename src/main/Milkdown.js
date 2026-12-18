@@ -1626,7 +1626,7 @@ const CrepeEditor = () => {
                 disabled={!outline.headings.length}
                 onClick={() => setOutlineOpen((open) => !open)}
                 sx={{
-                  px: 2.5,
+                  px: { xs: 1, sm: 1.5, md: 2.5 },
                   py: 0,
                   border: 0,
                   bgcolor: "transparent",

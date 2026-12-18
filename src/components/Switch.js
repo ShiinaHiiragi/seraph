@@ -13,7 +13,7 @@ const Switch = ({ to }) => {
       variant="plain"
       color="neutral"
       sx={{
-        px: 1.5,
+        px: { xs: 1, md: 1.5 },
         height: "100%",
         minHeight: 0,
         flexShrink: 0,
