@@ -73,7 +73,8 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder 
             sx={{
               pt: searchable ? 0 : 1,
               pb: 1,
-              width: searchable ? 200 : 120,
+              width: searchable ? 240 : 120,
+              maxWidth: "calc(100vw - 32px)",
               maxHeight: "min(360px, 60vh)",
               overflowY: "auto",
               scrollbarWidth: "thin",
