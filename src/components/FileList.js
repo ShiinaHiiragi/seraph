@@ -35,6 +35,7 @@ export default function FileList(props) {
     <Box
       sx={{
         display: { xs: 'block', sm: 'none' },
+        px: "4px",
         overflowY: "visible",
       }}
     >

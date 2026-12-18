@@ -124,7 +124,7 @@ const RouteField = (props) => {
       }
       <RouteFieldRaw
         className="RouteFieldRawInner"
-        sx={{ px: { xs: "20px", sm: "24px" }, pb: 2, ...sx }}
+        sx={{ px: routePaddingX, pb: 2, ...sx }}
         {...otherProps}
       >
         {display

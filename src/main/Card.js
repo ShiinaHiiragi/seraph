@@ -1621,7 +1621,7 @@ const Card = () => {
             </tbody>
           </Table>
         </Sheet>
-        <Box sx={{ display: { xs: "block", sm: "none" }, overflowY: "visible" }}>
+        <Box sx={{ display: { xs: "block", sm: "none" }, px: "4px", overflowY: "visible" }}>
           {filteredCards.map((item, index, self) => (
             <List key={item.id} size="sm" sx={{ "--ListItem-paddingX": 0 }}>
               {index === 0 && <ListDivider
