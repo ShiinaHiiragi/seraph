@@ -199,8 +199,9 @@ const CodeEditor = ({
   const blockerActiveRef = React.useRef(false);
 
   const [readOnly, setReadOnly] = React.useState(
-    () => String(edit) === "false"
-      || (edit === "auto" && initialCode.length > 0)
+    () => initialFile.reopened
+      ? initialFile.readOnly
+      : String(edit) === "false" || (edit === "auto" && initialCode.length > 0)
   );
   const [wrap, setWrap] = React.useState(feature.wrap);
   const [cursor, setCursor] = React.useState({ line: 1, column: 1 });
@@ -724,7 +725,7 @@ const CodeEditor = ({
               reopening={reopening}
               setReopening={setReopening}
               getSnapshot={() => editorRef.current?.state.doc}
-              onReopen={onReopen}
+              onReopen={(data) => onReopen(data, editorRef.current.state.readOnly)}
               onChange={(nextFormat) => {
                 lastEditRef.current = Date.now();
                 setAutoSaveTip(false);
@@ -836,8 +837,8 @@ const CodeFile = ({ context, folderPart, styleType }) => {
       key={loadKey}
       context={context}
       initialFile={initialFile}
-      onReopen={(data) => {
-        setInitialFile({ ...data, reopened: true });
+      onReopen={(data, readOnly) => {
+        setInitialFile({ ...data, reopened: true, readOnly });
         setLoadKey((key) => key + 1);
       }}
       styleType={styleType}
