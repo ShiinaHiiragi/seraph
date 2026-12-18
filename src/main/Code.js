@@ -88,7 +88,6 @@ const editorTheme = EditorView.theme({
     lineHeight: "var(--joy-lineHeight-code)"
   },
   ".cm-content": {
-    marginLeft: "16px",
     padding: "4px 0 16px",
     cursor: "text",
     userSelect: "text",
@@ -711,7 +710,10 @@ const CodeEditor = ({
               position: "absolute",
               inset: 0,
               "& .cm-editor .cm-gutters": { pl: routePaddingX },
-              "& .cm-editor .cm-content": { pr: { xs: "14px", sm: "20px" } },
+              "& .cm-editor .cm-content": {
+                ml: { xs: "10px", sm: "16px" },
+                pr: { xs: "14px", sm: "20px" }
+              },
               "& .cm-gutters .cm-lineNumbers .cm-gutterElement": {
                 pl: { xs: 0, sm: "6px", md: "12px" }
               },
