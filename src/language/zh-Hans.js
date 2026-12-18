@@ -595,6 +595,7 @@ const zhHans = {
       }
     },
     code: {
+      search: "搜索编码",
       position: "行 {0}，列 {1}"
     },
     terminal: {

@@ -595,6 +595,7 @@ const en = {
       }
     },
     code: {
+      search: "Search for encoding",
       position: "Ln {0}, Col {1}"
     },
     terminal: {

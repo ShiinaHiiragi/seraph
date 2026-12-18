@@ -1,7 +1,7 @@
 import { encodePath } from "./constants";
 
 const codeExtensions = new Set(`
-  c h ino cpp c++ cc cxx hpp h++ hh hxx cql css go html htm handlebars hbs java
+  c h ino cpp c++ cc cxx hpp h++ hh hxx cql css go handlebars hbs java
   js mjs cjs j2 jinja jinja2 json jsonc json5 jsonl map jsx less liquid php php3
   php4 php5 php7 phtml pls bzl py pyw pyi rs sass scss sql tsx ts mts cts wat
   wast xml xsl xsd svg yaml yml dyalog apl asc asn asn1 b bf cob cpy cs clj cljc
@@ -43,6 +43,9 @@ export const fileRoute = (item, path) => {
     return path;
   }
   const name = item.name.toLowerCase();
+  if (/\.(html|htm|shtml|xhtml|xht)$/.test(name)) {
+    return null;
+  }
   if (name.endsWith(".hare")) {
     return `/card${path}`;
   }

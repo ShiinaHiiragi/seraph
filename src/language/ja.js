@@ -595,6 +595,7 @@ const ja = {
       }
     },
     code: {
+      search: "エンコーディングをサーチ",
       position: "{0} 行、{1} 列"
     },
     terminal: {

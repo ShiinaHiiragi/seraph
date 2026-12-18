@@ -16,7 +16,7 @@ export const popupOptions = {
 
 const normalizeEncoding = (name) => name.toLowerCase().replace(/[-_\s]/g, "");
 
-const FormatMenu = ({ value, items, disabled, onChange, searchable }) => {
+const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder }) => {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const anchorRef = React.useRef(null);
@@ -89,6 +89,7 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable }) => {
                   size="sm"
                   autoFocus={window.matchMedia("(pointer: fine)").matches}
                   autoComplete="off"
+                  placeholder={placeholder}
                   startDecorator={<SearchIcon />}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
@@ -187,6 +188,7 @@ const TextFormat = ({
       {feature.encoding && (
         <FormatMenu
           searchable
+          placeholder={languagePicker("main.code.search")}
           value={format.bom ? "UTF-8 BOM" : format.encoding}
           items={format.originalBom ? ["UTF-8 BOM", ...format.encodings] : format.encodings}
           disabled={!file || saving || reopening || (format.encodings.length === 1 && !format.originalBom)}
