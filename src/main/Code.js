@@ -52,7 +52,7 @@ import {
   useEditorShortcuts,
   useEditorStyle
 } from "../interface/code";
-import RouteField from "../interface/RouteField";
+import RouteField, { routeTitleStyle } from "../interface/RouteField";
 import GlobalContext, {
   animeDuration,
   defaultSetting,
@@ -614,7 +614,7 @@ const CodeEditor = ({
         <Stack
           direction="row"
           spacing={1}
-          sx={{ px: 3, pb: 1.5, alignItems: "flex-end" }}
+          sx={{ ...routeTitleStyle, alignItems: "flex-end" }}
         >
           <Typography
             level="h3"

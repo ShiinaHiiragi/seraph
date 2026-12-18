@@ -15,7 +15,7 @@ import GlobalContext, {
   request,
   Sparkline
 } from "../interface/constants";
-import RouteField from "../interface/RouteField";
+import RouteField, { routeTitleStyle } from "../interface/RouteField";
 
 const Center = styled("div")(({ theme }) => ({
   width: "100%",
@@ -327,8 +327,7 @@ const Welcome = () => {
             justifyContent: "space-between",
             alignItems: "baseline",
             flexShrink: 0,
-            px: 3,
-            pb: 1.5
+            ...routeTitleStyle
           }}
         >
           <Typography level="h3" fontWeight={600}>

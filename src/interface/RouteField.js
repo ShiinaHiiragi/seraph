@@ -9,6 +9,11 @@ import GlobalContext from "./constants";
 import Caption from "../components/Caption";
 import { Link as RouterLink } from "react-router-dom";
 
+export const routeTitleStyle = {
+  px: 3,
+  pb: { xs: "8px", sm: "12px" }
+};
+
 const RouteFieldRaw = styled("div")(({ theme }) => ({
   width: "100%",
   height: "100%",
@@ -48,19 +53,19 @@ const RouteField = (props) => {
   return (
     <RouteFieldRaw
       className="RouteFieldRawOuter"
-      sx={(theme) => ({
+      sx={{
         position: "relative",
         flexDirection: "column",
-        paddingTop: theme.spacing(2),
+        pt: { xs: "12px", sm: "16px" },
         ...sxRaw
-      })}
+      }}
     >
       {
         path &&
         <Breadcrumbs
           size="md"
           separator={<ChevronRightRoundedIcon fontSize="sm" />}
-          sx={{ paddingLeft: 3, paddingRight: 3 }}
+          sx={{ px: 3, py: { xs: "8px", sm: "12px" } }}
         >
           <Link
             component={RouterLink}
@@ -112,7 +117,7 @@ const RouteField = (props) => {
           ? <Typography
             level="h3"
             children={title}
-            sx={{ paddingLeft: 3, paddingRight: 3, paddingBottom: 1.5 }}
+            sx={routeTitleStyle}
           /> : title
       }
       <RouteFieldRaw
