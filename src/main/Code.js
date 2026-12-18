@@ -181,7 +181,11 @@ const CodeEditor = ({
 
   const { edit, save, feature, indent, line, shortcut } = context.setting.code ?? defaultSetting.code;
   const { number, gutter } = line ?? defaultSetting.code.line;
-  const showCrepe = feature.crepe && filename?.toLowerCase().endsWith(".md");
+  const showCrepe = feature.crepe && link && filename?.toLowerCase().endsWith(".md");
+  const showStatusBar = showCrepe
+    || feature.encoding
+    || feature.crlf
+    || feature.stat;
 
   const containerRef = React.useRef(null);
   const editorRef = React.useRef(null);
@@ -698,45 +702,48 @@ const CodeEditor = ({
             sx={{ position: "absolute", inset: 0 }}
           />
         </Box>
-        <Stack direction="row" sx={{ height: "1.8rem", flexShrink: 0 }}>
-          {showCrepe && <Switch to={`/crepe${link}`} />}
-          <TextFormat
-            editor="code"
-            file={link && { type, folderName, filename }}
-            format={format}
-            hasChanges={() => modified}
-            saving={saving}
-            reopening={reopening}
-            setReopening={setReopening}
-            getSnapshot={() => editorRef.current?.state.doc}
-            onReopen={onReopen}
-            onChange={(nextFormat) => {
-              lastEditRef.current = Date.now();
-              setAutoSaveTip(false);
-              setFormat(nextFormat);
-            }}
-          />
-          {feature.stat && (
-            <Typography
-              onMouseDown={(event) => event.preventDefault()}
-              sx={{
-                px: { xs: 1, md: 2.5 },
-                display: "flex",
-                alignItems: "center",
-                fontSize: "0.9rem",
-                color: "var(--joy-palette-neutral-600)",
-                fontVariantNumeric: "tabular-nums",
-                cursor: "default",
-                userSelect: "none",
-                "&:hover": {
-                  backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
-                }
+        {showStatusBar && (
+          <Stack direction="row" sx={{ height: "1.8rem", flexShrink: 0 }}>
+            {showCrepe && <Switch to={`/crepe${link}`} />}
+            <TextFormat
+              editor="code"
+              feature={feature}
+              file={link && { type, folderName, filename }}
+              format={format}
+              hasChanges={() => modified}
+              saving={saving}
+              reopening={reopening}
+              setReopening={setReopening}
+              getSnapshot={() => editorRef.current?.state.doc}
+              onReopen={onReopen}
+              onChange={(nextFormat) => {
+                lastEditRef.current = Date.now();
+                setAutoSaveTip(false);
+                setFormat(nextFormat);
               }}
-            >
-              {languagePicker("main.code.position").format(cursor.line, cursor.column)}
-            </Typography>
-          )}
-        </Stack>
+            />
+            {feature.stat && (
+              <Typography
+                onMouseDown={(event) => event.preventDefault()}
+                sx={{
+                  px: { xs: 1, md: 2.5 },
+                  display: "flex",
+                  alignItems: "center",
+                  fontSize: "0.9rem",
+                  color: "var(--joy-palette-neutral-600)",
+                  fontVariantNumeric: "tabular-nums",
+                  cursor: "default",
+                  userSelect: "none",
+                  "&:hover": {
+                    backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
+                  }
+                }}
+              >
+                {languagePicker("main.code.position").format(cursor.line, cursor.column)}
+              </Typography>
+            )}
+          </Stack>
+        )}
       </Box>
       {modalTree && (
         <Tree

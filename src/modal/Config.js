@@ -1095,6 +1095,18 @@ const SECTIONS = (
                 handleApply
               )}
               {Bool(
+                context.languagePicker("header.config.crepe.featureEncoding"),
+                context.setting.crepe.feature.encoding,
+                "crepe.feature.encoding",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.crepe.featureCRLF"),
+                context.setting.crepe.feature.crlf,
+                "crepe.feature.crlf",
+                handleApply
+              )}
+              {Bool(
                 context.languagePicker("header.config.crepe.featureStat"),
                 context.setting.crepe.feature.stat,
                 "crepe.feature.stat",
@@ -1244,6 +1256,18 @@ const SECTIONS = (
                 context.languagePicker("header.config.code.featureSpace"),
                 context.setting.code.feature.space,
                 "code.feature.space",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.featureEncoding"),
+                context.setting.code.feature.encoding,
+                "code.feature.encoding",
+                handleApply
+              )}
+              {Bool(
+                context.languagePicker("header.config.code.featureCRLF"),
+                context.setting.code.feature.crlf,
+                "code.feature.crlf",
                 handleApply
               )}
               {Bool(

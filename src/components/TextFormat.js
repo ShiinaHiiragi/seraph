@@ -134,7 +134,7 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable }) => {
 };
 
 const TextFormat = ({
-  editor, file, format, hasChanges, saving, reopening, setReopening,
+  editor, feature, file, format, hasChanges, saving, reopening, setReopening,
   getSnapshot, onReopen, onChange
 }) => {
   const { setModalReconfirm } = React.useContext(GlobalContext);
@@ -144,8 +144,9 @@ const TextFormat = ({
     activeRef.current = true;
     return () => {
       activeRef.current = false;
+      setReopening(false);
     };
-  }, []);
+  }, [setReopening]);
 
   const handleEncoding = (encoding) => {
     if (format.originalBom && (encoding === "UTF-8" || encoding === "UTF-8 BOM")) {
@@ -185,19 +186,23 @@ const TextFormat = ({
 
   return (
     <Box sx={{ ml: "auto", height: "100%", display: "flex", flexShrink: 0 }}>
-      <FormatMenu
-        searchable
-        value={format.bom ? "UTF-8 BOM" : format.encoding}
-        items={format.originalBom ? ["UTF-8 BOM", ...format.encodings] : format.encodings}
-        disabled={!file || saving || reopening}
-        onChange={handleEncoding}
-      />
-      <FormatMenu
-        value={format.ending}
-        items={["LF", "CRLF"]}
-        disabled={saving || reopening}
-        onChange={(ending) => onChange({ ...format, ending })}
-      />
+      {feature.encoding && (
+        <FormatMenu
+          searchable
+          value={format.bom ? "UTF-8 BOM" : format.encoding}
+          items={format.originalBom ? ["UTF-8 BOM", ...format.encodings] : format.encodings}
+          disabled={!file || saving || reopening}
+          onChange={handleEncoding}
+        />
+      )}
+      {feature.crlf && (
+        <FormatMenu
+          value={format.ending}
+          items={["LF", "CRLF"]}
+          disabled={saving || reopening}
+          onChange={(ending) => onChange({ ...format, ending })}
+        />
+      )}
     </Box>
   );
 };

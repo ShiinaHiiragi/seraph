@@ -241,6 +241,8 @@ const defaultSetting = {
       blockEdit: true,
       toolbar: true,
       toc: true,
+      encoding: true,
+      crlf: true,
       stat: true,
       spellCheck: false
     },
@@ -389,6 +391,8 @@ const defaultSetting = {
       crepe: true,
       wrap: true,
       space: true,
+      encoding: true,
+      crlf: true,
       stat: true,
       scroll: true,
       spellCheck: false

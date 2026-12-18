@@ -957,6 +957,13 @@ const CrepeEditor = () => {
     () => folderName.length ? `/${encodePath(folderName)}` : undefined,
     [folderName]
   );
+  const feature = context.setting.crepe.feature;
+  const showCode = feature.code && breadLink;
+  const showStatusBar = showCode
+    || feature.toc
+    || feature.encoding
+    || feature.crlf
+    || feature.stat;
 
   const display = React.useMemo(() => {
     return crepeType !== "private" || context.isAuthority;
@@ -1588,7 +1595,7 @@ const CrepeEditor = () => {
             />
           </MilkdownProvider>
         </MilkdownField>}
-      {crepeState === 1 && (
+      {crepeState === 1 && showStatusBar && (
         <Box
           sx={{
             display: "flex",
@@ -1599,10 +1606,10 @@ const CrepeEditor = () => {
             height: "1.8rem"
           }}
         >
-          {context.setting.crepe.feature.code && breadLink && (
+          {showCode && (
             <Switch to={`/code${breadLink}`} />
           )}
-          {context.setting.crepe.feature.toc && (
+          {feature.toc && (
           <ClickAwayListener onClickAway={() => setOutlineOpen(false)}>
             <Box sx={{ height: "100%", minWidth: 0, maxWidth: "max(25%, 200px)", mr: "auto" }}>
               <Box
@@ -1716,6 +1723,7 @@ const CrepeEditor = () => {
           <TextFormat
             key={loadKey}
             editor="crepe"
+            feature={feature}
             file={breadLink && { type: crepeType, folderName: crepePath.join("/"), filename: crepeTitle }}
             format={format}
             hasChanges={(markdown) => modified || markdown?.trimEnd() !== normalizedRef.current}
@@ -1738,7 +1746,7 @@ const CrepeEditor = () => {
               handleToggleAutoSave(context.setting.crepe.save * 1000);
             }}
           />
-          {context.setting.crepe.feature.stat && (
+          {feature.stat && (
           <ClickAwayListener onClickAway={() => setWordCountOpen(false)}>
             <Box sx={{ height: "100%", flexShrink: 0 }}>
               <Box
