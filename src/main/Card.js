@@ -1394,7 +1394,7 @@ const Card = () => {
       {cardState === 1 && <React.Fragment>
         <Box
           className="SearchAndFilters"
-          sx={{ display: "flex", flexWrap: "nowrap", gap: 1.5, pb: 2, borderRadius: "sm" }}
+          sx={{ display: "flex", flexWrap: "nowrap", gap: 1.5, pb: { xs: 1, sm: 2 }, borderRadius: "sm" }}
         >
           <Input
             size="sm"

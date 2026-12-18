@@ -1026,7 +1026,7 @@ const FileExplorer = (props) => {
             className="SearchAndFilters"
             sx={{
               borderRadius: "sm",
-              pb: 2,
+              pb: { xs: 1.5, sm: 2 },
               display: "flex",
               flexWrap: "no-wrap",
               flexDirection: { xs: "column", sm: "row" },
