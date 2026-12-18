@@ -102,7 +102,7 @@ import {
 } from "../interface/text";
 import { PageState } from "./Loading";
 import Switch from "../components/Switch";
-import TextFormat, { popupOptions } from "../components/TextFormat";
+import TextFormat, { popupOptions, popupScrollbar } from "../components/TextFormat";
 import Tree from "../modal/Tree";
 import {
   codeFoldGutter,
@@ -1672,22 +1672,7 @@ const CrepeEditor = () => {
                     maxWidth: "calc(100vw - 32px)",
                     maxHeight: "min(360px, 60vh)",
                     overflowY: "auto",
-                    "&::-webkit-scrollbar": {
-                      width: "6px",
-                      height: "6px"
-                    },
-                    "&::-webkit-scrollbar-track": {
-                      borderRadius: 0,
-                      backgroundColor: "var(--joy-palette-background-body)"
-                    },
-                    "&::-webkit-scrollbar-thumb": {
-                      borderRadius: 0,
-                      backgroundColor: "var(--joy-palette-scrollbarThumb)"
-                    },
-                    "@supports not selector(::-webkit-scrollbar)": {
-                      scrollbarWidth: "thin",
-                      scrollbarColor: "var(--joy-palette-scrollbarThumb) var(--joy-palette-background-body)"
-                    },
+                    ...popupScrollbar,
                     bgcolor: "var(--joy-palette-background-popup)",
                     border: "1px solid var(--joy-palette-neutral-outlinedBorder)",
                     borderRadius: "sm",

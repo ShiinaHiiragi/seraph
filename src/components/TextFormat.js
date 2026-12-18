@@ -14,6 +14,26 @@ export const popupOptions = {
   }]
 };
 
+export const popupScrollbar = {
+  "&::-webkit-scrollbar": {
+    width: "6px",
+    height: "6px"
+  },
+  "&::-webkit-scrollbar-button": { display: "none" },
+  "&::-webkit-scrollbar-track": {
+    borderRadius: 0,
+    backgroundColor: "var(--joy-palette-background-body)"
+  },
+  "&::-webkit-scrollbar-thumb": {
+    borderRadius: 0,
+    backgroundColor: "var(--joy-palette-scrollbarThumb)"
+  },
+  "@supports not selector(::-webkit-scrollbar)": {
+    scrollbarWidth: "thin",
+    scrollbarColor: "var(--joy-palette-scrollbarThumb) var(--joy-palette-background-body)"
+  }
+};
+
 const normalizeEncoding = (name) => name.toLowerCase().replace(/[-_\s]/g, "");
 
 const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder }) => {
@@ -77,7 +97,7 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder 
               maxWidth: "calc(100vw - 32px)",
               maxHeight: "min(360px, 60vh)",
               overflowY: "auto",
-              scrollbarWidth: "thin",
+              ...popupScrollbar,
               bgcolor: "var(--joy-palette-background-popup)",
               border: "1px solid var(--joy-palette-neutral-outlinedBorder)",
               borderRadius: "sm",
