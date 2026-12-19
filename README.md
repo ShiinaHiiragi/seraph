@@ -191,6 +191,7 @@
 
 ## Log
 
+- 12/23/2026  ver 1.7.5: Change terminal user for sudo user
 - 12/22/2026  ver 1.7.4: Fix padding & margin for main panel
 - 12/21/2026  ver 1.7.3: Fix layout for editor of narrow screen
 - 12/20/2026  ver 1.7.2: Add encoding & EOL config for files
