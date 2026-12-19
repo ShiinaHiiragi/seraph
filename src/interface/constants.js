@@ -301,7 +301,7 @@ const defaultSetting = {
   terminal: {
     enable: false,
     shell: {
-      linux: "bash",
+      linux: "/bin/bash",
       win32: "powershell.exe"
     },
     lifecycle: {

@@ -1,5 +1,6 @@
 const process = require('process');
 const path = require('path');
+const child = require('child_process');
 const cookie = require('cookie');
 
 const ws = require('ws');
@@ -22,6 +23,36 @@ const wssAuth = (api, req) => {
     cookies[api.cookieOperator.sessionName]
   );
   return auth && full;
+}
+
+const terminalCommand = (shell) => {
+  const { SUDO_USER, SUDO_UID, HOME } = process.env;
+  if (process.platform === 'linux' && !shell.includes('/')) {
+    const result = child.spawnSync('/usr/bin/which', ['--', shell], { encoding: 'utf-8' });
+    if (result.status === 0) {
+      shell = result.stdout.trim() || shell;
+    }
+  }
+  if (
+    process.platform !== 'linux' || process.geteuid() !== 0
+    || (!SUDO_USER && !SUDO_UID) || (SUDO_USER === 'root' && SUDO_UID === '0')
+  ) {
+    return { file: shell, args: [], cwd: HOME };
+  }
+  if (!SUDO_USER || SUDO_USER === 'root' || !/^[1-9]\d*$/.test(SUDO_UID)) {
+    throw new Error('Invalid sudo user');
+  }
+
+  return {
+    file: '/usr/sbin/runuser',
+    args: [
+      '--login',
+      '--shell', shell,
+      '--whitelist-environment', 'SERAPH_PATH,SERAPH_DATA,LANG,LC_ALL,LC_CTYPE,COLORTERM',
+      '--', SUDO_USER
+    ],
+    cwd: '/'
+  };
 }
 
 const attachTerminal = (server, api) => {
@@ -53,14 +84,15 @@ const attachTerminal = (server, api) => {
 
     let pty;
     try {
+      const { file, args, cwd } = terminalCommand(terminalSetting.shell[process.platform]);
       pty = spawn(
-        terminalSetting.shell[process.platform],
-        [],
+        file,
+        args,
         {
           name: 'xterm-color',
           cols: 80,
           rows: 24,
-          cwd: process.env.HOME,
+          cwd,
           env: {
             ...process.env,
             SERAPH_PATH: path.join(__dirname, '..'),
