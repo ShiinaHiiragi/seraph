@@ -172,6 +172,18 @@
     .cm-selectionBackground {
       background-color: var(--crepe-color-selected) !important;
     }
+    @media (width < 600px) {
+      padding: 2px 8px 4px;
+      .cm-foldGutter {
+        display: none !important;
+      }
+      .cm-content {
+        margin-left: 10px;
+      }
+      .cm-lineNumbers .cm-gutterElement {
+        padding-left: 0;
+      }
+    }
   }
 
   span[data-type='math_inline'] {
