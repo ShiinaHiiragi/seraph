@@ -121,6 +121,25 @@
     padding-left: 16px;
   }
 
+  .milkdown-list-item-block > li.list-item {
+    gap: 8px;
+    &:has(> .label-wrapper > .bullet) {
+      gap: 4px;
+    }
+    & > .children > .content-dom > :is(ul, ol) {
+      margin-left: -4px;
+    }
+    @media (width < 600px) {
+      gap: 4px;
+      &:has(> .label-wrapper > .bullet) {
+        gap: 0;
+      }
+      & > .children > .content-dom > :is(ul, ol) {
+        margin-left: -8px;
+      }
+    }
+  }
+
   .milkdown-list-item-block li .label-wrapper {
     height: calc(1.5em + 8px);
     .label {
