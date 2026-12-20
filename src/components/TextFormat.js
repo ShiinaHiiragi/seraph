@@ -91,13 +91,13 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder 
               if (event.key === "Escape") setOpen(false);
             }}
             sx={{
-              pt: searchable ? 0 : 1,
-              pb: 1,
+              display: "flex",
+              flexDirection: "column",
+              pt: 1,
               width: searchable ? 240 : 120,
               maxWidth: "calc(100vw - 32px)",
               maxHeight: "min(360px, 60vh)",
-              overflowY: "auto",
-              ...popupScrollbar,
+              overflow: "hidden",
               bgcolor: "var(--joy-palette-background-popup)",
               border: "1px solid var(--joy-palette-neutral-outlinedBorder)",
               borderRadius: "sm",
@@ -105,49 +105,58 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder 
             }}
           >
             {searchable && (
-              <Box sx={{ position: "sticky", top: 0, p: 1, bgcolor: "background.popup" }}>
-                <Input
-                  size="sm"
-                  autoFocus={window.matchMedia("(pointer: fine)").matches}
-                  autoComplete="off"
-                  placeholder={placeholder}
-                  startDecorator={<SearchIcon />}
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && options.length === 1) {
-                      handleSelect(options[0]);
-                    }
-                  }}
-                />
-              </Box>
-            )}
-            {options.map((item) => (
-              <Box
-                component="button"
-                type="button"
-                key={item}
-                onClick={() => handleSelect(item)}
-                sx={{
-                  display: "block",
-                  width: "100%",
-                  px: 2,
-                  py: 0.75,
-                  border: 0,
-                  textAlign: "left",
-                  fontFamily: "inherit",
-                  fontSize: "0.85rem",
-                  color: item === value ? "primary.plainColor" : "text.secondary",
-                  bgcolor: item === value ? "neutral.softBg" : "transparent",
-                  "&:hover": {
-                    cursor: "pointer",
-                    bgcolor: "neutral.softHoverBg"
+              <Input
+                size="sm"
+                autoFocus={window.matchMedia("(pointer: fine)").matches}
+                autoComplete="off"
+                placeholder={placeholder}
+                startDecorator={<SearchIcon />}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && options.length === 1) {
+                    handleSelect(options[0]);
                   }
                 }}
-              >
-                {item}
-              </Box>
-            ))}
+                sx={{ mx: 1, flexShrink: 0 }}
+              />
+            )}
+            <Box
+              sx={{
+                pt: searchable ? 1 : 0,
+                pb: 1,
+                minHeight: 0,
+                overflowY: "auto",
+                ...popupScrollbar
+              }}
+            >
+              {options.map((item) => (
+                <Box
+                  component="button"
+                  type="button"
+                  key={item}
+                  onClick={() => handleSelect(item)}
+                  sx={{
+                    display: "block",
+                    width: "100%",
+                    px: 2,
+                    py: 0.75,
+                    border: 0,
+                    textAlign: "left",
+                    fontFamily: "inherit",
+                    fontSize: "0.85rem",
+                    color: item === value ? "primary.plainColor" : "text.secondary",
+                    bgcolor: item === value ? "neutral.softBg" : "transparent",
+                    "&:hover": {
+                      cursor: "pointer",
+                      bgcolor: "neutral.softHoverBg"
+                    }
+                  }}
+                >
+                  {item}
+                </Box>
+              ))}
+            </Box>
           </Box>
         </Popper>
       </Box>
@@ -207,14 +216,6 @@ const TextFormat = ({
   return (
     <Box sx={{ ml: "auto", height: "100%", display: "flex", flexShrink: 0 }}>
       {children}
-      {feature.crlf && (
-        <FormatMenu
-          value={format.ending}
-          items={["LF", "CRLF"]}
-          disabled={saving || reopening}
-          onChange={(ending) => onChange({ ...format, ending })}
-        />
-      )}
       {feature.encoding && (
         <FormatMenu
           searchable
@@ -223,6 +224,14 @@ const TextFormat = ({
           items={format.originalBom ? ["UTF-8 BOM", ...format.encodings] : format.encodings}
           disabled={!file || saving || reopening || (format.encodings.length === 1 && !format.originalBom)}
           onChange={handleEncoding}
+        />
+      )}
+      {feature.crlf && (
+        <FormatMenu
+          value={format.ending}
+          items={["LF", "CRLF"]}
+          disabled={saving || reopening}
+          onChange={(ending) => onChange({ ...format, ending })}
         />
       )}
     </Box>
