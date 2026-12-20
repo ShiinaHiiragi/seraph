@@ -116,12 +116,10 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
               content: '""',
               position: "absolute",
               inset: "25% 0 25% auto",
-              width: "1px",
+              width: "2px",
               bgcolor: "divider"
             },
             "&:hover::after, &:active::after": {
-              insetBlock: 0,
-              width: "2px",
               bgcolor: "primary.500"
             }
           },
@@ -164,7 +162,7 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
                 {column.resizable !== false && (
                   <span
                     className="ColumnResize"
-                    style={column.hideDivider ? { opacity: 0 } : undefined}
+                    style={column.hideDivider ? { opacity: 0, cursor: "inherit" } : undefined}
                     onPointerDown={(event) => handleResizeStart(event, index)}
                     onPointerMove={handleResize}
                     onLostPointerCapture={() => { dragRef.current = null; }}
