@@ -25,11 +25,10 @@ let server = process.env.REACT_APP_SSLCERT === 'local'
   ? https.createServer(api.fileOperator.readCert(), app)
   : http.createServer(app);
 
-/**
- * Listen on provided port, on all network interfaces.
- */
-
-server.listen(port);
+let host = process.env.REACT_APP_SSLCERT === 'nginx'
+  ? process.env.SERAPH_BIND_ADDRESS || '127.0.0.1'
+  : undefined;
+server.listen(port, host);
 pty.attachTerminal(server, api);
 
 server.on('error', onError);
