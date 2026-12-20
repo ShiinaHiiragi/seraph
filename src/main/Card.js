@@ -3,8 +3,6 @@ import { useParams } from "react-router";
 import { useNavigate, useBlocker } from "react-router-dom";
 import Box from "@mui/joy/Box";
 import Button from "@mui/joy/Button";
-import DoneOutlinedIcon from "@mui/icons-material/DoneOutlined";
-import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import Input from "@mui/joy/Input";
 import FormControl from "@mui/joy/FormControl";
 import FormLabel from "@mui/joy/FormLabel";
@@ -1409,7 +1407,8 @@ const Card = () => {
           />
           {memorizing ? <Button
             size="sm"
-            startDecorator={<CloseOutlinedIcon />}
+            variant="outlined"
+            color="danger"
             loading={operationLock}
             onClick={handleEnd}
             sx={{
@@ -1423,7 +1422,7 @@ const Card = () => {
               size="sm"
               variant="solid"
               color="primary"
-              startDecorator={<DoneOutlinedIcon />}
+              endDecorator={<ArrowDropDownIcon />}
               disabled={operationLock}
               sx={{
                 flexShrink: 0,

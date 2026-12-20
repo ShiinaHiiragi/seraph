@@ -1211,12 +1211,14 @@ const FileExplorer = (props) => {
                       <MenuItem
                         onClick={() => handleFileAction("copy", [...selected])}
                         disabled={actionPending || !selected.size}
+                        sx={{ display: { xs: "none", sm: "flex" } }}
                       >
                         {context.languagePicker("main.folder.addMenu.copy")}
                       </MenuItem>
                       <MenuItem
                         onClick={() => handleFileAction("cut", [...selected])}
                         disabled={actionPending || !selected.size}
+                        sx={{ display: { xs: "none", sm: "flex" } }}
                       >
                         {context.languagePicker("main.folder.addMenu.cut")}
                       </MenuItem>
@@ -1229,10 +1231,12 @@ const FileExplorer = (props) => {
                       >
                         {context.languagePicker("main.folder.addMenu.paste")}
                       </MenuItem>
+                      <ListDivider sx={{ display: { xs: "none", sm: "block" } }} />
                       <MenuItem
                         color="danger"
                         onClick={() => handleFileAction("delete", [...selected])}
                         disabled={actionPending || !selected.size}
+                        sx={{ display: { xs: "none", sm: "flex" } }}
                       >
                         {context.languagePicker("main.folder.addMenu.delete")}
                       </MenuItem>
