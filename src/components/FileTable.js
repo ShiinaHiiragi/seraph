@@ -23,6 +23,7 @@ export default function FileTable(props) {
     folderName,
     filesList,
     visibleFiles,
+    cutFiles,
     selected,
     setSelected,
     setModalFilename,
@@ -185,7 +186,7 @@ export default function FileTable(props) {
     <>
       <OrderTable columns={columns}>
         {visibleFiles.map((item) => (
-          <tr key={item.name}>
+          <tr key={item.name} style={cutFiles.has(item.name) ? { opacity: 0.5 } : undefined}>
             <td>
               {context.isAuthority && (
                 <Checkbox

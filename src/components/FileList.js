@@ -16,6 +16,7 @@ export default function FileList(props) {
     folderName,
     filesList,
     visibleFiles,
+    cutFiles,
     setModalFilename,
     setModalFileLink,
     setModalRenameOpen,
@@ -42,6 +43,7 @@ export default function FileList(props) {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'start',
+              opacity: cutFiles.has(item.name) ? 0.75 : 1
             }}
           >
             <ListItemContent sx={{ display: 'flex', gap: 2, alignItems: 'start' }}>

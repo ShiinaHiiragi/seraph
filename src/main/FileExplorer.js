@@ -149,6 +149,18 @@ const FileExplorer = (props) => {
     return items.filter((item) => item.type === filter || item.type.startsWith(`${filter}/`));
   }, [guard, sortedFilesList, searcher]);
 
+  const cutFiles = React.useMemo(() => {
+    if (
+      !context.isAuthority
+        || clipboard.permanent !== false
+        || clipboard.type !== type
+        || clipboard.folderName !== folderName
+    ) {
+      return new Set();
+    }
+    return new Set(clipboard.items.map((item) => item.name));
+  }, [context.isAuthority, clipboard, type, folderName]);
+
   React.useLayoutEffect(() => {
     setSelected((current) => {
       if (!current.size) {
@@ -1251,6 +1263,7 @@ const FileExplorer = (props) => {
             folderName={folderName}
             filesList={filesList}
             visibleFiles={visibleFiles}
+            cutFiles={cutFiles}
             setModalFilename={setModalFilename}
             setModalFileLink={setModalFileLink}
             setModalRenameOpen={setModalRenameOpen}
@@ -1271,6 +1284,7 @@ const FileExplorer = (props) => {
             folderName={folderName}
             filesList={filesList}
             visibleFiles={visibleFiles}
+            cutFiles={cutFiles}
             setModalFilename={setModalFilename}
             setModalFileLink={setModalFileLink}
             setModalRenameOpen={setModalRenameOpen}
