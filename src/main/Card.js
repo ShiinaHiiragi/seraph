@@ -33,7 +33,7 @@ import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import OrderTable from "../components/OrderTable";
-import RouteField from "../interface/RouteField";
+import RouteField, { mobileListStyle } from "../interface/RouteField";
 import GlobalContext, {
   request,
   requestPage,
@@ -1133,6 +1133,7 @@ const Card = () => {
   const dragCardRef = React.useRef(null);
   const dragScrollRef = React.useRef({ frame: null, speed: 0 });
   const tableContainerRef = React.useRef(null);
+  const listContainerRef = React.useRef(null);
 
   const stopDragScroll = React.useCallback(() => {
     cancelAnimationFrame(dragScrollRef.current.frame);
@@ -1148,7 +1149,8 @@ const Card = () => {
     event.dataTransfer.dropEffect = "move";
     const container = tableContainerRef.current?.clientHeight
       ? tableContainerRef.current
-      : event.currentTarget;
+      : listContainerRef.current;
+    if (!container) return;
     const bounds = container.getBoundingClientRect();
     const top = Math.max(0, bounds.top);
     const bottom = Math.min(window.innerHeight, bounds.bottom);
@@ -1387,16 +1389,14 @@ const Card = () => {
         position: "relative",
         flexDirection: "column",
         minHeight: 0,
-        overflowY: { xs: "auto", sm: "hidden" },
-        overflowX: { xs: "auto", sm: "hidden" },
-        height: { xs: "auto", sm: "100%" }
+        overflow: "hidden"
       }}
     >
       <PageState state={cardState} />
       {cardState === 1 && <React.Fragment>
         <Box
           className="SearchAndFilters"
-          sx={{ display: "flex", flexWrap: "nowrap", gap: 1.5, pb: { xs: 1, sm: 2 }, borderRadius: "sm" }}
+          sx={{ display: "flex", flexShrink: 0, flexWrap: "nowrap", gap: 1.5, pb: { xs: 1, sm: 2 }, borderRadius: "sm" }}
         >
           <Input
             size="sm"
@@ -1599,7 +1599,7 @@ const Card = () => {
             ))}
           </tbody>
         </OrderTable>
-        <Box sx={{ display: { xs: "block", sm: "none" }, px: "4px", overflowY: "visible" }}>
+        <Box ref={listContainerRef} sx={mobileListStyle}>
           {filteredCards.map((item, index, self) => (
             <List key={item.id} size="sm" sx={{ "--ListItem-paddingX": 0 }}>
               {index === 0 && <ListDivider

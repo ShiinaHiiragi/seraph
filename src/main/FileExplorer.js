@@ -986,26 +986,11 @@ const FileExplorer = (props) => {
         folderName.split("/").slice(-1)[0]
           || context.languagePicker(`nav.${type}`)
       }
-      sxRaw={{
-        overflowY: {
-          xs: "hidden",
-          sm: "hidden"
-        }
-      }}
+      sxRaw={{ overflowY: "hidden" }}
       sx={{
         flexDirection: "column",
-        overflowY: {
-          xs: "auto",
-          sm: "hidden"
-        },
-        overflowX: {
-          xs: "auto",
-          sm: "hidden"
-        },
-        height: {
-          xs: "auto",
-          sm: "100%"
-        }
+        minHeight: 0,
+        overflow: "hidden"
       }}
     >
       <PageState state={folderState} />
@@ -1028,6 +1013,7 @@ const FileExplorer = (props) => {
               borderRadius: "sm",
               pb: { xs: 1.5, sm: 2 },
               display: "flex",
+              flexShrink: 0,
               flexWrap: "no-wrap",
               flexDirection: { xs: "column", sm: "row" },
               gap: { xs: 1.5, sm: 1.5 },

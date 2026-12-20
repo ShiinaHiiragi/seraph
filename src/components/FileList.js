@@ -5,6 +5,7 @@ import List from '@mui/joy/List';
 import ListItem from '@mui/joy/ListItem';
 import ListItemContent from '@mui/joy/ListItemContent';
 import ListDivider from '@mui/joy/ListDivider';
+import { mobileListStyle } from "../interface/RouteField";
 import GlobalContext from "../interface/constants";
 import FileLink from "./FileLink";
 import RowMenu from './RowMenu';
@@ -32,13 +33,7 @@ export default function FileList(props) {
   const context = React.useContext(GlobalContext);
 
   return (
-    <Box
-      sx={{
-        display: { xs: 'block', sm: 'none' },
-        px: "4px",
-        overflowY: "visible",
-      }}
-    >
+    <Box sx={mobileListStyle}>
       {(guard[0] === ""
             ? sortedFilesList
             : searcher

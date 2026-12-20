@@ -28,7 +28,7 @@ import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import AccessAlarmsOutlinedIcon from "@mui/icons-material/AccessAlarmsOutlined";
-import RouteField from "../interface/RouteField";
+import RouteField, { routeListStyle } from "../interface/RouteField";
 import GlobalContext, { toast, request, requestPage } from "../interface/constants";
 import SemiInput, { SemiTextarea } from "../interface/SemiInput";
 import { PageState } from "./Loading";
@@ -80,6 +80,7 @@ const TODO = () => {
   const sortLockRef = React.useRef(false);
   const dragTaskRef = React.useRef(null);
   const dragScrollRef = React.useRef({ frame: null, speed: 0 });
+  const listContainerRef = React.useRef(null);
 
   const stopDragScroll = React.useCallback(() => {
     cancelAnimationFrame(dragScrollRef.current.frame);
@@ -94,7 +95,8 @@ const TODO = () => {
     }
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
-    const container = event.currentTarget;
+    const container = listContainerRef.current;
+    if (!container) return;
     const bounds = container.getBoundingClientRect();
     const top = Math.max(0, bounds.top);
     const bottom = Math.min(window.innerHeight, bounds.bottom);
@@ -485,7 +487,8 @@ const TODO = () => {
       title={context.languagePicker("nav.utility.todo")}
       sx={{
         flexDirection: "column",
-        overflowY: "auto"
+        minHeight: 0,
+        overflow: "hidden"
       }}
     >
       <PageState state={taskState} />
@@ -497,6 +500,7 @@ const TODO = () => {
               pb: 0,
               borderRadius: "sm",
               display: "flex",
+              flexShrink: 0,
               flexWrap: "no-wrap",
               flexDirection: { xs: "column", sm: "row" },
               gap: { xs: 1.5, sm: 1.5 },
@@ -592,7 +596,7 @@ const TODO = () => {
               </FormControl>
             </Box>
           </Box>
-          <List sx={{ pt: 0 }} >
+          <List ref={listContainerRef} sx={{ ...routeListStyle, pt: 0 }}>
             {processedTask.map((item, index, self) => (
               <React.Fragment key={item.id}>
                 {index === 0 && <ListDivider

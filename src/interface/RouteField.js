@@ -16,6 +16,24 @@ export const routeTitleStyle = {
   pb: { xs: "8px", sm: "12px" }
 };
 
+export const routeListStyle = {
+  flex: 1,
+  minHeight: 0,
+  mr: { xs: `-${routePaddingX.xs}`, sm: `-${routePaddingX.sm}` },
+  mb: -2,
+  pr: routePaddingX,
+  pb: 2,
+  overflowX: "hidden",
+  overflowY: "auto"
+};
+
+export const mobileListStyle = {
+  ...routeListStyle,
+  display: { xs: "block", sm: "none" },
+  pl: "4px",
+  pr: `calc(${routePaddingX.xs} + 4px)`
+};
+
 const RouteFieldRaw = styled("div")(({ theme }) => ({
   width: "100%",
   height: "100%",
