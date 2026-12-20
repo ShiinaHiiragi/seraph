@@ -235,6 +235,7 @@ const MilkdownField = styled(Box)(({ theme }) => ({
     }
   },
   "& .milkdown >.ProseMirror": {
+    minHeight: "100%",
     wordBreak: "normal",
     overflowWrap: "anywhere",
     [theme.breakpoints.down("md")]: {
