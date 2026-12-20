@@ -183,8 +183,9 @@ const defaultMetadata = {
 
 const defaultClipboard = {
   permanent: null,
-  directory: null,
-  path: null
+  type: null,
+  folderName: null,
+  items: []
 };
 
 const defaultSetting = {
@@ -695,6 +696,7 @@ const Status = {
     EnvironmentMissing: "EM",
     ExtensionError: "EE",
     DuplicateRequest: "DR",
+    PartialFailure: "PF",
     InternalServerError: "ISE"
   }
 }
@@ -797,19 +799,13 @@ const request = (query, params, todo, handleReject, handleInit, handleUpload) =>
               mathcedErrorState.upperCaseFirst()
             ];
 
-            const interCount =
-              Object.keys(res.data)
-                .map(Number)
-                .sort((left, right) => left - right)
-                .findIndex((key, index) => key !== index);
-
-            const errorInfo = [...Array(interCount).keys()].reduce(
-              (prev, curr) => prev.format(res.data[curr]),
-              ConstantContext.languagePicker(
-                "modal.toast.exception."
-                  + mathcedErrorState
-              )
-            );
+            const values = [];
+            while (Object.hasOwn(res.data, values.length)) {
+              values.push(res.data[values.length]);
+            }
+            const errorInfo = ConstantContext
+              .languagePicker("modal.toast.exception." + mathcedErrorState)
+              .format(...values);
 
             ;(handleReject ?? toast.error)(errorInfo);
 

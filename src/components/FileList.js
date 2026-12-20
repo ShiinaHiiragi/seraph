@@ -15,7 +15,7 @@ export default function FileList(props) {
     type,
     folderName,
     filesList,
-    sortedFilesList,
+    visibleFiles,
     setModalFilename,
     setModalFileLink,
     setModalRenameOpen,
@@ -24,120 +24,101 @@ export default function FileList(props) {
     setFormNewFilenameText,
     setFormRelinkText,
     setFilesList,
-    guard,
-    searcher,
-    setClipboard,
-    setPublicFolders,
-    setPrivateFolders
+    disabled,
+    handleFileAction
   } = props;
   const context = React.useContext(GlobalContext);
 
   return (
     <Box sx={mobileListStyle}>
-      {(guard[0] === ""
-            ? sortedFilesList
-            : searcher
-              .search(guard[0])
-              .map((item) => item.item)
-          )
-        .filter((item) => 
-          [null, "All"]
-            .includes(guard[1])
-              ? true
-              : new RegExp(
-                `^(${guard[1].toLowerCase()}/|${guard[1].toLowerCase()}$)`
-              ).test(item.type)
-        )
-        .map((item, index, self) => (
-          <List
-            key={index}
-            size="sm"
-            sx={{ '--ListItem-paddingX': 0 }}
+      {visibleFiles.map((item, index, self) => (
+        <List
+          key={index}
+          size="sm"
+          sx={{ '--ListItem-paddingX': 0 }}
+        >
+          <ListItem
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'start',
+            }}
           >
-            <ListItem
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'start',
-              }}
-            >
-              <ListItemContent sx={{ display: 'flex', gap: 2, alignItems: 'start' }}>
-                <div>
-                  <Typography fontWeight={600} gutterBottom>
-                    <FileLink type={type} folderName={folderName} item={item} />
+            <ListItemContent sx={{ display: 'flex', gap: 2, alignItems: 'start' }}>
+              <div>
+                <Typography fontWeight={600} gutterBottom>
+                  <FileLink type={type} folderName={folderName} item={item} />
+                </Typography>
+                <Typography level="body-xs" gutterBottom>
+                  {context
+                    .languagePicker("main.folder.listHint.createTime")
+                    .format(item.time.timeFormat(
+                      context.languagePicker("universal.time.dateFormat")
+                        + " "
+                        + context.languagePicker("universal.time.timeFormat")
+                    ))}
+                </Typography>
+                <Typography level="body-xs" gutterBottom>
+                  {context
+                    .languagePicker("main.folder.listHint.modifiedTime")
+                    .format(item.mtime.timeFormat(
+                      context.languagePicker("universal.time.dateFormat")
+                        + " "
+                        + context.languagePicker("universal.time.timeFormat")
+                    ))}
+                </Typography>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'flex-start',
+                    gap: 0.75,
+                    mb: 1,
+                  }}
+                >
+                  <Typography level="body-xs" component="span">
+                    {item.type === "directory"
+                      ? context.languagePicker("main.folder.items").format(item.size)
+                      : item.size.sizeFormat()}
                   </Typography>
-                  <Typography level="body-xs" gutterBottom>
-                    {context
-                      .languagePicker("main.folder.listHint.createTime")
-                      .format(item.time.timeFormat(
-                        context.languagePicker("universal.time.dateFormat")
-                          + " "
-                          + context.languagePicker("universal.time.timeFormat")
-                      ))}
+                  <Typography level="body-xs">&bull;</Typography>
+                  <Typography level="body-xs">
+                    {item.type === "directory"
+                      ? context.languagePicker("main.folder.viewRegulate.directory")
+                      : item.link
+                      ? context.languagePicker("main.folder.viewRegulate.link")
+                      : item.name.endsWith(".srph")
+                      ? context.languagePicker("main.folder.viewRegulate.encrypt")
+                      : item.name.endsWith(".hare")
+                      ? context.languagePicker("main.folder.viewRegulate.card")
+                      : item.type === "unknown"
+                      ? context.languagePicker("main.folder.viewRegulate.unknown")
+                      : item.type}
                   </Typography>
-                  <Typography level="body-xs" gutterBottom>
-                    {context
-                      .languagePicker("main.folder.listHint.modifiedTime")
-                      .format(item.mtime.timeFormat(
-                        context.languagePicker("universal.time.dateFormat")
-                          + " "
-                          + context.languagePicker("universal.time.timeFormat")
-                      ))}
-                  </Typography>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'flex-start',
-                      gap: 0.75,
-                      mb: 1,
-                    }}
-                  >
-                    <Typography level="body-xs" component="span">
-                      {item.type === "directory"
-                        ? context.languagePicker("main.folder.items").format(item.size)
-                        : item.size.sizeFormat()}
-                    </Typography>
-                    <Typography level="body-xs">&bull;</Typography>
-                    <Typography level="body-xs">
-                      {item.type === "directory"
-                        ? context.languagePicker("main.folder.viewRegulate.directory")
-                        : item.link
-                        ? context.languagePicker("main.folder.viewRegulate.link")
-                        : item.name.endsWith(".srph")
-                        ? context.languagePicker("main.folder.viewRegulate.encrypt")
-                        : item.name.endsWith(".hare")
-                        ? context.languagePicker("main.folder.viewRegulate.card")
-                        : item.type === "unknown"
-                        ? context.languagePicker("main.folder.viewRegulate.unknown")
-                        : item.type}
-                    </Typography>
-                  </Box>
-                </div>
-              </ListItemContent>
-              {context.isAuthority &&
-                <RowMenu
-                  type={type}
-                  folderName={folderName}
-                  item={item}
-                  filesList={filesList}
-                  setModalFilename={setModalFilename}
-                  setModalFileLink={setModalFileLink}
-                  setModalRenameOpen={setModalRenameOpen}
-                  setModalRelinkOpen={setModalRelinkOpen}
-                  setModalDecryptOpen={setModalDecryptOpen}
-                  setFormNewFilenameText={setFormNewFilenameText}
-                  setFormRelinkText={setFormRelinkText}
-                  setFilesList={setFilesList}
-                  setClipboard={setClipboard}
-                  setPublicFolders={setPublicFolders}
-                  setPrivateFolders={setPrivateFolders}
-                />}
-            </ListItem>
-            {index !== self.length - 1 && <ListDivider />}
-          </List>
-        ))
-      }
+                </Box>
+              </div>
+            </ListItemContent>
+            {context.isAuthority &&
+              <RowMenu
+                type={type}
+                folderName={folderName}
+                item={item}
+                filesList={filesList}
+                setModalFilename={setModalFilename}
+                setModalFileLink={setModalFileLink}
+                setModalRenameOpen={setModalRenameOpen}
+                setModalRelinkOpen={setModalRelinkOpen}
+                setModalDecryptOpen={setModalDecryptOpen}
+                setFormNewFilenameText={setFormNewFilenameText}
+                setFormRelinkText={setFormRelinkText}
+                setFilesList={setFilesList}
+                disabled={disabled}
+                handleFileAction={handleFileAction}
+              />}
+          </ListItem>
+          {index !== self.length - 1 && <ListDivider />}
+        </List>
+      ))}
     </Box>
   );
 }

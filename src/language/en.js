@@ -523,7 +523,7 @@ const en = {
         directory: "Directory",
         search: "Search by Name",
         filter: "Filter by Type",
-        add: "Add"
+        add: "Action"
       },
       addMenu: {
         newFolder: "New Directory",
@@ -534,7 +534,10 @@ const en = {
         newFile: "Upload File",
         markSecret: "Raise Secret",
         removeSecret: "Lower Secret",
-        paste: "Paste"
+        copy: "Copy",
+        cut: "Cut",
+        paste: "Paste",
+        delete: "Delete"
       },
       previewUnavailable: "Preview Unavailable"
     },
@@ -677,21 +680,25 @@ const en = {
         import: "New setting has been saved, and {0} out of {1} valid entries has been updated.",
         new: "{0} has been created.",
         upload: "{0} has been uploaded to {1}.",
-        itemsUpload: "All items has been uploaded to the file.",
+        itemsUpload: "All items have been uploaded to the file.",
         files: "All files",
         markSecret: "Security level for {0} has been raised.",
         removeSecret: "Security level for {0} has been lowered.",
         paste: "{0} has been pasted to {1}.",
+        pastes: "{0} items have been pasted to {1}.",
         rename: "{0} has been renamed to {1}.",
         relink: "The link has been modified.",
         copy: "{0} has been copied to clipboard.",
+        copys: "{0} items have been copied to clipboard.",
         cut: "{0} has been cut to clipboard.",
+        cuts: "{0} items have been cut to clipboard.",
         encrypt: "{0} has been encrypted to current directory.",
         decrypt: "{0} has been decrypt to current directory.",
         compress: "{0} has been compressed to current directory.",
         extract: "{0} has been extracted to current directory.",
         epub: "{0} has been converted to current directory.",
         delete: "{0} has been deleted.",
+        deletes: "{0} items have been deleted.",
         round: "The record of round {0}",
         sort: "Natural order saved.",
         saveText: "The file has been saved.",
@@ -737,7 +744,8 @@ const en = {
         maliceDetected: "The submission has been rejected due to the detection of malicious code.",
         environmentMissing: "Pre-check for extension module environment failed due to following missing dependencies: \n{0}",
         extensionError: "Exception occurred in inner extension module. Please check console for more details.",
-        duplicateRequest: "Duplicate Request: Please decrease operation frequency."
+        duplicateRequest: "Duplicate Request: Please decrease operation frequency.",
+        partialFailure: "{0} items succeeded and {1} items failed in the batch operation."
       },
       error: {
         unparseableResponse: "Unparseable Response: Request failed with error code {0}.",
@@ -819,6 +827,7 @@ const en = {
       captionSecondHalf: "Click 'Continue' to apply changes.",
       captionFirstHalf: {
         logout: "You are logging out Seraph. ",
+        deleteFiles: "You are deleting {0} files. ",
         deleteFile: "You are deleting the file {0}. ",
         deleteTask: "You are deleting the task {0}. ",
         deleteCard: "You are deleting the item {0}. ",

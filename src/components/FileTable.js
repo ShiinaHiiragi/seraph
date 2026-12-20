@@ -22,7 +22,9 @@ export default function FileTable(props) {
     type,
     folderName,
     filesList,
-    sortedFilesList,
+    visibleFiles,
+    selected,
+    setSelected,
     setModalFilename,
     setModalFileLink,
     setModalRenameOpen,
@@ -32,37 +34,10 @@ export default function FileTable(props) {
     setFormRelinkText,
     setFilesList,
     guard,
-    searcher,
-    setClipboard,
-    setPublicFolders,
-    setPrivateFolders
+    actionPending,
+    handleFileAction
   } = props;
   const context = React.useContext(GlobalContext);
-
-  const [selected, setSelected] = React.useState(() => new Set());
-  const visibleFiles = React.useMemo(() => {
-    const items = guard[0] === ""
-      ? sortedFilesList
-      : searcher.search(guard[0]).map((item) => item.item);
-    if (guard[1] === null || guard[1] === "All") {
-      return items;
-    }
-    const filter = guard[1].toLowerCase();
-    return items.filter((item) => item.type === filter || item.type.startsWith(`${filter}/`));
-  }, [guard, sortedFilesList, searcher]);
-
-  React.useLayoutEffect(() => {
-    setSelected((current) => {
-      if (!current.size) {
-        return current;
-      }
-      const next = new Set(visibleFiles
-        .filter((item) => current.has(item.name))
-        .map((item) => item.name)
-      );
-      return next.size === current.size ? current : next;
-    });
-  }, [visibleFiles]);
 
   const handleSelect = (name, checked) => {
     setSelected((current) => {
@@ -113,7 +88,7 @@ export default function FileTable(props) {
     type,
     folderName,
     guard,
-    sortedFilesList,
+    visibleFiles,
     filesSorting,
     context.isAuthority,
     closePreview
@@ -171,7 +146,7 @@ export default function FileTable(props) {
       header: context.isAuthority && (
         <Checkbox
           size="sm"
-          disabled={!visibleFiles.length}
+          disabled={actionPending || !visibleFiles.length}
           checked={selected.size > 0 && selected.size === visibleFiles.length}
           indeterminate={selected.size > 0 && selected.size < visibleFiles.length}
           onChange={(event) => setSelected(new Set(
@@ -210,6 +185,7 @@ export default function FileTable(props) {
               {context.isAuthority && (
                 <Checkbox
                   size="sm"
+                  disabled={actionPending}
                   checked={selected.has(item.name)}
                   onChange={(event) => handleSelect(item.name, event.target.checked)}
                   sx={{ display: "flex", width: "fit-content", mx: "auto" }}
@@ -275,9 +251,8 @@ export default function FileTable(props) {
                   setFormNewFilenameText={setFormNewFilenameText}
                   setFormRelinkText={setFormRelinkText}
                   setFilesList={setFilesList}
-                  setClipboard={setClipboard}
-                  setPublicFolders={setPublicFolders}
-                  setPrivateFolders={setPrivateFolders}
+                  disabled={actionPending || selected.size > 0}
+                  handleFileAction={handleFileAction}
                 />
               </Box>
             </td>}

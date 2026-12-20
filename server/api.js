@@ -129,8 +129,9 @@ const defaultConfig = {
   },
   clipboard: {
     permanent: null,
-    directory: null,
-    path: null
+    type: null,
+    folderName: null,
+    items: []
   },
   setting: {
     meta: {
@@ -1023,73 +1024,52 @@ const configOperator = {
     }
   },
 
-  setConfigClipboard: (path, permanent) => {
-    const { filePath } = fileOperator.pathCombinator(...path);
+  setConfigClipboard: (clipboard) => {
     configOperator.setConfig((config) => ({
       ...config,
-      clipboard: {
-        permanent: permanent,
-        directory: fs.lstatSync(filePath).isDirectory(),
-        path: path
-      }
+      clipboard: clipboard.items.length ? clipboard : defaultConfig.clipboard
     }));
   },
 
   renameClipboard: (type, folderName, filename, newFilename) => {
     const clipboard = configOperator.config.clipboard;
-    if (clipboard.path === null || clipboard.path[0] !== type) {
+    if (!clipboard.items.length || clipboard.type !== type) {
       return;
     }
 
-    let newClipboardPath;
-    const [_, oldClipboardFolderName, newClipboardFilename] = clipboard.path;
     const oldFullPath = folderName.length ? `${folderName}/${filename}` : filename;
     const newFullPath = folderName.length ? `${folderName}/${newFilename}` : newFilename;
-
-    if (oldClipboardFolderName === folderName && newClipboardFilename === filename) {
-      newClipboardPath = [type, folderName, newFilename];
+    if (clipboard.folderName === folderName) {
+      if (clipboard.items.some((item) => item.name === filename)) {
+        configOperator.setConfigClipboard({
+          ...clipboard,
+          items: clipboard.items.map((item) =>
+            item.name === filename ? { ...item, name: newFilename } : item
+          )
+        });
+      }
     } else if (
-      oldClipboardFolderName === oldFullPath
-        || oldClipboardFolderName.startsWith(`${oldFullPath}/`)
+      clipboard.folderName === oldFullPath
+        || clipboard.folderName.startsWith(`${oldFullPath}/`)
     ) {
-      newClipboardPath = [
-        type,
-        newFullPath + oldClipboardFolderName.slice(oldFullPath.length),
-        newClipboardFilename
-      ];
-    } else {
-      return;
+      configOperator.setConfigClipboard({
+        ...clipboard,
+        folderName: newFullPath + clipboard.folderName.slice(oldFullPath.length)
+      });
     }
-
-    configOperator.setConfig((config) => ({
-      ...config,
-      clipboard: { ...config.clipboard, path: newClipboardPath }
-    }));
   },
 
   deleteClipboard: () => {
-    if (configOperator.config.clipboard.path !== null) {
+    const clipboard = configOperator.config.clipboard;
+    const items = clipboard.items.filter((item) => {
       const { filePath } = fileOperator.pathCombinator(
-        ...configOperator.config.clipboard.path
+        clipboard.type, clipboard.folderName, item.name
       );
-
-      if (!fs.existsSync(filePath)) {
-        configOperator.clearConfigClipboard();
-        return true;
-      }
+      return fs.existsSync(filePath);
+    });
+    if (items.length !== clipboard.items.length) {
+      configOperator.setConfigClipboard({ ...clipboard, items });
     }
-    return false;
-  },
-
-  clearConfigClipboard: () => {
-    configOperator.setConfig((config) => ({
-      ...config,
-      clipboard: {
-        permanent: null,
-        directory: null,
-        path: null
-      }
-    }));
   },
 
   setConfigSetting: (key, value) => {
@@ -1911,6 +1891,7 @@ Status.execErrCode = {
   EnvironmentMissing: "EM",
   ExtensionError: "EE",
   DuplicateRequest: "DR",
+  PartialFailure: "PF",
   InternalServerError: "ISE"
 }
 

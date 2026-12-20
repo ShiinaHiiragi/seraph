@@ -13,7 +13,7 @@ import Menu from '@mui/joy/Menu';
 import MenuItem from '@mui/joy/MenuItem';
 import ListDivider from '@mui/joy/ListDivider';
 import SearchIcon from "@mui/icons-material/Search";
-import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import GlobalContext, {
   Status,
@@ -22,7 +22,8 @@ import GlobalContext, {
   requestPage,
   reactionInterval,
   toastDuration,
-  defaultClipboard,
+  encodePath,
+  pathEqual,
   pathStartWith
 } from "../interface/constants";
 import { PageState } from "./Loading";
@@ -56,6 +57,8 @@ const FileExplorer = (props) => {
     context.setting.file.sort.reverse
   ]);
   const [folderState, setFolderState] = React.useState(0);
+  const [selected, setSelected] = React.useState(() => new Set());
+  const [actionPending, setActionPending] = React.useState(false);
 
   // remove duplicate file entries
   const sortedFilesList = React.useMemo(() => 
@@ -80,6 +83,7 @@ const FileExplorer = (props) => {
   // after second tick, the globalSwitch were set properly
   React.useEffect(() => {
     setFolderState(0);
+    setSelected(new Set());
     if (context.secondTick && display) {
       return requestPage(
         `GET/folder/${type}/${folderName}`,
@@ -133,6 +137,41 @@ const FileExplorer = (props) => {
 
   React.useEffect(() => setGuard((guard) => [search, guard[1]]), [search]);
   React.useEffect(() => setGuard((guard) => [guard[0], filter]), [filter]);
+
+  const visibleFiles = React.useMemo(() => {
+    const items = guard[0] === ""
+      ? sortedFilesList
+      : searcher.search(guard[0]).map((item) => item.item);
+    if (guard[1] === null || guard[1] === "All") {
+      return items;
+    }
+    const filter = guard[1].toLowerCase();
+    return items.filter((item) => item.type === filter || item.type.startsWith(`${filter}/`));
+  }, [guard, sortedFilesList, searcher]);
+
+  React.useLayoutEffect(() => {
+    setSelected((current) => {
+      if (!current.size) {
+        return current;
+      }
+      const next = new Set(visibleFiles
+        .filter((item) => current.has(item.name))
+        .map((item) => item.name)
+      );
+      return next.size === current.size ? current : next;
+    });
+  }, [visibleFiles]);
+
+  React.useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 600px)");
+    const handleChange = () => {
+      if (!desktop.matches) {
+        setSelected(new Set());
+      }
+    };
+    desktop.addEventListener("change", handleChange);
+    return () => desktop.removeEventListener("change", handleChange);
+  }, []);
 
   // used by modal popup
   const [modalFilename, setModalFilename] = React.useState(null);
@@ -688,92 +727,130 @@ const FileExplorer = (props) => {
     });
   }, [context, folderName]);
 
-  // paste (original)
-  const handlePaste = React.useCallback(() => {
-    const originType = clipboard.path[0];
-    const originFolderName = clipboard.path[1];
-    toast.promise(new Promise((resolve, reject) => {
-      request("POST/file/paste", {
-        type: type,
-        folderName: folderName
-      }, {
-        [Status.execErrCode.ResourcesUnexist]: () => setClipboard({ ...defaultClipboard })
-      }, reject)
-        .then((data) => {
-          const { statusCode, errorCode, secret, ...newInfo } = data;
-          context.setSecret((folders) => {
-            let updated = folders;
-            if (
-              !clipboard.permanent
-                && originType === "private"
-                && originFolderName.length === 0
-            ) {
-              updated = updated.filter((item) => item !== data.name);
-            }
-            if (type === "private" && folderName.length === 0) {
-              updated = updated.filter((item) => item !== data.name);
-              if (secret) {
-                updated = [...updated, data.name];
-              }
-            }
-            return updated;
-          });
-          if (pathStartWith(`/${type}/${folderName}`)) {
-            setFilesList((filesList) => [
-              ...filesList,
-              newInfo
-            ]);
-          }
+  const applyFileResult = React.useCallback((action, data) => {
+    if (data?.clipboard) {
+      setClipboard(data.clipboard);
+    }
+    const currentFolder = pathEqual(encodePath(`/${type}/${folderName}`));
+    if (action === "copy" || action === "cut") {
+      if (currentFolder && data?.clipboard) {
+        setSelected(new Set());
+      }
+      return;
+    }
+    if (!data?.items?.length) {
+      return;
+    }
 
-          // e.g. cut X/a/b/c -> paste to X/a
-          // then size of X/a/b should one less than origin value
-          if (
-            !clipboard.permanent
-              && originFolderName.startsWith(folderName + "/")
-              && originFolderName.split("/").length === folderName.split("/").length + 1
-          ) {
-            setFilesList((filesList) => filesList.map((item) =>
-              item.name === originFolderName.split("/").slice(-1)[0]
-                ? {
-                  ...item,
-                  size: item.size - 1
-                }
-                : item
-            ));
-          }
+    const names = new Set(data.items.map((item) => item.name));
+    const removeItems = (folders) => folders.filter((item) => !names.has(item));
+    const removeFolders = (originType) => {
+      if (originType === "private") {
+        setPrivateFolders(removeItems);
+        context.setSecret(removeItems);
+      } else {
+        setPublicFolders(removeItems);
+      }
+    };
 
-          setClipboard((clipboard) =>
-            clipboard.permanent ? clipboard : { ...defaultClipboard }
-          )
-          if (!clipboard.permanent && originFolderName.length === 0) {
-            (originType === "private" ? setPrivateFolders : setPublicFolders)(
-              (folders) => folders.filter((item) => item !== data.name)
-            )
-          }
+    if (action === "delete") {
+      if (currentFolder) {
+        setFilesList((files) => files.filter((item) => !names.has(item.name)));
+      }
+      if (!folderName) {
+        removeFolders(type);
+      }
+      return;
+    }
 
-          if (folderName.length === 0) {
-            (type === "private" ? setPrivateFolders : setPublicFolders)(
-              (folders) => [...folders, data.name]
-            )
-          }
-          resolve(data.name);
-        })
-    }), {
-      loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
-      success: (filename) => 
-        context.languagePicker("modal.toast.success.paste")
-          .format(filename, folderName),
-      error: (data) => data
-    })
+    if (!clipboard.permanent && !clipboard.folderName) {
+      removeFolders(clipboard.type);
+    }
+    if (!folderName) {
+      (type === "private" ? setPrivateFolders : setPublicFolders)(
+        (folders) => [...removeItems(folders), ...names]
+      );
+      if (type === "private") {
+        const secret = data.items.filter((item) => item.secret).map((item) => item.name);
+        context.setSecret((folders) => [...removeItems(folders), ...secret]);
+      }
+    }
+
+    if (currentFolder) {
+      const prefix = folderName ? `${folderName}/` : "";
+      const source = clipboard.folderName.slice(prefix.length);
+      const updateSize = !clipboard.permanent
+        && clipboard.type === type
+        && clipboard.folderName.startsWith(prefix)
+        && source.length > 0
+        && !source.includes("/");
+      setFilesList((files) => [
+        ...files.map((item) => updateSize && item.name === source
+          ? { ...item, size: item.size - names.size }
+          : item
+        ),
+        ...data.items.map(({ secret, ...item }) => item)
+      ]);
+    }
   }, [
-    clipboard.permanent,
-    clipboard.path,
+    clipboard,
     context,
     type,
     folderName,
     setClipboard,
     setPublicFolders,
     setPrivateFolders
+  ]);
+
+  const handleFileAction = React.useCallback((action, filenames) => {
+    const names = action === "paste"
+      ? clipboard.items.map((item) => item.name)
+      : filenames;
+    if (actionPending || !names.length) {
+      return;
+    }
+
+    const multiple = names.length > 1;
+    const target = multiple ? names.length : names[0];
+    const handleAction = () => {
+      setActionPending(true);
+      toast.promise(new Promise((resolve, reject) => {
+        request(
+          `POST/file/${action}`,
+          action === "paste" ? { type, folderName, clipboard } : { type, folderName, filenames },
+          { "": (data) => applyFileResult(action, data) },
+          reject
+        ).then((data) => {
+          applyFileResult(action, data);
+          resolve();
+        });
+      }).finally(() => setActionPending(false)), {
+        loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
+        success: context
+          .languagePicker(`modal.toast.success.${action}${multiple ? "s" : ""}`)
+          .format(target, folderName || `/${type}`),
+        error: (data) => data
+      });
+    };
+
+    if (action === "delete") {
+      context.setModalReconfirm({
+        open: true,
+        captionFirstHalf: context
+          .languagePicker(`modal.reconfirm.captionFirstHalf.${multiple ? "deleteFiles" : "deleteFile"}`)
+          .format(target),
+        handleAction
+      });
+    } else {
+      handleAction();
+    }
+  }, [
+    actionPending,
+    applyFileResult,
+    clipboard,
+    context,
+    type,
+    folderName
   ]);
 
   // states and function for rename
@@ -1072,7 +1149,7 @@ const FileExplorer = (props) => {
                     <MenuButton
                       color="primary"
                       variant="solid"
-                      startDecorator={<AddOutlinedIcon />}
+                      endDecorator={<ArrowDropDownIcon />}
                       size="sm"
                     >
                       {context.languagePicker("main.folder.viewRegulate.add")}
@@ -1132,13 +1209,32 @@ const FileExplorer = (props) => {
                           </MenuItem>
                         )}
                       <MenuItem
-                        onClick={handlePaste}
+                        onClick={() => handleFileAction("copy", [...selected])}
+                        disabled={actionPending || !selected.size}
+                      >
+                        {context.languagePicker("main.folder.addMenu.copy")}
+                      </MenuItem>
+                      <MenuItem
+                        onClick={() => handleFileAction("cut", [...selected])}
+                        disabled={actionPending || !selected.size}
+                      >
+                        {context.languagePicker("main.folder.addMenu.cut")}
+                      </MenuItem>
+                      <MenuItem
+                        onClick={() => handleFileAction("paste")}
                         disabled={
-                          (folderName.length === 0 && !clipboard.directory)
-                          || clipboard.path === null
+                          actionPending || !clipboard.items.length
+                            || (!folderName && clipboard.items.some((item) => !item.directory))
                         }
                       >
                         {context.languagePicker("main.folder.addMenu.paste")}
+                      </MenuItem>
+                      <MenuItem
+                        color="danger"
+                        onClick={() => handleFileAction("delete", [...selected])}
+                        disabled={actionPending || !selected.size}
+                      >
+                        {context.languagePicker("main.folder.addMenu.delete")}
                       </MenuItem>
                     </Menu>
                   </Dropdown>
@@ -1150,7 +1246,7 @@ const FileExplorer = (props) => {
             type={type}
             folderName={folderName}
             filesList={filesList}
-            sortedFilesList={sortedFilesList}
+            visibleFiles={visibleFiles}
             setModalFilename={setModalFilename}
             setModalFileLink={setModalFileLink}
             setModalRenameOpen={setModalRenameOpen}
@@ -1160,17 +1256,17 @@ const FileExplorer = (props) => {
             setFormRelinkText={setFormRelinkText}
             setFilesList={setFilesList}
             guard={guard}
-            searcher={searcher}
             filesSorting={filesSorting}
-            setClipboard={setClipboard}
-            setPublicFolders={setPublicFolders}
-            setPrivateFolders={setPrivateFolders}
+            selected={selected}
+            setSelected={setSelected}
+            actionPending={actionPending}
+            handleFileAction={handleFileAction}
           />
           <FileList
             type={type}
             folderName={folderName}
             filesList={filesList}
-            sortedFilesList={sortedFilesList}
+            visibleFiles={visibleFiles}
             setModalFilename={setModalFilename}
             setModalFileLink={setModalFileLink}
             setModalRenameOpen={setModalRenameOpen}
@@ -1179,11 +1275,8 @@ const FileExplorer = (props) => {
             setFormNewFilenameText={setFormNewFilenameText}
             setFormRelinkText={setFormRelinkText}
             setFilesList={setFilesList}
-            guard={guard}
-            searcher={searcher}
-            setClipboard={setClipboard}
-            setPublicFolders={setPublicFolders}
-            setPrivateFolders={setPrivateFolders}
+            disabled={actionPending || selected.size > 0}
+            handleFileAction={handleFileAction}
           />
           {dragging && (
             <Box

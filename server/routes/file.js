@@ -3,6 +3,7 @@ let path = require('path');
 let fs = require('fs');
 let fse = require('fs-extra')
 let assert = require('assert');
+let { isDeepStrictEqual } = require('util');
 let child = require('child_process');
 let AdmZip = require('adm-zip');
 let iconv = require('iconv-lite');
@@ -188,6 +189,40 @@ router.post('/upload', (req, res, next) => {
   return;
 });
 
+const getClipboard = (req) => {
+  const clipboard = api.configOperator.config.clipboard;
+  if (req.status.authTempPass() && clipboard.items.some((item) => {
+    const { filePath } = api.fileOperator.pathCombinator(
+      clipboard.type, clipboard.folderName, item.name
+    );
+    return api.secretOperator.isSecret(filePath);
+  })) {
+    return api.defaultConfig.clipboard;
+  }
+  return clipboard;
+};
+
+const sendFileResult = (req, res, items, failed, total) => {
+  const succeeded = total - failed.length;
+  if (!failed.length) {
+    // -> ES: return completed items and clipboard
+    req.status.addExecStatus();
+  } else if (succeeded) {
+    // -> EF_PF: report successful and failed item counts
+    req.status.addExecStatus(api.Status.execErrCode.PartialFailure);
+  } else {
+    // -> EF_FME: all file operations failed
+    req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
+  }
+  res.send({
+    ...req.status.generateReport(),
+    ...(failed.length && succeeded ? { 0: succeeded, 1: failed.length } : {}),
+    items,
+    failed,
+    clipboard: getClipboard(req)
+  });
+};
+
 router.post('/paste', (req, res, next) => {
   if (req.status.notAuthSuccess()) {
     // -> AF_IT or abnormal request
@@ -195,111 +230,100 @@ router.post('/paste', (req, res, next) => {
     return;
   }
 
-  const { permanent, directory, path } = api.configOperator.config.clipboard;
-  if (permanent === null || directory === null || path === null) {
-    api.configOperator.clearConfigClipboard();
-
-    // -> abnormal request: clipboard is broken, expect to try again
-    next(api.errorStreamControl);
+  const clipboard = getClipboard(req);
+  const { permanent, type, folderName, items } = clipboard;
+  if (!items.length || !isDeepStrictEqual(req.body.clipboard, clipboard)) {
+    // -> EF_RU: clipboard has been cleared or changed
+    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
+    res.send({ ...req.status.generateReport(), clipboard });
     return;
   }
 
-  const [type, folderName, filename] = path;
   const { type: newType, folderName: newFolderName } = req.body;
   const {
-    filePath,
-    isRoot
-  } = api.fileOperator.pathCombinator(type, folderName, filename);
-  const {
     folderPath: newFolderPath,
-    filePath: newFilePath,
     isRoot: newFolderIsRoot
-  } = api.fileOperator.pathCombinator(newType, newFolderName, filename);
-
-  if (req.status.authTempPass() && (
-    api.secretOperator.isSecret(filePath)
-      || api.secretOperator.isSecret(newFolderPath)
-  )) {
-    // -> EF_RU: hide secret paths from temporary authorization
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (req.status.authTempPass() && api.secretOperator.isSecret(newFilePath)) {
-    // -> EF_FME: conceal conflicts with hidden secret folders
-    req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (!fs.existsSync(filePath)) {
-    api.configOperator.clearConfigClipboard();
-
-    // -> EF_RU: origin file don't exist
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (newFolderIsRoot && !directory) {
-    // -> EF_FUR: try to paste file under root
-    req.status.addExecStatus(api.Status.execErrCode.FileUnderRoot);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (!fs.existsSync(newFolderPath)) {
-    // -> EF_RU: target folder don't exist
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (fs.existsSync(newFilePath)) {
-    // -> EF_IC: new filename already exists
-    req.status.addExecStatus(api.Status.execErrCode.IdentifierConflict);
-    res.send({...req.status.generateReport(), 0: filename});
-    return;
-  }
-
-  try {
-    if (permanent) {
-      fs.cpSync(filePath, newFilePath, { recursive: true });
-    } else {
-      fse.moveSync(filePath, newFilePath);
-      api.configOperator.clearConfigClipboard();
-    }
-    // rewrite permission
-    api.Permission.chmodSyncR(newFilePath, api.Permission.auto(newType));
-  } catch (_) {
-    // -> EF_FME: fs.cpSync or fs.rmSync error
-    req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  const sourceSecret = api.secretOperator.isSecret(filePath);
-  if (!permanent && type === 'private' && isRoot && sourceSecret) {
-    api.secretOperator.removeSecret(filename);
-  }
+  } = api.fileOperator.pathCombinator(newType, newFolderName);
   if (
-    newType === 'private'
-      && newFolderIsRoot
-      && directory
-      && sourceSecret
+    (req.status.authTempPass() && api.secretOperator.isSecret(newFolderPath))
+      || !fs.existsSync(newFolderPath)
+      || !fs.statSync(newFolderPath).isDirectory()
   ) {
-    api.secretOperator.markSecret(filename);
+    // -> EF_RU: target folder is unavailable
+    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
+    res.send(req.status.generateReport());
+    return;
   }
 
-  // -> ES: return new file and secret info
-  req.status.addExecStatus();
-  res.send({
-    ...req.status.generateReport(),
-    secret: api.secretOperator.isSecret(newFilePath),
-    ...api.fileOperator.readFileInfo(newFolderPath, filename)
-  });
-  return;
+  const files = [];
+  for (const { name } of items) {
+    const { filePath, isRoot } = api.fileOperator.pathCombinator(type, folderName, name);
+    const { filePath: newFilePath } = api.fileOperator.pathCombinator(newType, newFolderName, name);
+    if (!fs.existsSync(filePath)) {
+      api.configOperator.deleteClipboard();
+      // -> EF_RU: remove missing sources from the clipboard
+      req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
+      res.send({ ...req.status.generateReport(), clipboard: getClipboard(req) });
+      return;
+    }
+    if (req.status.authTempPass() && api.secretOperator.isSecret(newFilePath)) {
+      // -> EF_FME: conceal conflicts with hidden secret folders
+      req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
+      res.send(req.status.generateReport());
+      return;
+    }
+
+    const directory = fs.lstatSync(filePath).isDirectory();
+    if (newFolderIsRoot && !directory) {
+      // -> EF_FUR: only directories can be pasted under root
+      req.status.addExecStatus(api.Status.execErrCode.FileUnderRoot);
+      res.send(req.status.generateReport());
+      return;
+    }
+    if (fs.lstatSync(newFilePath, { throwIfNoEntry: false })) {
+      // -> EF_IC: new filename already exists
+      req.status.addExecStatus(api.Status.execErrCode.IdentifierConflict);
+      res.send({ ...req.status.generateReport(), 0: name });
+      return;
+    }
+    if (directory && (newFolderPath === filePath || newFolderPath.startsWith(filePath + path.sep))) {
+      // -> EF_FME: cannot paste a directory inside itself
+      req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
+      res.send(req.status.generateReport());
+      return;
+    }
+    files.push({ name, filePath, newFilePath, isRoot, secret: api.secretOperator.isSecret(filePath) });
+  }
+
+  const pasted = [];
+  const failed = [];
+  for (const { name, filePath, newFilePath, isRoot, secret } of files) {
+    try {
+      if (permanent) {
+        fs.cpSync(filePath, newFilePath, { recursive: true, force: false, errorOnExist: true });
+      } else {
+        fse.moveSync(filePath, newFilePath);
+      }
+      if (!permanent && type === 'private' && isRoot && secret) {
+        api.secretOperator.removeSecret(name);
+      }
+      if (newType === 'private' && newFolderIsRoot && secret) {
+        api.secretOperator.markSecret(name);
+      }
+      api.Permission.chmodSyncR(newFilePath, api.Permission.auto(newType));
+      pasted.push({
+        ...api.fileOperator.readFileInfo(newFolderPath, name),
+        secret: api.secretOperator.isSecret(newFilePath)
+      });
+    } catch (_) {
+      failed.push(name);
+    }
+  }
+
+  if (!permanent) {
+    api.configOperator.deleteClipboard();
+  }
+  sendFileResult(req, res, pasted, failed, files.length);
 });
 
 router.post('/rename', (req, res, next) => {
@@ -371,7 +395,7 @@ router.post('/rename', (req, res, next) => {
   req.status.addExecStatus();
   res.send({
     ...req.status.generateReport(),
-    clipboard: api.configOperator.config.clipboard,
+    clipboard: getClipboard(req),
     secret: api.secretOperator.isSecret(newFilePath),
     ...api.fileOperator.readFileInfo(folderPath, newFilename)
   });
@@ -426,128 +450,71 @@ router.post('/relink', (req, res, next) => {
   return;
 });
 
-router.post('/copy', (req, res, next) => {
-  if (req.status.notAuthSuccess()) {
-    // -> AF_IT or abnormal request
-    next(api.errorStreamControl);
-    return;
-  }
-
-  const { type, folderName, filename } = req.body;
-  const { filePath } = api.fileOperator.pathCombinator(type, folderName, filename);
-
-  if (req.status.authTempPass() && api.secretOperator.isSecret(filePath)) {
-    // -> EF_RU: hide secret paths from temporary authorization
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (!fs.existsSync(filePath)) {
-    // -> EF_RU: folder don't exist
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  api.configOperator.setConfigClipboard([type, folderName, filename], true);
-
-  // -> ES: return clipboard info
-  req.status.addExecStatus();
-  res.send({
-    ...req.status.generateReport(),
-    directory: api.configOperator.config.clipboard.directory
-  });
-  return;
-});
-
-router.post('/cut', (req, res, next) => {
-  if (req.status.notAuthSuccess()) {
-    // -> AF_IT or abnormal request
-    next(api.errorStreamControl);
-    return;
-  }
-
-  const { type, folderName, filename } = req.body;
-  const { filePath } = api.fileOperator.pathCombinator(type, folderName, filename);
-
-  if (req.status.authTempPass() && api.secretOperator.isSecret(filePath)) {
-    // -> EF_RU: hide secret paths from temporary authorization
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (!fs.existsSync(filePath)) {
-    // -> EF_RU: folder don't exist
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  api.configOperator.setConfigClipboard([type, folderName, filename], false);
-
-  // -> ES: return clipboard info
-  req.status.addExecStatus();
-  res.send({
-    ...req.status.generateReport(),
-    directory: api.configOperator.config.clipboard.directory
-  });
-  return;
-});
-
-router.post('/delete', (req, res, next) => {
-  if (req.status.notAuthSuccess()) {
-    // -> AF_IT or abnormal request
-    next(api.errorStreamControl);
-    return;
-  }
-
-  const { type, folderName, filename } = req.body;
-  const {
-    filePath,
-    isRoot
-  } = api.fileOperator.pathCombinator(type, folderName, filename);
-
-  if (req.status.authTempPass() && api.secretOperator.isSecret(filePath)) {
-    // -> EF_RU: hide secret paths from temporary authorization
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  if (!fs.existsSync(filePath)) {
-    // -> EF_RU: folder don't exist
-    req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
-    res.send(req.status.generateReport());
-    return;
-  }
-
-  try {
-    fs.rmSync(filePath, { recursive: true, force: true });
-  } catch (_) {
-    // -> EF_FME: fs.unlinkSync error
-    req.status.addExecStatus(api.Status.execErrCode.FileModuleError);
-    res.send(req.status.generateReport());
-    return;
-  }
-
+const checkFiles = (req, res, next) => {
+  const { type, folderName, filenames } = req.body ?? {};
   if (
-    type === 'private'
-      && isRoot
-      && api.secretOperator.secret.includes(filename)
+    req.status.notAuthSuccess()
+      || !Array.isArray(filenames)
+      || !filenames.length
+      || filenames.some((name) => typeof name !== 'string' || !name)
+      || new Set(filenames).size !== filenames.length
   ) {
-    api.secretOperator.removeSecret(filename);
+    // -> AF_IT or abnormal request
+    next(api.errorStreamControl);
+    return;
   }
-  const deleteClipboard = api.configOperator.deleteClipboard();
 
-  // -> ES: return clipboard info
+  req.files = [];
+  for (const name of filenames) {
+    const { filePath, isRoot } = api.fileOperator.pathCombinator(type, folderName, name);
+    if (
+      (req.status.authTempPass() && api.secretOperator.isSecret(filePath))
+        || !fs.existsSync(filePath)
+    ) {
+      // -> EF_RU: one or more sources are unavailable
+      req.status.addExecStatus(api.Status.execErrCode.ResourcesUnexist);
+      res.send(req.status.generateReport());
+      return;
+    }
+    req.files.push({ name, filePath, isRoot });
+  }
+  next();
+};
+
+const setClipboard = (permanent) => (req, res) => {
+  const { type, folderName } = req.body;
+  const items = req.files.map(({ name, filePath }) => ({
+    name,
+    directory: fs.lstatSync(filePath).isDirectory()
+  }));
+  const clipboard = { permanent, type, folderName, items };
+  api.configOperator.setConfigClipboard(clipboard);
+
+  // -> ES: return the entire clipboard
   req.status.addExecStatus();
-  res.send({
-    ...req.status.generateReport(),
-    clear: deleteClipboard
-  });
-  return;
+  res.send({ ...req.status.generateReport(), clipboard });
+};
+
+router.post('/copy', checkFiles, setClipboard(true));
+router.post('/cut', checkFiles, setClipboard(false));
+
+router.post('/delete', checkFiles, (req, res) => {
+  const deleted = [];
+  const failed = [];
+  for (const { name, filePath, isRoot } of req.files) {
+    try {
+      fs.rmSync(filePath, { recursive: true, force: true });
+      if (req.body.type === 'private' && isRoot && api.secretOperator.secret.includes(name)) {
+        api.secretOperator.removeSecret(name);
+      }
+      deleted.push({ name });
+    } catch (_) {
+      failed.push(name);
+    }
+  }
+
+  api.configOperator.deleteClipboard();
+  sendFileResult(req, res, deleted, failed, req.files.length);
 });
 
 router.post('/zip', (req, res, next) => {

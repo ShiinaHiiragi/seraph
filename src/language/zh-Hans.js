@@ -523,7 +523,7 @@ const zhHans = {
         directory: "目录",
         search: "按名称搜索",
         filter: "按类型过滤",
-        add: "添加"
+        add: "操作"
       },
       addMenu: {
         newFolder: "新目录",
@@ -534,7 +534,10 @@ const zhHans = {
         newFile: "上传文件",
         markSecret: "提升密级",
         removeSecret: "降低密级",
-        paste: "粘贴"
+        copy: "复制",
+        cut: "剪切",
+        paste: "粘贴",
+        delete: "删除"
       },
       previewUnavailable: "无法预览"
     },
@@ -682,16 +685,20 @@ const zhHans = {
         markSecret: "已提升 {0} 的密级。",
         removeSecret: "已降低 {0} 的密级。",
         paste: "{0} 已粘贴至 {1}.",
+        pastes: "{0} 个项目已粘贴至 {1}.",
         rename: "{0} 已更名为 {1}。",
         relink: "URL 已修改。",
         copy: "{0} 已复制到剪贴板。",
+        copys: "{0} 个项目已复制到剪贴板。",
         cut: "{0} 已剪切到剪贴板。",
+        cuts: "{0} 个项目已剪切到剪贴板。",
         encrypt: "{0} 已加密到当前目录。",
         decrypt: "{0} 已解密到当前目录。",
         compress: "{0} 已压缩到当前目录。",
         extract: "{0} 已解压到当前目录。",
         epub: "{0} 已转换到当前目录。",
         delete: "{0} 已删除。",
+        deletes: "{0} 个项目已删除。",
         round: "第 {0} 轮记录",
         sort: "自然顺序已更改。",
         saveText: "文件已保存。",
@@ -737,7 +744,8 @@ const zhHans = {
         maliceDetected: "检测到恶意代码，本次提交已被拒绝。",
         environmentMissing: "由于以下的依赖项缺失，拓展模块环境预检查不通过：\n{0}",
         extensionError: "拓展模块内部错误：请查阅控制台获得更多细节。",
-        duplicateRequest: "重复请求：请降低操作频率。"
+        duplicateRequest: "重复请求：请降低操作频率。",
+        partialFailure: "批量操作中的 {0} 件成功，{1} 件失败。"
       },
       error: {
         unparseableResponse: "响应无法解析：请求失败，错误代码 {0}。",
@@ -819,6 +827,7 @@ const zhHans = {
       captionSecondHalf: "点击「继续」以应用更改。",
       captionFirstHalf: {
         logout: "即将退出 SERAPH。",
+        deleteFiles: "正在删除 {0} 个文件。",
         deleteFile: "正在删除文件 {0}。",
         deleteTask: "正在删除任务 {0}。",
         deleteCard: "正在删除条目 {0}。",

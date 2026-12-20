@@ -9,7 +9,6 @@ import IconButton from "@mui/joy/IconButton";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import GlobalContext, {
-  defaultClipboard,
   toast,
   request,
   Status,
@@ -32,9 +31,8 @@ export default function RowMenu(props) {
     setFormNewFilenameText,
     setFormRelinkText,
     setFilesList,
-    setClipboard,
-    setPublicFolders,
-    setPrivateFolders
+    disabled,
+    handleFileAction
   } = props;
   const { name: filename, type: fileType, link: fileLink } = item;
   const path = filePath(type, folderName, filename);
@@ -65,111 +63,6 @@ export default function RowMenu(props) {
     setModalFilename(filename);
     setModalDecryptOpen(true);
   }, [setModalFilename, setModalDecryptOpen, filename]);
-
-  const handleCopy = React.useCallback(() => {
-    toast.promise(new Promise((resolve, reject) => {
-      request("POST/file/copy", {
-        type: type,
-        folderName: folderName,
-        filename: filename
-      }, undefined, reject)
-        .then((data) => {
-          setClipboard({
-            permanent: true,
-            directory: data.directory,
-            path: [type, folderName, filename]
-          })
-          resolve();
-        })
-    }), {
-      loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
-      success: context
-        .languagePicker("modal.toast.success.copy")
-        .format(filename),
-      error: (data) => data
-    })
-  }, [
-    context,
-    type,
-    filename,
-    folderName,
-    setClipboard
-  ]);
-
-  const handleCut = React.useCallback(() => {
-    toast.promise(new Promise((resolve, reject) => {
-      request("POST/file/cut", {
-        type: type,
-        folderName: folderName,
-        filename: filename
-      }, undefined, reject)
-        .then((data) => {
-          setClipboard({
-            permanent: false,
-            directory: data.directory,
-            path: [type, folderName, filename]
-          })
-          resolve();
-        })
-    }), {
-      loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
-      success: context
-        .languagePicker("modal.toast.success.cut")
-        .format(filename),
-      error: (data) => data
-    })
-  }, [
-    context,
-    type,
-    filename,
-    folderName,
-    setClipboard
-  ]);
-
-  const handleDelete = React.useCallback((type, folderName, filename) => {
-    toast.promise(new Promise((resolve, reject) => {
-      request("POST/file/delete", {
-        type: type,
-        folderName: folderName,
-        filename: filename
-      }, undefined, reject)
-        .then((data) => {
-          if (data.clear) {
-            setClipboard({ ...defaultClipboard });
-          }
-          if (type === "private" && folderName.length === 0) {
-            context.setSecret(
-              (secret) =>
-                secret.filter((item) => item !== filename)
-            );
-          }
-
-          if (pathEqual(`/${type}/${folderName}`)) {
-            setFilesList((filesList) => filesList.filter(
-              (item) => item.name !== filename
-            ));
-          }
-          if (folderName.length === 0) {
-            (type === "private" ? setPrivateFolders : setPublicFolders)(
-              (folders) => folders.filter((item) => item !== filename)
-            )
-          }
-          resolve();
-        })
-    }), {
-      loading: context.languagePicker("modal.toast.plain.generalReconfirm"),
-      success: context
-        .languagePicker("modal.toast.success.delete")
-        .format(filename),
-      error: (data) => data
-    })
-  }, [
-    context,
-    setFilesList,
-    setPublicFolders,
-    setPrivateFolders,
-    setClipboard
-  ])
 
   const handleEncrypt = React.useCallback(() => {
     toast.promise(new Promise((resolve, reject) => {
@@ -306,6 +199,7 @@ export default function RowMenu(props) {
   return (
     <Dropdown>
       <MenuButton
+        disabled={disabled}
         slots={{ root: IconButton }}
         slotProps={{ root: { variant: "plain", color: "neutral", size: "sm" } }}
       >
@@ -325,10 +219,10 @@ export default function RowMenu(props) {
           <MenuItem onClick={handleToggleRelink}>
             {context.languagePicker("main.folder.rowMenu.relink")}
           </MenuItem>)}
-        <MenuItem onClick={handleCopy}>
+        <MenuItem onClick={() => handleFileAction("copy", [filename])}>
           {context.languagePicker("main.folder.rowMenu.copy")}
         </MenuItem>
-        <MenuItem onClick={handleCut}>
+        <MenuItem onClick={() => handleFileAction("cut", [filename])}>
           {context.languagePicker("main.folder.rowMenu.cut")}
         </MenuItem>
         <MenuItem
@@ -418,15 +312,7 @@ export default function RowMenu(props) {
         <Divider />
         <MenuItem
           color="danger"
-          onClick={() => {
-            context.setModalReconfirm({
-              open: true,
-              captionFirstHalf: context
-                .languagePicker("modal.reconfirm.captionFirstHalf.deleteFile")
-                .format(filename),
-              handleAction: () => handleDelete(type, folderName, filename)
-            })
-          }}
+          onClick={() => handleFileAction("delete", [filename])}
         >
           {context.languagePicker("main.folder.rowMenu.delete")}
         </MenuItem>
