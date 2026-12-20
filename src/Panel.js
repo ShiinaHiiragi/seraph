@@ -41,6 +41,33 @@ const TODO = React.lazy(() => import("./main/TODO"));
 
 const RouterBridgeContext = React.createContext(null);
 
+const scrollbarStyle = {
+  "::-webkit-scrollbar": {
+    width: "6px",
+    height: "6px",
+    borderRadius: 0
+  },
+  "::-webkit-scrollbar-button": {
+    display: "none",
+    width: 0,
+    height: 0
+  },
+  "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner": {
+    borderRadius: 0,
+    backgroundColor: "var(--joy-palette-background-body)"
+  },
+  "::-webkit-scrollbar-thumb": {
+    borderRadius: 0,
+    backgroundColor: "var(--joy-palette-scrollbarThumb)"
+  },
+  "@supports not selector(::-webkit-scrollbar)": {
+    "*": {
+      scrollbarWidth: "thin",
+      scrollbarColor: "var(--joy-palette-scrollbarThumb) var(--joy-palette-background-body)"
+    }
+  }
+};
+
 const Root = styled('div')(({ theme }) => ({
   width: "100vw",
   height: "100dvh",
@@ -49,22 +76,6 @@ const Root = styled('div')(({ theme }) => ({
   userSelect: "none",
   "& ::selection": {
     background: "var(--joy-palette-neutral-softActiveBg)"
-  },
-  "& ::-webkit-scrollbar": {
-    width: "6px",
-    height: "6px"
-  },
-  "& ::-webkit-scrollbar-track": {
-    borderRadius: 0,
-    backgroundColor: "var(--joy-palette-background-body)"
-  },
-  "& ::-webkit-scrollbar-thumb": {
-    borderRadius: 0,
-    backgroundColor: "var(--joy-palette-scrollbarThumb)"
-  },
-  "& html": {
-    userSelect: "none",
-    scrollbarColor: "var(--joy-palette-scrollbarThumb) var(--joy-palette-background-body)"
   }
 }));
 
@@ -170,6 +181,7 @@ const PanelLayout = () => {
   return (
     <React.Fragment>
       <GlobalStyles styles={toastTheme} />
+      <GlobalStyles styles={scrollbarStyle} />
       <Root className="Root">
         <CssVarsProvider
           disableTransitionOnChange

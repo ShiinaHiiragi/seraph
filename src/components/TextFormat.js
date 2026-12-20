@@ -14,26 +14,6 @@ export const popupOptions = {
   }]
 };
 
-export const popupScrollbar = {
-  "&::-webkit-scrollbar": {
-    width: "6px",
-    height: "6px"
-  },
-  "&::-webkit-scrollbar-button": { display: "none" },
-  "&::-webkit-scrollbar-track": {
-    borderRadius: 0,
-    backgroundColor: "var(--joy-palette-background-body)"
-  },
-  "&::-webkit-scrollbar-thumb": {
-    borderRadius: 0,
-    backgroundColor: "var(--joy-palette-scrollbarThumb)"
-  },
-  "@supports not selector(::-webkit-scrollbar)": {
-    scrollbarWidth: "thin",
-    scrollbarColor: "var(--joy-palette-scrollbarThumb) var(--joy-palette-background-body)"
-  }
-};
-
 const normalizeEncoding = (name) => name.toLowerCase().replace(/[-_\s]/g, "");
 
 const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder }) => {
@@ -126,8 +106,7 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder 
                 pt: searchable ? 1 : 0,
                 pb: 1,
                 minHeight: 0,
-                overflowY: "auto",
-                ...popupScrollbar
+                overflowY: "auto"
               }}
             >
               {options.map((item) => (

@@ -102,7 +102,7 @@ import {
 } from "../interface/text";
 import { PageState } from "./Loading";
 import Switch from "../components/Switch";
-import TextFormat, { popupOptions, popupScrollbar } from "../components/TextFormat";
+import TextFormat, { popupOptions } from "../components/TextFormat";
 import Tree from "../modal/Tree";
 import {
   codeFoldGutter,
@@ -1671,7 +1671,6 @@ const CrepeEditor = () => {
                     maxWidth: "calc(100vw - 32px)",
                     maxHeight: "min(360px, 60vh)",
                     overflowY: "auto",
-                    ...popupScrollbar,
                     bgcolor: "var(--joy-palette-background-popup)",
                     border: "1px solid var(--joy-palette-neutral-outlinedBorder)",
                     borderRadius: "sm",

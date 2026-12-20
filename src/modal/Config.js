@@ -2471,10 +2471,7 @@ export default function Config(props) {
       onClose={handleClose}
       sx={{
         userSelect: "none",
-        "& ::selection": { background: "var(--joy-palette-neutral-softActiveBg)" },
-        "& ::-webkit-scrollbar": { width: "6px", height: "6px" },
-        "& ::-webkit-scrollbar-track": { backgroundColor: "var(--joy-palette-background-surface)" },
-        "& ::-webkit-scrollbar-thumb": { backgroundColor: "var(--joy-palette-scrollbarThumb)" },
+        "& ::selection": { background: "var(--joy-palette-neutral-softActiveBg)" }
       }}
     >
       <ModalDialog

@@ -1738,9 +1738,7 @@ const Card = () => {
             mb: "calc(-1 * var(--Card-padding))",
             pb: "var(--Card-padding)",
             overflowY: "auto",
-            maxHeight: "60vh",
-            "&::-webkit-scrollbar": { width: "6px" },
-            "&::-webkit-scrollbar-thumb": { bgcolor: "var(--joy-palette-scrollbarThumb)" }
+            maxHeight: "60vh"
           }}>
             <Table size="sm" sx={{
               "& th:nth-of-type(1), & td:nth-of-type(1), & th:nth-of-type(3), & td:nth-of-type(3), & th:nth-of-type(4), & td:nth-of-type(4), & th:nth-of-type(5), & td:nth-of-type(5)": {

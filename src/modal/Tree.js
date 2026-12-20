@@ -210,18 +210,6 @@ export default function Tree(props) {
         userSelect: "none",
         "& ::selection": {
           background: "var(--joy-palette-neutral-softActiveBg)"
-        },
-        "& ::-webkit-scrollbar-track": {
-          borderRadius: 0,
-          backgroundColor: "var(--joy-palette-background-body)"
-        },
-        "& ::-webkit-scrollbar-thumb": {
-          borderRadius: 0,
-          backgroundColor: "var(--joy-palette-scrollbarThumb)"
-        },
-        "& html": {
-          userSelect: "none",
-          scrollbarColor: "var(--joy-palette-scrollbarThumb) var(--joy-palette-background-body)"
         }
       }}
     >
