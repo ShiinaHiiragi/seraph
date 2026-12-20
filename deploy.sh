@@ -4,6 +4,8 @@ set -euo pipefail
 if [[ -t 1 && ${TERM:-} != dumb ]]; then
     exec node - "${BASH_SOURCE[0]}" <<'PROGRESS'
 const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 const { createInterface } = require("node:readline");
 const { stripVTControlCharacters } = require("node:util");
 
@@ -21,6 +23,38 @@ let since = start;
 let summary = "";
 let logs = [];
 let frame = 0;
+let upload;
+
+function trackUpload(destination) {
+  const root = path.join(path.dirname(process.argv[2]), "build");
+  const files = new Map();
+  let total = 0;
+  for (const name of fs.readdirSync(root, { recursive: true })) {
+    const stat = fs.statSync(path.join(root, name));
+    if (!stat.isFile()) continue;
+    files.set(name, stat.size);
+    total += stat.size;
+  }
+  return { destination, files, total, started: performance.now(), current: "", count: 0, bytes: 0 };
+}
+
+function uploadLines(width) {
+  const { destination, files, total, started, current, count, bytes } = upload;
+  const speed = bytes / (((upload.finished || performance.now()) - started) / 1000);
+  const remaining = speed ? Math.ceil((total - bytes) / speed) + "s" : "--";
+  const percent = total ? Math.floor(100 * bytes / total) : 0;
+  const size = (value) => value < 1048576
+    ? (value / 1024).toFixed(1) + " KiB"
+    : (value / 1048576).toFixed(2) + " MiB";
+  const file = Array.from(current).reverse().join("");
+  const label = Array.from(truncate(file, width - 6)).reverse().join("");
+  return [
+    upload.status || (current ? "File  " + label : "Connecting…"),
+    `${percent}%  ${size(bytes)} / ${size(total)}  ·  ${count}/${files.size} files`,
+    speed ? `${size(speed)}/s  ·  ETA ${remaining}` : "Estimating speed…",
+    destination
+  ];
+}
 
 function truncate(text, width) {
   let result = "";
@@ -45,9 +79,10 @@ function draw() {
   if (!title) return;
   const height = Math.max(0, Math.min(4, (out.rows || 24) - 2));
   const lines = [header(frames[frame++ % frames.length], "36")];
-  const tail = logs.slice(-height);
+  const width = (out.columns || 80) - 6;
+  const tail = upload ? uploadLines(width) : logs.slice(-height);
   for (let i = 0; i < height; i++) {
-    const text = truncate(tail[i] || "", (out.columns || 80) - 6);
+    const text = truncate(tail[i] || "", width);
     lines.push(paint("2", "   │ " + text));
   }
   out.write("\r\x1b[J" + lines.join("\n") + "\r" + (height ? `\x1b[${height}A` : ""));
@@ -58,10 +93,34 @@ function finish(success) {
   out.write("\r\x1b[J" + (success ? header("✓", "32") : header("✗", "31")) + "\n");
   if (!success && logs.length) out.write(logs.join("\n") + "\n");
   logs = [];
+  upload = undefined;
 }
 
 function readLine(line) {
   const text = stripVTControlCharacters(line).replace(/\t/g, "    ").replace(/[\x00-\x1f\x7f]/g, "");
+  if (step === 2 && text.startsWith("Transferring build/ to ")) {
+    try {
+      upload = trackUpload(text);
+    } catch (error) {
+      logs.push(error.message);
+    }
+  } else if (upload && text.startsWith("build/")) {
+    const name = text.slice(6);
+    if (upload.files.has(name)) {
+      if (upload.current) {
+        upload.bytes += upload.files.get(upload.current);
+        upload.count++;
+      }
+      upload.current = name;
+    }
+    return;
+  } else if (upload && text.startsWith("Checking remote deployment")) {
+    upload.finished = performance.now();
+    upload.bytes = upload.total;
+    upload.count = upload.files.size;
+    upload.status = text;
+    draw();
+  }
   const heading = text.match(/^\[(\d+)\/\d+\] /);
   if (heading && Number(heading[1]) === step + 1) {
     finish(true);
@@ -145,8 +204,9 @@ echo '[2/4] Upload build/'
 echo "Preparing staging directory on $host"
 stage=$(ssh "${opts[@]}" "$host" "cd '$repo' && mktemp -d .deploy.XXXXXXXX")
 [[ $stage =~ ^\.deploy\.[[:alnum:]]{8}$ ]] || { echo 'Invalid staging directory.' >&2; exit 1; }
-echo "Transferring $(du -sh ./build | cut -f1) to $repo/$stage/"
-if ! scp "${opts[@]}" -r ./build "$host:$repo/$stage/"; then
+echo "Transferring build/ to $repo/$stage/"
+if ! tar -czhf - build | ssh "${opts[@]}" "$host" \
+    "cd '$repo/$stage' && stdbuf -oL tar -xzvmf - --quoting-style=literal"; then
     ssh "${opts[@]}" "$host" "rm -rf -- '$repo/$stage'"
     exit 1
 fi
