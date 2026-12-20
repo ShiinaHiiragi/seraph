@@ -1471,7 +1471,14 @@ const Card = () => {
           </Dropdown>}
         </Box>
         <OrderTable
-          widths={[20, 120, 120, 80, 80]}
+          columns={[
+            { width: 60, resizable: false },
+            { width: 140, minWidth: 140, header: renderSortHeader("query") },
+            { width: 140, minWidth: 140, header: renderSortHeader("key") },
+            { width: 130, minWidth: 130, header: renderSortHeader("time") },
+            { width: 45, minWidth: 45, header: context.languagePicker("main.card.tableColumn.operation"), hideDivider: true }
+          ]}
+          bodyRef={tableContainerRef}
           onDragOver={handleDragScroll}
           onDragLeave={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -1485,119 +1492,100 @@ const Card = () => {
             setDragTarget(null);
           }}
         >
-          <thead>
-            <tr>
-              <th></th>
-              <th>
-                {renderSortHeader("query")}
-              </th>
-              <th>
-                {renderSortHeader("key")}
-              </th>
-              <th>
-                {renderSortHeader("time")}
-              </th>
-              <th>
-                {context.languagePicker("main.card.tableColumn.operation")}
-              </th>
+          {filteredCards.map((item) => (
+            <tr
+              key={item.id}
+              onDragOver={(event) => {
+                if (!dragCardRef.current || dragCardRef.current === item.id) {
+                  return;
+                }
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                const bounds = event.currentTarget.getBoundingClientRect();
+                setDragTarget({
+                  id: item.id,
+                  after: event.clientY >= bounds.top + bounds.height / 2
+                });
+              }}
+              onDrop={(event) => handleDropCard(event, item.id)}
+              style={dragTarget?.id === item.id ? {
+                boxShadow: `inset 0 ${dragTarget.after ? "-2px" : "2px"} 0 var(--joy-palette-primary-500)`
+              } : undefined}
+            >
+              <td>
+                <IconButton
+                  size="sm"
+                  variant="plain"
+                  color="neutral"
+                  draggable={!operationLock && !sortLock && !cardsSorting}
+                  disabled={operationLock || sortLock || Boolean(cardsSorting)}
+                  onDragStart={(event) => {
+                    if (operationLockRef.current || cardsSorting) {
+                      event.preventDefault();
+                      return;
+                    }
+                    dragCardRef.current = item.id;
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", item.id);
+                    const row = event.currentTarget.closest("tr");
+                    const bounds = row.getBoundingClientRect();
+                    event.dataTransfer.setDragImage(
+                      row,
+                      event.clientX - bounds.left,
+                      event.clientY - bounds.top
+                    );
+                  }}
+                  onDragEnd={() => {
+                    stopDragScroll();
+                    dragCardRef.current = null;
+                    setDragTarget(null);
+                  }}
+                  sx={{
+                    display: "flex",
+                    mx: "auto",
+                    cursor: "grab",
+                    WebkitTapHighlightColor: "transparent",
+                    "&:hover": { bgcolor: "transparent" },
+                    "&:active": {
+                      cursor: "grabbing",
+                      bgcolor: "transparent",
+                      boxShadow: "none"
+                    }
+                  }}
+                >
+                  <MenuRoundedIcon />
+                </IconButton>
+              </td>
+              <td>
+                <Typography
+                  level="body-xs"
+                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {item.query.annotateEmphasis()}
+                </Typography>
+              </td>
+              <td><Box sx={{ ml: -1, mr: 1 }}>{renderAnswer(item)}</Box></td>
+              <td>
+                <Typography level="body-xs">
+                  {item.time > 0 ? new Date(item.time).timeFormat(
+                    context.languagePicker("universal.time.dateFormat")
+                      + " "
+                      + context.languagePicker("universal.time.timeFormat")
+                  ) : context.languagePicker("main.card.unknown")}
+                </Typography>
+              </td>
+              <td>
+                <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+                  <CardRowMenu
+                    context={context}
+                    disabled={memorizing || operationLock}
+                    handleEdit={() => handleToggleCard(item)}
+                    handleDelete={() => handleDeleteCard(item)}
+                  />
+                </Box>
+              </td>
             </tr>
-          </thead>
-          <tbody ref={tableContainerRef}>
-            {filteredCards.map((item) => (
-              <tr
-                key={item.id}
-                onDragOver={(event) => {
-                  if (!dragCardRef.current || dragCardRef.current === item.id) {
-                    return;
-                  }
-                  event.preventDefault();
-                  event.dataTransfer.dropEffect = "move";
-                  const bounds = event.currentTarget.getBoundingClientRect();
-                  setDragTarget({
-                    id: item.id,
-                    after: event.clientY >= bounds.top + bounds.height / 2
-                  });
-                }}
-                onDrop={(event) => handleDropCard(event, item.id)}
-                style={dragTarget?.id === item.id ? {
-                  boxShadow: `inset 0 ${dragTarget.after ? "-2px" : "2px"} 0 var(--joy-palette-primary-500)`
-                } : undefined}
-              >
-                <td>
-                  <IconButton
-                    size="sm"
-                    variant="plain"
-                    color="neutral"
-                    draggable={!operationLock && !sortLock && !cardsSorting}
-                    disabled={operationLock || sortLock || Boolean(cardsSorting)}
-                    onDragStart={(event) => {
-                      if (operationLockRef.current || cardsSorting) {
-                        event.preventDefault();
-                        return;
-                      }
-                      dragCardRef.current = item.id;
-                      event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("text/plain", item.id);
-                      const row = event.currentTarget.closest("tr");
-                      const bounds = row.getBoundingClientRect();
-                      event.dataTransfer.setDragImage(
-                        row,
-                        event.clientX - bounds.left,
-                        event.clientY - bounds.top
-                      );
-                    }}
-                    onDragEnd={() => {
-                      stopDragScroll();
-                      dragCardRef.current = null;
-                      setDragTarget(null);
-                    }}
-                    sx={{
-                      display: "flex",
-                      mx: "auto",
-                      cursor: "grab",
-                      WebkitTapHighlightColor: "transparent",
-                      "&:hover": { bgcolor: "transparent" },
-                      "&:active": {
-                        cursor: "grabbing",
-                        bgcolor: "transparent",
-                        boxShadow: "none"
-                      }
-                    }}
-                  >
-                    <MenuRoundedIcon />
-                  </IconButton>
-                </td>
-                <td>
-                  <Typography
-                    level="body-xs"
-                    sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-                  >
-                    {item.query.annotateEmphasis()}
-                  </Typography>
-                </td>
-                <td><Box sx={{ ml: -1, mr: 1 }}>{renderAnswer(item)}</Box></td>
-                <td>
-                  <Typography level="body-xs">
-                    {item.time > 0 ? new Date(item.time).timeFormat(
-                      context.languagePicker("universal.time.dateFormat")
-                        + " "
-                        + context.languagePicker("universal.time.timeFormat")
-                    ) : context.languagePicker("main.card.unknown")}
-                  </Typography>
-                </td>
-                <td>
-                  <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-                    <CardRowMenu
-                      context={context}
-                      disabled={memorizing || operationLock}
-                      handleEdit={() => handleToggleCard(item)}
-                      handleDelete={() => handleDeleteCard(item)}
-                    />
-                  </Box>
-                </td>
-              </tr>
-            ))}
-          </tbody>
+          ))}
         </OrderTable>
         <Box ref={listContainerRef} sx={mobileListStyle}>
           {filteredCards.map((item, index, self) => (

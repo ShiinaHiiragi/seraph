@@ -102,197 +102,135 @@ export default function FileTable(props) {
     };
   }, [closePreview]);
 
+  const renderSortHeader = (field) => (
+    <Link
+      underline="none"
+      color={guard[0].length ? "neutral" : "primary"}
+      component="button"
+      onClick={() => {
+        if (guard[0].length === 0) {
+          handleClickSort(field);
+        }
+      }}
+      sx={{ cursor: guard[0].length ? "default" : "pointer" }}
+      fontWeight="lg"
+      endDecorator={
+        guard[0] === "" && filesSorting[0] === field
+          ? filesSorting[1]
+          ? <ArrowDropDownIcon />
+          : <ArrowDropUpIcon />
+          : null
+      }
+    >
+      {context.languagePicker(`main.folder.tableColumn.${field}`)}
+    </Link>
+  );
+
+  const columns = [
+    { width: 60, resizable: false },
+    { width: 140, minWidth: 140, header: renderSortHeader("name") },
+    { width: 60, minWidth: 70, header: renderSortHeader("size") },
+    { width: 100, minWidth: 110, header: renderSortHeader("type") },
+    { width: 110, minWidth: 130, header: renderSortHeader("time") }
+  ];
+  if (context.isAuthority) {
+    columns.push({
+      width: 45,
+      minWidth: 40,
+      header: context.languagePicker("main.folder.tableColumn.operation"),
+      hideDivider: true
+    });
+  }
+
   return (
     <>
-      <OrderTable widths={[24, 140, 60, 100, 100, ...(context.isAuthority ? [100] : [])]}>
-        <thead>
-          <tr>
-            <th></th>
-            <th>
-              <Link
-                underline="none"
-                color={guard[0].length ? "neutral" : "primary"}
-                component="button"
-                onClick={() => {
-                  if (guard[0].length === 0) {
-                    handleClickSort("name")
-                  }
-                }}
-                sx={{ cursor: guard[0].length ? "default" : "pointer" }}
-                fontWeight="lg"
-                endDecorator={
-                  guard[0] === "" && filesSorting[0] === "name"
-                    ? filesSorting[1]
-                    ? <ArrowDropDownIcon />
-                    : <ArrowDropUpIcon />
-                    : null
-                }
-              >
-                {context.languagePicker("main.folder.tableColumn.name")}
-              </Link>
-            </th>
-            <th>
-              <Link
-                underline="none"
-                color={guard[0].length ? "neutral" : "primary"}
-                component="button"
-                onClick={() => {
-                  if (guard[0].length === 0) {
-                    handleClickSort("size")
-                  }
-                }}
-                sx={{ cursor: guard[0].length ? "default" : "pointer" }}
-                fontWeight="lg"
-                endDecorator={
-                  guard[0] === "" && filesSorting[0] === "size"
-                    ? filesSorting[1]
-                    ? <ArrowDropDownIcon />
-                    : <ArrowDropUpIcon />
-                    : null
-                }
-              >
-                {context.languagePicker("main.folder.tableColumn.size")}
-              </Link>
-            </th>
-            <th>
-              <Link
-                underline="none"
-                color={guard[0].length ? "neutral" : "primary"}
-                component="button"
-                onClick={() => {
-                  if (guard[0].length === 0) {
-                    handleClickSort("type")
-                  }
-                }}
-                sx={{ cursor: guard[0].length ? "default" : "pointer" }}
-                fontWeight="lg"
-                endDecorator={
-                  guard[0] === "" && filesSorting[0] === "type"
-                    ? filesSorting[1]
-                    ? <ArrowDropDownIcon />
-                    : <ArrowDropUpIcon />
-                    : null
-                }
-              >
-                {context.languagePicker("main.folder.tableColumn.type")}
-              </Link>
-            </th>
-            <th>
-              <Link
-                underline="none"
-                color={guard[0].length ? "neutral" : "primary"}
-                component="button"
-                onClick={() => {
-                  if (guard[0].length === 0) {
-                    handleClickSort("time")
-                  }
-                }}
-                sx={{ cursor: guard[0].length ? "default" : "pointer" }}
-                fontWeight="lg"
-                endDecorator={
-                  guard[0] === "" && filesSorting[0] === "time"
-                    ? filesSorting[1]
-                    ? <ArrowDropDownIcon />
-                    : <ArrowDropUpIcon />
-                    : null
-                }
-              >
-                {context.languagePicker("main.folder.tableColumn.time")}
-              </Link>
-            </th>
-            {context.isAuthority && <th>
-              {context.languagePicker("main.folder.tableColumn.operation")}
-            </th>}
-          </tr>
-        </thead>
-        <tbody>
-          {(guard[0] === ""
-            ? sortedFilesList
-            : searcher
-              .search(guard[0])
-              .map((item) => item.item)
+      <OrderTable columns={columns}>
+        {(guard[0] === ""
+          ? sortedFilesList
+          : searcher
+            .search(guard[0])
+            .map((item) => item.item)
+        )
+          .filter((item) =>
+            [null, "All"]
+              .includes(guard[1])
+                ? true
+                : new RegExp(
+                  `^(${guard[1].toLowerCase()}/|${guard[1].toLowerCase()}$)`
+                ).test(item.type)
           )
-            .filter((item) => 
-              [null, "All"]
-                .includes(guard[1])
-                  ? true
-                  : new RegExp(
-                    `^(${guard[1].toLowerCase()}/|${guard[1].toLowerCase()}$)`
-                  ).test(item.type)
-            )
-            .map((item) => (
-              <tr key={item.name}>
-                <td>
-                </td>
-                <td>
-                  <Typography level="body-xs">
-                    <FileLink
-                      type={type}
-                      folderName={folderName}
-                      item={item}
-                      onPointerEnter={(event) => handlePreview(event, item)}
-                      onPointerLeave={closePreview}
-                      onPointerDown={closePreview}
-                      onClick={closePreview}
-                    />
-                  </Typography>
-                </td>
-                <td>
-                  <Typography level="body-xs">
-                    {item.type === "directory"
-                      ? context.languagePicker("main.folder.items").format(item.size)
-                      : item.size.sizeFormat()}
-                  </Typography>
-                </td>
-                <td>
-                  <Typography level="body-xs">
-                    {item.type === "directory"
-                      ? context.languagePicker("main.folder.viewRegulate.directory")
-                      : item.link
-                      ? context.languagePicker("main.folder.viewRegulate.link")
-                      : item.name.endsWith(".srph")
-                      ? context.languagePicker("main.folder.viewRegulate.encrypt")
-                      : item.name.endsWith(".hare")
-                      ? context.languagePicker("main.folder.viewRegulate.card")
-                      : item.type === "unknown"
-                      ? context.languagePicker("main.folder.viewRegulate.unknown")
-                      : item.type}
-                  </Typography>
-                </td>
-                <td>
-                  <Typography level="body-xs">
-                    {item.time.timeFormat(
-                      context.languagePicker("universal.time.dateFormat")
-                        + " "
-                        + context.languagePicker("universal.time.timeFormat")
-                    )}
-                  </Typography>
-                </td>
-                {context.isAuthority && <td>
-                  <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-                    <RowMenu
-                      type={type}
-                      folderName={folderName}
-                      item={item}
-                      filesList={filesList}
-                      setModalFilename={setModalFilename}
-                      setModalFileLink={setModalFileLink}
-                      setModalRenameOpen={setModalRenameOpen}
-                      setModalRelinkOpen={setModalRelinkOpen}
-                      setModalDecryptOpen={setModalDecryptOpen}
-                      setFormNewFilenameText={setFormNewFilenameText}
-                      setFormRelinkText={setFormRelinkText}
-                      setFilesList={setFilesList}
-                      setClipboard={setClipboard}
-                      setPublicFolders={setPublicFolders}
-                      setPrivateFolders={setPrivateFolders}
-                    />
-                  </Box>
-                </td>}
-              </tr>
-            ))
-          }
-        </tbody>
+          .map((item) => (
+            <tr key={item.name}>
+              <td>
+              </td>
+              <td>
+                <Typography level="body-xs">
+                  <FileLink
+                    type={type}
+                    folderName={folderName}
+                    item={item}
+                    onPointerEnter={(event) => handlePreview(event, item)}
+                    onPointerLeave={closePreview}
+                    onPointerDown={closePreview}
+                    onClick={closePreview}
+                  />
+                </Typography>
+              </td>
+              <td>
+                <Typography level="body-xs">
+                  {item.type === "directory"
+                    ? context.languagePicker("main.folder.items").format(item.size)
+                    : item.size.sizeFormat()}
+                </Typography>
+              </td>
+              <td>
+                <Typography level="body-xs">
+                  {item.type === "directory"
+                    ? context.languagePicker("main.folder.viewRegulate.directory")
+                    : item.link
+                    ? context.languagePicker("main.folder.viewRegulate.link")
+                    : item.name.endsWith(".srph")
+                    ? context.languagePicker("main.folder.viewRegulate.encrypt")
+                    : item.name.endsWith(".hare")
+                    ? context.languagePicker("main.folder.viewRegulate.card")
+                    : item.type === "unknown"
+                    ? context.languagePicker("main.folder.viewRegulate.unknown")
+                    : item.type}
+                </Typography>
+              </td>
+              <td>
+                <Typography level="body-xs">
+                  {item.time.timeFormat(
+                    context.languagePicker("universal.time.dateFormat")
+                      + " "
+                      + context.languagePicker("universal.time.timeFormat")
+                  )}
+                </Typography>
+              </td>
+              {context.isAuthority && <td>
+                <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+                  <RowMenu
+                    type={type}
+                    folderName={folderName}
+                    item={item}
+                    filesList={filesList}
+                    setModalFilename={setModalFilename}
+                    setModalFileLink={setModalFileLink}
+                    setModalRenameOpen={setModalRenameOpen}
+                    setModalRelinkOpen={setModalRelinkOpen}
+                    setModalDecryptOpen={setModalDecryptOpen}
+                    setFormNewFilenameText={setFormNewFilenameText}
+                    setFormRelinkText={setFormRelinkText}
+                    setFilesList={setFilesList}
+                    setClipboard={setClipboard}
+                    setPublicFolders={setPublicFolders}
+                    setPrivateFolders={setPrivateFolders}
+                  />
+                </Box>
+              </td>}
+            </tr>
+          ))
+        }
       </OrderTable>
       {preview && <ImagePreview key={preview.src} {...preview} />}
     </>
