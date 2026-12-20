@@ -164,7 +164,12 @@ export default function FileTable(props) {
     { width: 140, minWidth: 140, header: renderSortHeader("name") },
     { width: 60, minWidth: 65, header: renderSortHeader("size") },
     { width: 100, minWidth: 110, header: renderSortHeader("type") },
-    { width: 110, minWidth: 130, header: renderSortHeader("time") }
+    {
+      width: 110,
+      minWidth: 130,
+      header: renderSortHeader("time"),
+      hideDivider: !context.isAuthority
+    }
   ];
   if (context.isAuthority) {
     columns.push({

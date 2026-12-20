@@ -1,6 +1,116 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ -t 1 && ${TERM:-} != dumb ]]; then
+    exec node - "${BASH_SOURCE[0]}" <<'PROGRESS'
+const { spawn } = require("node:child_process");
+const { createInterface } = require("node:readline");
+const { stripVTControlCharacters } = require("node:util");
+
+const out = process.stdout;
+const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const start = performance.now();
+const elapsed = (since) => ((performance.now() - since) / 1000).toFixed(1) + "s";
+const paint = (code, text) => process.env.NO_COLOR !== undefined
+  ? text
+  : `\x1b[${code}m${text}\x1b[0m`;
+
+let step = 0;
+let title = "";
+let since = start;
+let summary = "";
+let logs = [];
+let frame = 0;
+
+function truncate(text, width) {
+  let result = "";
+  for (const char of text) {
+    width -= char.codePointAt(0) > 255 ? 2 : 1;
+    if (width < 1) return result + "…";
+    result += char;
+  }
+  return result;
+}
+
+function header(icon, color) {
+  const time = elapsed(since);
+  const columns = Math.min(out.columns || 80, 100);
+  if (columns < 20) return paint(color, icon) + " " + truncate(title, columns - 3);
+  const width = columns - time.length - 5;
+  const label = title.length > width ? title.slice(0, width - 1) + "…" : title;
+  return " " + paint(color, icon) + " " + paint("1", label.padEnd(width)) + " " + paint("2", time);
+}
+
+function draw() {
+  if (!title) return;
+  const height = Math.max(0, Math.min(4, (out.rows || 24) - 2));
+  const lines = [header(frames[frame++ % frames.length], "36")];
+  const tail = logs.slice(-height);
+  for (let i = 0; i < height; i++) {
+    const text = truncate(tail[i] || "", (out.columns || 80) - 6);
+    lines.push(paint("2", "   │ " + text));
+  }
+  out.write("\r\x1b[J" + lines.join("\n") + "\r" + (height ? `\x1b[${height}A` : ""));
+}
+
+function finish(success) {
+  if (!title) return;
+  out.write("\r\x1b[J" + (success ? header("✓", "32") : header("✗", "31")) + "\n");
+  if (!success && logs.length) out.write(logs.join("\n") + "\n");
+  logs = [];
+}
+
+function readLine(line) {
+  const text = stripVTControlCharacters(line).replace(/\t/g, "    ").replace(/[\x00-\x1f\x7f]/g, "");
+  const heading = text.match(/^\[(\d+)\/\d+\] /);
+  if (heading && Number(heading[1]) === step + 1) {
+    finish(true);
+    step++;
+    title = text;
+    since = performance.now();
+    draw();
+  } else if (/^Deployed [a-f0-9]+\.$/.test(text)) {
+    summary = text;
+  } else if (!title) {
+    out.write(text + "\n");
+  } else if (text.trim()) {
+    logs.push(text);
+  }
+}
+
+const deploy = spawn("bash", ["--", process.argv[2]], {
+  stdio: ["ignore", "pipe", "pipe"],
+  detached: true
+});
+for (const input of [deploy.stdout, deploy.stderr]) {
+  createInterface({ input, crlfDelay: Infinity }).on("line", readLine);
+}
+
+out.write("\x1b[?25l");
+const timer = setInterval(draw, 80);
+process.on("exit", () => out.write("\x1b[?25h"));
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.on(signal, () => {
+    if (!deploy.pid || deploy.exitCode !== null || deploy.signalCode) return;
+    try {
+      process.kill(-deploy.pid, signal);
+    } catch (error) {
+      if (error.code !== "ESRCH") throw error;
+    }
+  });
+}
+deploy.on("error", (error) => readLine(error.message));
+deploy.on("close", (code, signal) => {
+  clearInterval(timer);
+  finish(code === 0);
+  if (code === 0 && summary) {
+    out.write("\n " + paint("1;32", summary) + " " + paint("2", elapsed(start)) + "\n");
+  }
+  process.exitCode = code ?? (signal === "SIGINT" ? 130 : 1);
+});
+PROGRESS
+fi
+
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 opts=(-o BatchMode=yes -o ConnectTimeout=10)
 
@@ -26,18 +136,22 @@ done < .env.deploy
 [[ $app_port =~ ^[1-9][0-9]{0,4}$ && $app_port -le 65535 ]] || { echo 'Invalid PORT in .env.deploy.' >&2; exit 1; }
 
 echo '[1/4] Build Seraph'
+echo 'Cleaning build/'
 rm -rf -- ./build
 npm run build
 [[ -s build/index.html ]] || { echo 'Local build/index.html is missing or empty.' >&2; exit 1; }
 
 echo '[2/4] Upload build/'
+echo "Preparing staging directory on $host"
 stage=$(ssh "${opts[@]}" "$host" "cd '$repo' && mktemp -d .deploy.XXXXXXXX")
 [[ $stage =~ ^\.deploy\.[[:alnum:]]{8}$ ]] || { echo 'Invalid staging directory.' >&2; exit 1; }
+echo "Transferring $(du -sh ./build | cut -f1) to $repo/$stage/"
 if ! scp "${opts[@]}" -r ./build "$host:$repo/$stage/"; then
     ssh "${opts[@]}" "$host" "rm -rf -- '$repo/$stage'"
     exit 1
 fi
 
+echo 'Checking remote deployment lock and uploaded build'
 ssh "${opts[@]}" "$host" "bash -s -- '$repo' '$stage' '$app_port'" <<'REMOTE'
 set -euo pipefail
 cd -- "$1"
@@ -57,6 +171,7 @@ flock -n 9 || fail 'Remote deployment in progress.'
 [[ -s $stage/build/index.html ]] || fail 'Uploaded build/index.html is missing or empty.'
 
 echo '[3/4] Update the server'
+echo 'Checking tmux session'
 created=0
 if ! tmux has-session -t '=seraph' 2>/dev/null; then
     tmux new-session -d -s seraph -c "$PWD"
@@ -100,11 +215,13 @@ start_app() {
 }
 # Let a new session finish loading its Bash configuration.
 if (( ! created )); then tmux send-keys -t "$pane" C-c; fi
+echo "Waiting for port $app_port to be released"
 deadline=$((SECONDS + 20))
 until [[ $(info '#{pane_current_command}') == bash && -z $(ss -H -ltn "sport = :$app_port") ]]; do
     (( SECONDS < deadline )) || fail "Stop timed out. Check port $app_port."
     sleep 0.2
 done
+echo 'Pulling latest revision'
 if ! GIT_TERMINAL_PROMPT=0 git pull --ff-only; then
     if (( running )); then start_app; fi
     fail 'git pull failed.'
@@ -112,7 +229,7 @@ fi
 
 if [[ ! -x $runner || ! -s $revision ]] || ! git diff --quiet "$(<"$revision")" HEAD -- \
     server/package.json server/package-lock.json server/patches/; then
-    echo '      Install server dependencies'
+    echo 'Installing server dependencies'
     # npm ci clears node_modules. Keep the old copy until startup succeeds.
     if [[ -d server/node_modules ]]; then
         mv -T -- server/node_modules "$stage/modules"
@@ -127,13 +244,16 @@ if [[ ! -x $runner || ! -s $revision ]] || ! git diff --quiet "$(<"$revision")" 
 fi
 
 echo '[4/4] Start the server'
+echo 'Replacing build/'
 if [[ -d build ]]; then mv -T -- build "$stage/previous"; fi
 if ! mv -T -- "$stage/build" build; then
     if [[ -d $stage/previous ]]; then mv -T -- "$stage/previous" build; fi
     if (( running )); then start_app; fi
     fail 'Failed to replace build/.'
 fi
+echo 'Starting Seraph in tmux'
 start_app
+echo "Waiting for HTTP on port $app_port"
 deadline=$((SECONDS + 30))
 until curl --noproxy '*' -fs --max-time 2 -o /dev/null "http://127.0.0.1:$app_port/"; do
     (( SECONDS < deadline )) || fail 'Startup timed out. Check logs with "tmux attach -t seraph".'
