@@ -5,31 +5,54 @@ import Table from "@mui/joy/Table";
 export default function OrderTable({ columns, bodyRef, children, ...props }) {
   const headerRef = React.useRef(null);
   const dragRef = React.useRef(null);
-  const [sizes, setSizes] = React.useState({});
-  const fixedWidth = columns[0].width;
-  const total = columns.slice(1).reduce((sum, column) => sum + column.width, 0);
-  const widths = columns.map((column, index) => sizes[index] ?? column.width);
-  const contentWidth = widths.slice(1).reduce((sum, width) => sum + width, 0);
+  const [ratios, setRatios] = React.useState({});
+  const [tableWidth, setTableWidth] = React.useState(0);
+
+  React.useLayoutEffect(() => {
+    const header = headerRef.current;
+    const updateWidth = () => setTableWidth(header.clientWidth);
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(header);
+    updateWidth();
+    return () => observer.disconnect();
+  }, []);
+
+  const [first, ...weighted] = columns;
+  const available = Math.max(0, tableWidth - first.width);
+  const total = weighted.reduce((sum, column) => sum + column.width, 0);
+  const last = weighted[weighted.length - 1];
+  const enoughSpace = weighted.slice(0, -1).every((column) =>
+    available * column.width / total > column.minWidth
+  );
+  const fixed = last.fixedMinWidth !== undefined && !enoughSpace ? last : null;
+  const unit = fixed
+    ? Math.max(0, available - fixed.fixedMinWidth) / (total - fixed.width)
+    : available / total;
+  const initialWidths = [
+    first.width,
+    ...weighted.map((column) => column === fixed ? column.fixedMinWidth : column.width * unit)
+  ];
+  const widths = initialWidths.map((width, index) => width * (ratios[index] ?? 1));
+  const contentWidth = Math.round(widths.reduce((sum, width) => sum + width, 0));
 
   const handleResizeStart = (event, index) => {
-    if (event.button !== 0 || !event.isPrimary) return;
+    if (event.button !== 0 || !event.isPrimary || !initialWidths[index]) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    const scale = total / (headerRef.current.clientWidth - fixedWidth);
     dragRef.current = {
       index,
       x: event.clientX,
       width: widths[index],
-      minWidth: Math.min(columns[index].minWidth * scale, columns[index].width),
-      scale
+      initialWidth: initialWidths[index],
+      minWidth: Math.min(columns[index].minWidth, initialWidths[index])
     };
   };
 
   const handleResize = (event) => {
     if (!dragRef.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    const { index, x, width, minWidth, scale } = dragRef.current;
-    const next = Math.max(minWidth, width + (event.clientX - x) * scale);
-    setSizes((current) => ({ ...current, [index]: next }));
+    const { index, x, width, initialWidth, minWidth } = dragRef.current;
+    const next = Math.max(minWidth, width + event.clientX - x);
+    setRatios((current) => ({ ...current, [index]: next / initialWidth }));
   };
 
   return (
@@ -50,11 +73,9 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
       <Table
         hoverRow
         style={{
-          "--Table-unit": `calc((100cqw - ${fixedWidth}px) / ${total})`,
-          "--Table-rowWidth": `calc(100% + var(--Table-unit) * ${Math.max(0, contentWidth - total)})`,
+          "--Table-rowWidth": contentWidth > tableWidth ? `${contentWidth}px` : "100%",
           ...Object.fromEntries(widths.map((width, index) => [
-            `--Table-column${index}`,
-            index === 0 ? `${fixedWidth}px` : `calc(var(--Table-unit) * ${width})`
+            `--Table-column${index}`, `${width}px`
           ]))
         }}
         sx={{
@@ -68,7 +89,6 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
           height: "100%",
           "& > thead, & > tbody": {
             display: "block",
-            containerType: "inline-size",
             minWidth: 0,
             scrollbarGutter: "stable"
           },
@@ -106,7 +126,7 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
           "& > tbody": {
             flex: 1,
             minHeight: 0,
-            overflowX: contentWidth > total ? "auto" : "hidden",
+            overflowX: contentWidth > tableWidth ? "auto" : "hidden",
             overflowY: "auto",
             overflowWrap: "anywhere",
             "&:empty::after": {
@@ -121,7 +141,7 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
             tableLayout: "fixed",
             width: "var(--Table-rowWidth)",
             "&::after": {
-              content: contentWidth < total ? '""' : "none",
+              content: contentWidth < tableWidth ? '""' : "none",
               display: "table-cell"
             },
             ...Object.fromEntries(columns.map((column, index) => [
@@ -146,7 +166,7 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
                     onPointerDown={(event) => handleResizeStart(event, index)}
                     onPointerMove={handleResize}
                     onLostPointerCapture={() => { dragRef.current = null; }}
-                    onDoubleClick={() => setSizes((current) => ({ ...current, [index]: column.width }))}
+                    onDoubleClick={() => setRatios((current) => ({ ...current, [index]: 1 }))}
                   />
                 )}
               </th>

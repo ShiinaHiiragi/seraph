@@ -1476,7 +1476,13 @@ const Card = () => {
             { width: 140, minWidth: 140, header: renderSortHeader("query") },
             { width: 140, minWidth: 140, header: renderSortHeader("key") },
             { width: 130, minWidth: 130, header: renderSortHeader("time") },
-            { width: 45, minWidth: 45, header: context.languagePicker("main.card.tableColumn.operation"), hideDivider: true }
+            {
+              width: 100,
+              minWidth: 45,
+              fixedMinWidth: 45,
+              header: context.languagePicker("main.card.tableColumn.operation"),
+              hideDivider: true
+            }
           ]}
           bodyRef={tableContainerRef}
           onDragOver={handleDragScroll}

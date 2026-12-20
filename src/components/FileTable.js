@@ -129,14 +129,15 @@ export default function FileTable(props) {
   const columns = [
     { width: 60, resizable: false },
     { width: 140, minWidth: 140, header: renderSortHeader("name") },
-    { width: 60, minWidth: 70, header: renderSortHeader("size") },
+    { width: 60, minWidth: 65, header: renderSortHeader("size") },
     { width: 100, minWidth: 110, header: renderSortHeader("type") },
     { width: 110, minWidth: 130, header: renderSortHeader("time") }
   ];
   if (context.isAuthority) {
     columns.push({
-      width: 45,
-      minWidth: 40,
+      width: 100,
+      minWidth: 45,
+      fixedMinWidth: 45,
       header: context.languagePicker("main.folder.tableColumn.operation"),
       hideDivider: true
     });
