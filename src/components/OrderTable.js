@@ -21,16 +21,18 @@ export default function OrderTable({ columns, bodyRef, children, ...props }) {
   const available = Math.max(0, tableWidth - first.width);
   const total = weighted.reduce((sum, column) => sum + column.width, 0);
   const last = weighted[weighted.length - 1];
-  const enoughSpace = weighted.slice(0, -1).every((column) =>
-    available * column.width / total > column.minWidth
-  );
-  const fixed = last.fixedMinWidth !== undefined && !enoughSpace ? last : null;
-  const unit = fixed
-    ? Math.max(0, available - fixed.fixedMinWidth) / (total - fixed.width)
-    : available / total;
+  let unit = available / total;
+  let lastWidth = last.width * unit;
+  if (last.fixedMinWidth !== undefined) {
+    const middleWeight = total - last.width;
+    const minUnit = Math.max(...weighted.slice(0, -1).map((column) => column.minWidth / column.width));
+    const remaining = available - middleWeight * minUnit;
+    lastWidth = Math.max(last.fixedMinWidth, Math.min(remaining, lastWidth));
+    unit = Math.max(0, available - lastWidth) / middleWeight;
+  }
   const initialWidths = [
     first.width,
-    ...weighted.map((column) => column === fixed ? column.fixedMinWidth : column.width * unit)
+    ...weighted.map((column) => column === last ? lastWidth : column.width * unit)
   ];
   const widths = initialWidths.map((width, index) => width * (ratios[index] ?? 1));
   const contentWidth = Math.round(widths.reduce((sum, width) => sum + width, 0));
