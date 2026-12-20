@@ -1,7 +1,5 @@
 import React from "react";
 import Box from "@mui/joy/Box";
-import Table from "@mui/joy/Table";
-import Sheet from "@mui/joy/Sheet";
 import Link from "@mui/joy/Link";
 import Typography from "@mui/joy/Typography";
 import ArrowDropUpIcon from "@mui/icons-material/ArrowDropUp";
@@ -11,6 +9,7 @@ import GlobalContext, {
   reactionInterval
 } from "../interface/constants";
 import { filePath } from "../interface/file";
+import OrderTable from "./OrderTable";
 import FileLink from "./FileLink";
 import RowMenu from "./RowMenu";
 import ImagePreview from "./Preview"
@@ -104,36 +103,12 @@ export default function FileTable(props) {
   }, [closePreview]);
 
   return (
-    <Sheet
-      className="OrderTableContainer"
-      variant="outlined"
-      sx={{
-        display: { xs: "none", sm: "initial" },
-        width: "100%",
-        height: "100%",
-        borderRadius: "sm",
-        flexShrink: 1,
-        minHeight: 0,
-        overflowY: "auto",
-        overflowX: "auto",
-      }}
-    >
-      <Table
-        stickyHeader
-        hoverRow
-        sx={{
-          "--TableCell-headBackground": "var(--joy-palette-background-level1)",
-          "--Table-headerUnderlineThickness": "1px",
-          "--TableRow-hoverBackground": "var(--joy-palette-background-level1)",
-          "--TableCell-paddingY": "4px",
-          "--TableCell-paddingX": "8px",
-        }}
-      >
+    <>
+      <OrderTable widths={[24, 140, 60, 100, 100, ...(context.isAuthority ? [100] : [])]}>
         <thead>
           <tr>
-            <th style={{ width: 24 }}>
-            </th>
-            <th style={{ width: 140, padding: "12px 6px" }}>
+            <th></th>
+            <th>
               <Link
                 underline="none"
                 color={guard[0].length ? "neutral" : "primary"}
@@ -156,7 +131,7 @@ export default function FileTable(props) {
                 {context.languagePicker("main.folder.tableColumn.name")}
               </Link>
             </th>
-            <th style={{ width: 60, padding: "12px 6px" }}>
+            <th>
               <Link
                 underline="none"
                 color={guard[0].length ? "neutral" : "primary"}
@@ -179,7 +154,7 @@ export default function FileTable(props) {
                 {context.languagePicker("main.folder.tableColumn.size")}
               </Link>
             </th>
-            <th style={{ width: 100, padding: "12px 6px" }}>
+            <th>
               <Link
                 underline="none"
                 color={guard[0].length ? "neutral" : "primary"}
@@ -202,7 +177,7 @@ export default function FileTable(props) {
                 {context.languagePicker("main.folder.tableColumn.type")}
               </Link>
             </th>
-            <th style={{ width: 100, padding: "12px 6px" }}>
+            <th>
               <Link
                 underline="none"
                 color={guard[0].length ? "neutral" : "primary"}
@@ -225,7 +200,7 @@ export default function FileTable(props) {
                 {context.languagePicker("main.folder.tableColumn.time")}
               </Link>
             </th>
-            {context.isAuthority && <th style={{ width: 100, padding: "12px 6px" }}>
+            {context.isAuthority && <th>
               {context.languagePicker("main.folder.tableColumn.operation")}
             </th>}
           </tr>
@@ -318,8 +293,8 @@ export default function FileTable(props) {
             ))
           }
         </tbody>
-      </Table>
+      </OrderTable>
       {preview && <ImagePreview key={preview.src} {...preview} />}
-    </Sheet>
+    </>
   );
 }
