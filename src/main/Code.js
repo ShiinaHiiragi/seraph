@@ -745,27 +745,28 @@ const CodeEditor = ({
                 setAutoSaveTip(false);
                 setFormat(nextFormat);
               }}
-            />
-            {feature.stat && (
-              <Typography
-                onMouseDown={(event) => event.preventDefault()}
-                sx={{
-                  px: { xs: 1, md: 2.5 },
-                  display: "flex",
-                  alignItems: "center",
-                  fontSize: "0.9rem",
-                  color: "var(--joy-palette-neutral-600)",
-                  fontVariantNumeric: "tabular-nums",
-                  cursor: "default",
-                  userSelect: "none",
-                  "&:hover": {
-                    backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
-                  }
-                }}
-              >
-                {languagePicker("main.code.position").format(cursor.line, cursor.column)}
-              </Typography>
-            )}
+            >
+              {feature.stat && (
+                <Typography
+                  onMouseDown={(event) => event.preventDefault()}
+                  sx={{
+                    px: { xs: 1, md: 2.5 },
+                    display: "flex",
+                    alignItems: "center",
+                    fontSize: "0.9rem",
+                    color: "var(--joy-palette-neutral-600)",
+                    fontVariantNumeric: "tabular-nums",
+                    cursor: "default",
+                    userSelect: "none",
+                    "&:hover": {
+                      backgroundColor: "var(--joy-palette-neutral-softHoverBg)"
+                    }
+                  }}
+                >
+                  {languagePicker("main.code.position").format(cursor.line, cursor.column)}
+                </Typography>
+              )}
+            </TextFormat>
           </Stack>
         )}
       </Box>

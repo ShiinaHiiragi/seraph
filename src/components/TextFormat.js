@@ -157,7 +157,7 @@ const FormatMenu = ({ value, items, disabled, onChange, searchable, placeholder 
 
 const TextFormat = ({
   editor, feature, file, format, hasChanges, saving, reopening, setReopening,
-  getSnapshot, onReopen, onChange
+  getSnapshot, onReopen, onChange, children
 }) => {
   const { languagePicker, setModalReconfirm } = React.useContext(GlobalContext);
   const activeRef = React.useRef(false);
@@ -206,6 +206,15 @@ const TextFormat = ({
 
   return (
     <Box sx={{ ml: "auto", height: "100%", display: "flex", flexShrink: 0 }}>
+      {children}
+      {feature.crlf && (
+        <FormatMenu
+          value={format.ending}
+          items={["LF", "CRLF"]}
+          disabled={saving || reopening}
+          onChange={(ending) => onChange({ ...format, ending })}
+        />
+      )}
       {feature.encoding && (
         <FormatMenu
           searchable
@@ -214,14 +223,6 @@ const TextFormat = ({
           items={format.originalBom ? ["UTF-8 BOM", ...format.encodings] : format.encodings}
           disabled={!file || saving || reopening || (format.encodings.length === 1 && !format.originalBom)}
           onChange={handleEncoding}
-        />
-      )}
-      {feature.crlf && (
-        <FormatMenu
-          value={format.ending}
-          items={["LF", "CRLF"]}
-          disabled={saving || reopening}
-          onChange={(ending) => onChange({ ...format, ending })}
         />
       )}
     </Box>
