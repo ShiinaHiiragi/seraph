@@ -191,6 +191,7 @@
 
 ## Log
 
+- 12/26/2026  ver 1.7.8: Add deploy.sh for deployment
 - 12/25/2026  ver 1.7.7: Add batch interface for file operations
 - 12/24/2026  ver 1.7.6: Add draggable handle for table columns
 - 12/23/2026  ver 1.7.5: Change terminal user for sudo user
