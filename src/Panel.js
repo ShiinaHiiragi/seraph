@@ -7,6 +7,11 @@ import { Toaster } from "sonner";
 
 import Header from "./components/Header";
 import Navigation from "./components/Navigation";
+import FlexNavigation, {
+  navigationDefaultWidth,
+  navigationMinWidth,
+  navigationMaxPercent
+} from "./components/FlexNavigation";
 import SideDrawer from "./components/SideDrawer";
 
 import Init from "./modal/Init";
@@ -93,20 +98,17 @@ const ContentField = styled('div')(({ theme }) => ({
   overflowX: "hidden",
 }));
 
-const NavigationField = styled('div')(({ theme }) => ({
-  width: "225px",
+const NavigationField = styled(FlexNavigation)(({ theme }) => ({
+  width: navigationDefaultWidth,
+  minWidth: navigationMinWidth,
+  maxWidth: `${navigationMaxPercent}%`,
+  flexShrink: 0,
   padding: theme.spacing(2),
   backgroundColor: theme.palette.background.surface,
   borderRight: "1px solid",
   borderColor: theme.palette.divider,
   [theme.breakpoints.down("md")]: {
     display: "none",
-  },
-  [theme.breakpoints.only("md")]: {
-    minWidth: "28.5%",
-  },
-  [theme.breakpoints.up("lg")]: {
-    minWidth: "285px",
   },
   overflowY: "auto",
   overflowX: "auto",
