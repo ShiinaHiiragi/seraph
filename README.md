@@ -191,6 +191,7 @@
 
 ## Log
 
+- 12/27/2026  ver 1.7.9: Add resizable navigation to Panel
 - 12/26/2026  ver 1.7.8: Add deploy.sh for deployment
 - 12/25/2026  ver 1.7.7: Add batch interface for file operations
 - 12/24/2026  ver 1.7.6: Add draggable handle for table columns
