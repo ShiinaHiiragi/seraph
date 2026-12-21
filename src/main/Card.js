@@ -1298,15 +1298,7 @@ const Card = () => {
       return cards;
     }
     const { field, descending } = cardsSorting;
-    return cards.map((item, index) => ({ item, index }))
-      .sort((left, right) => {
-        const comparison = field === "time"
-          ? left.item.time - right.item.time
-          : left.item[field].localeCompare(right.item[field]);
-        return (descending ? -comparison : comparison)
-          || left.index - right.index;
-      })
-      .map(({ item }) => item);
+    return cards.sortBy(field, descending);
   }, [cards, cardsSorting]);
 
   const filteredCards = sortedCards.filter(

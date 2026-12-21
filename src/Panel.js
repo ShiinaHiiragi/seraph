@@ -311,8 +311,8 @@ const Panel = () => {
   const [publicFolders, setPublicFolders] = React.useState([]);
   const [privateFolders, setPrivateFolders] = React.useState([]);
   const [secret, setSecret] = React.useState([]);
-  const sortedPublicFolders = React.useMemo(() => publicFolders.sortBy(), [publicFolders]);
-  const sortedPrivateFolders = React.useMemo(() => privateFolders.sortBy(), [privateFolders]);
+  const sortedPublicFolders = React.useMemo(() => publicFolders.sortBy(null, false, true), [publicFolders]);
+  const sortedPrivateFolders = React.useMemo(() => privateFolders.sortBy(null, false, true), [privateFolders]);
 
   // global clocks, explicit life cycles, only set once
   // when set to true, the corresponding tick ends

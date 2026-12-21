@@ -78,13 +78,18 @@ Date.prototype.timeFormat = function(formatString) {
   return formatString;
 };
 
+const naturalCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "accent" });
+
 // eslint-disable-next-line no-extend-native
-Array.prototype.sortBy = function(key, reverse = false) {
+Array.prototype.sortBy = function(key, reverse = false, natural = false) {
   let formatted = this.slice();
   reverse = reverse ? -1 : 1;
   formatted.sort((left, right) => {
     left = key ? left[key] : left;
     right = key ? right[key] : right;
+    if (natural) {
+      return naturalCollator.compare(left, right) * reverse;
+    }
     return left > right ? reverse : left < right ? -reverse : 0;
   });
   return formatted;

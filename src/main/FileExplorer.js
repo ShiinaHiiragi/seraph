@@ -64,7 +64,7 @@ const FileExplorer = (props) => {
   const sortedFilesList = React.useMemo(() => 
     Object
       .values(Object.fromEntries(filesList.map((item) => [item.name, item])))
-      .sortBy(...filesSorting),
+      .sortBy(...filesSorting, filesSorting[0] === "name"),
     [filesList, filesSorting]
   );
 
