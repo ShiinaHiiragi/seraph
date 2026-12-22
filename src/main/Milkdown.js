@@ -84,6 +84,7 @@ import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
 import CalendarViewMonthOutlinedIcon from "@mui/icons-material/CalendarViewMonthOutlined";
 import FunctionsOutlinedIcon from "@mui/icons-material/FunctionsOutlined";
 import InsertLinkOutlinedIcon from "@mui/icons-material/InsertLinkOutlined";
+import SearchIcon from "@mui/icons-material/Search";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import UnfoldMoreOutlinedIcon from "@mui/icons-material/UnfoldMoreOutlined";
 import TocOutlinedIcon from "@mui/icons-material/TocOutlined";
@@ -486,6 +487,7 @@ const CrepeEditorInner = (props) => {
               ...foldKeymap
             ])
           ],
+          searchIcon: toSVG(SearchIcon),
           searchPlaceholder: context.languagePicker("main.crepe.code.search"),
           noResultText: context.languagePicker("main.crepe.code.noResult"),
           copyIcon: toSVG(ContentCopyOutlinedIcon),
